@@ -159,7 +159,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
 
   useEffect(() => {
     setActiveIndex(0);
-    containerRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    containerRef.current?.scrollTo({ top: 0, behavior: "auto" });
   }, [activeCategory]);
 
   const scrollToCard = (idx: number) => {

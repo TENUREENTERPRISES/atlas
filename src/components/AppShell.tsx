@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         isSyncingScrollRef.current = true;
         deck.scrollTo({
           left: routeTabIndex * deck.clientWidth,
-          behavior: "instant",
+          behavior: "auto",
         });
         requestAnimationFrame(() => {
           isSyncingScrollRef.current = false;
