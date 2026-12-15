@@ -65,6 +65,152 @@ function FilterPillIcon({ filter }: { filter: LaunchFilter }) {
   }
 }
 
+type FireTier = "ultra" | "high" | "low" | "none";
+
+function getFireTier(anticipatedK: number): FireTier {
+  if (anticipatedK >= 18) return "ultra";
+  if (anticipatedK >= 10) return "high";
+  if (anticipatedK >= 6) return "low";
+  return "none";
+}
+
+function CardFireAura({
+  tier,
+  size = "card",
+}: {
+  tier: FireTier;
+  size?: "card" | "podium";
+}) {
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  if (tier === "none") return null;
+
+  const isUltra = tier === "ultra";
+  const isLow = tier === "low";
+
+  const cOuter = isUltra ? "#10B981" : "#EA580C";
+  const cMid = isUltra ? "#34D399" : "#F97316";
+  const cCore = isUltra ? "#BBF7D0" : "#FDE047";
+
+  if (isLow) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-3 -bottom-2 h-5 z-0"
+      >
+        <div
+          className="animate-fire-lick-a w-full h-full rounded-full blur-[6px] opacity-65"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 80%, rgba(251,146,60,0.75) 0%, rgba(249,115,22,0.35) 55%, transparent 80%)",
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute z-0 ${
+        size === "podium"
+          ? "-inset-x-2.5 -bottom-4 -top-2"
+          : "-inset-x-2 -bottom-3 -top-1.5"
+      }`}
+    >
+      {/* Intense Radial Under-Glow */}
+      <div
+        className="animate-fire-lick-b absolute inset-x-1 -bottom-1 h-10 rounded-full blur-[10px]"
+        style={{
+          background: isUltra
+            ? "radial-gradient(ellipse at 50% 75%, rgba(16,185,129,0.78) 0%, rgba(52,211,153,0.42) 55%, transparent 85%)"
+            : "radial-gradient(ellipse at 50% 75%, rgba(249,115,22,0.72) 0%, rgba(234,88,12,0.38) 55%, transparent 85%)",
+        }}
+      />
+
+      {/* Engulfing Multi-Tongue Animated SVG Flames Under & Around Card */}
+      <svg
+        viewBox="0 0 220 120"
+        preserveAspectRatio="none"
+        className="w-full h-full overflow-visible"
+      >
+        <defs>
+          <linearGradient id={`${uid}-outer`} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor={cOuter} stopOpacity="0.95" />
+            <stop offset="55%" stopColor={cMid} stopOpacity="0.72" />
+            <stop offset="100%" stopColor={cCore} stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={`${uid}-inner`} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor={cMid} stopOpacity="0.95" />
+            <stop offset="65%" stopColor={cCore} stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+          <filter id={`${uid}-blur`} x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation={isUltra ? "2.6" : "2.2"} />
+          </filter>
+        </defs>
+
+        {/* Outer engulfing flame tongues wrapping bottom + left/right flanks */}
+        <g className="animate-fire-lick-a" filter={`url(#${uid}-blur)`}>
+          <path
+            d={
+              isUltra
+                ? "M6,114 C-4,82 4,52 14,22 C18,52 24,74 36,92 C48,68 58,54 72,88 C86,58 102,42 110,82 C122,42 138,60 152,88 C164,54 176,72 186,92 C196,72 202,48 206,20 C216,52 224,84 214,114 Q110,126 6,114 Z"
+                : "M8,114 C0,88 8,66 16,44 C20,66 26,80 38,94 C52,74 62,68 74,94 C90,72 104,64 112,92 C126,64 140,74 152,94 C166,70 176,78 186,94 C196,80 202,62 205,44 C214,68 220,90 212,114 Q110,124 8,114 Z"
+            }
+            fill={`url(#${uid}-outer)`}
+          />
+        </g>
+
+        {/* Inner bright flickering tongues */}
+        <g className="animate-fire-lick-b" filter={`url(#${uid}-blur)`}>
+          <path
+            d={
+              isUltra
+                ? "M14,114 C8,90 14,72 22,52 C28,76 38,92 52,102 C68,82 82,76 96,100 C110,72 126,76 142,100 C156,78 170,84 182,102 C194,88 198,70 202,52 C208,74 212,94 206,114 Q110,122 14,114 Z"
+                : "M18,114 C14,94 20,82 26,68 C32,84 44,96 58,104 C74,88 88,84 102,104 C116,84 130,88 144,104 C158,86 170,90 182,104 C192,94 196,80 198,68 C204,84 206,96 202,114 Q110,120 18,114 Z"
+            }
+            fill={`url(#${uid}-inner)`}
+          />
+        </g>
+      </svg>
+
+      {/* Rising Sparks / Embers */}
+      <span
+        className="animate-fire-ember absolute left-1 bottom-5 w-1.5 h-1.5 rounded-full"
+        style={{ backgroundColor: cCore, boxShadow: `0 0 8px ${cMid}` }}
+      />
+      <span
+        className="animate-fire-ember absolute right-1.5 bottom-6 w-1.5 h-1.5 rounded-full"
+        style={{
+          backgroundColor: cCore,
+          boxShadow: `0 0 8px ${cMid}`,
+          animationDelay: "0.7s",
+        }}
+      />
+      {isUltra && (
+        <>
+          <span
+            className="animate-fire-ember absolute left-1/4 bottom-2 w-1 h-1 rounded-full"
+            style={{
+              backgroundColor: cCore,
+              boxShadow: `0 0 6px ${cMid}`,
+              animationDelay: "1.1s",
+            }}
+          />
+          <span
+            className="animate-fire-ember absolute right-1/4 bottom-2 w-1 h-1 rounded-full"
+            style={{
+              backgroundColor: cCore,
+              boxShadow: `0 0 6px ${cMid}`,
+              animationDelay: "1.6s",
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function LaunchpadPage() {
   const [activeFilter, setActiveFilter] = useState<LaunchFilter>("All");
   const [joinedIds, setJoinedIds] = useState<Record<string, boolean>>({});
@@ -148,7 +294,7 @@ export default function LaunchpadPage() {
   const renderLaunchCard = (item: LaunchItem, variant: "standard" | "rising") => {
     const isJoined = Boolean(joinedIds[item.id]);
     const isUpvoted = Boolean(upvotedIds[item.id]);
-    const isHighlyAnticipated = item.anticipatedK >= 10;
+    const fireTier = getFireTier(item.anticipatedK);
 
     return (
       <div
@@ -162,101 +308,123 @@ export default function LaunchpadPage() {
             setSelectedLaunch(item);
           }
         }}
-        className={`group relative rounded-[15px] border p-3 flex flex-col justify-between gap-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform ${
-          isHighlyAnticipated
-            ? "bg-gradient-to-b from-white to-[#FFFBF5] border-[#FDE2C4] hover:border-[#FB923C] shadow-[0_2px_10px_-4px_rgba(249,115,22,0.16)] hover:shadow-[0_16px_32px_-8px_rgba(249,115,22,0.28)]"
-            : "bg-white border-[#E6E8EE] hover:border-[#A78BFA] shadow-[0_1px_3px_rgba(16,24,40,0.04)] hover:shadow-[0_16px_32px_-8px_rgba(124,58,237,0.22)]"
-        }`}
+        className="group relative transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform"
       >
-        {/* Top Row: Icon + Name/Category + Fire / Growth / Schedule */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-3">
-              <LaunchpadAppIcon iconKey={item.iconKey} size="md" />
+        <CardFireAura tier={fireTier} size="card" />
+
+        <div
+          className={`relative z-10 h-full rounded-[15px] border p-3 flex flex-col justify-between gap-2.5 transition-colors duration-300 ${
+            fireTier === "ultra"
+              ? "bg-gradient-to-b from-white via-[#F6FEF9] to-[#ECFDF5] border-[#6EE7B7] group-hover:border-[#10B981]"
+              : fireTier === "high"
+              ? "bg-gradient-to-b from-white via-[#FFFDF9] to-[#FFF7ED] border-[#FDBA74] group-hover:border-[#F97316]"
+              : fireTier === "low"
+              ? "bg-white border-[#FDE2C4]/75 group-hover:border-[#FB923C]"
+              : "bg-white border-[#E6E8EE] group-hover:border-[#A78BFA] shadow-[0_1px_3px_rgba(16,24,40,0.04)]"
+          }`}
+        >
+          {/* Top Row: Icon + Name/Category + Fire / Growth / Schedule */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-3">
+                <LaunchpadAppIcon iconKey={item.iconKey} size="md" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1">
+                  <span className="text-[12.5px] font-bold text-[#111827] truncate tracking-[-0.01em] group-hover:text-[#5B21B6] transition-colors">
+                    {item.name}
+                  </span>
+                  {item.verified && <VerifiedBadge />}
+                </div>
+                <div className="text-[10.5px] text-[#6B7280] truncate leading-tight">
+                  {item.category}
+                </div>
+              </div>
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1">
-                <span className="text-[12.5px] font-bold text-[#111827] truncate tracking-[-0.01em] group-hover:text-[#5B21B6] transition-colors">
-                  {item.name}
+
+            <div className="flex flex-col items-end shrink-0 pt-0.5 gap-1">
+              {variant === "rising" && item.growthPct ? (
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#DCFCE7] text-[10.5px] font-bold text-[#15803D] leading-none">
+                  <span>↑</span>
+                  <span>+{item.growthPct}%</span>
                 </span>
-                {item.verified && <VerifiedBadge />}
-              </div>
-              <div className="text-[10.5px] text-[#6B7280] truncate leading-tight">
-                {item.category}
-              </div>
+              ) : (
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-[#6B7280] leading-none">
+                  <Calendar className="w-2.5 h-2.5 text-[#9CA3AF]" />
+                  <span>{item.scheduleLabel}</span>
+                </span>
+              )}
+
+              {fireTier === "ultra" && (
+                <span
+                  title="Ultra Anticipated (Green Fire)"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#6EE7B7] text-[9.5px] font-bold text-[#047857] shadow-[0_0_12px_rgba(16,185,129,0.38)] leading-none"
+                >
+                  <Flame className="w-2.5 h-2.5 text-[#10B981] fill-[#10B981] animate-launchpad-flame" />
+                  <span>ULTRA</span>
+                </span>
+              )}
+              {fireTier === "high" && (
+                <span
+                  title="Highly Anticipated"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74]/80 text-[9.5px] font-bold text-[#EA580C] shadow-[0_0_10px_rgba(249,115,22,0.3)] leading-none"
+                >
+                  <Flame className="w-2.5 h-2.5 text-[#F97316] fill-[#F97316] animate-launchpad-flame" />
+                  <span>HOT</span>
+                </span>
+              )}
+              {fireTier === "low" && (
+                <Flame className="w-3 h-3 text-[#FB923C]/85 fill-[#FB923C]/50" />
+              )}
             </div>
           </div>
 
-          <div className="flex flex-col items-end shrink-0 pt-0.5 gap-1">
-            {variant === "rising" && item.growthPct ? (
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#DCFCE7] text-[10.5px] font-bold text-[#15803D] leading-none">
-                <span>↑</span>
-                <span>+{item.growthPct}%</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-[#6B7280] leading-none">
-                <Calendar className="w-2.5 h-2.5 text-[#9CA3AF]" />
-                <span>{item.scheduleLabel}</span>
-              </span>
-            )}
-
-            {isHighlyAnticipated && (
-              <span
-                title="Highly Anticipated Release"
-                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74]/80 text-[9.5px] font-bold text-[#EA580C] shadow-[0_0_12px_rgba(249,115,22,0.28)] leading-none"
-              >
-                <Flame className="w-2.5 h-2.5 text-[#F97316] fill-[#F97316] animate-launchpad-flame" />
-                <span>HOT</span>
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Bottom Row: Green Thumbs Up + Join Waitlist */}
-        <div className="flex items-center justify-between gap-1.5 pt-0.5">
-          <button
-            type="button"
-            onClick={(e) => toggleUpvote(item.id, e)}
-            aria-label={`Upvote ${item.name}`}
-            aria-pressed={isUpvoted}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-200 active:scale-90 cursor-pointer ${
-              isUpvoted
-                ? "bg-[#16A34A] text-white shadow-[0_6px_16px_-4px_rgba(22,163,74,0.55)] scale-[1.03]"
-                : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
-            }`}
-          >
-            <ThumbsUp
-              className={`w-3 h-3 transition-transform duration-300 ${
+          {/* Bottom Row: Green Thumbs Up + Join Waitlist */}
+          <div className="flex items-center justify-between gap-1.5 pt-0.5">
+            <button
+              type="button"
+              onClick={(e) => toggleUpvote(item.id, e)}
+              aria-label={`Upvote ${item.name}`}
+              aria-pressed={isUpvoted}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-200 active:scale-90 cursor-pointer ${
                 isUpvoted
-                  ? "fill-white text-white -rotate-6 scale-110"
-                  : "text-[#16A34A] fill-[#16A34A]/20"
+                  ? "bg-[#16A34A] text-white shadow-[0_6px_16px_-4px_rgba(22,163,74,0.55)] scale-[1.03]"
+                  : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
               }`}
-            />
-            <span>{getAnticipatedLabel(item)}</span>
-          </button>
+            >
+              <ThumbsUp
+                className={`w-3 h-3 transition-transform duration-300 ${
+                  isUpvoted
+                    ? "fill-white text-white -rotate-6 scale-110"
+                    : "text-[#16A34A] fill-[#16A34A]/20"
+                }`}
+              />
+              <span>{getAnticipatedLabel(item)}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={(e) => toggleJoin(item.id, e)}
-            aria-pressed={isJoined}
-            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-all duration-200 active:scale-90 cursor-pointer ${
-              isJoined
-                ? "bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.5)]"
-                : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
-            }`}
-          >
-            {isJoined ? (
-              <>
-                <Check className="w-3 h-3" />
-                <span>Joined</span>
-              </>
-            ) : (
-              <>
-                <Rocket className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                <span>Join</span>
-              </>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={(e) => toggleJoin(item.id, e)}
+              aria-pressed={isJoined}
+              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-all duration-200 active:scale-90 cursor-pointer ${
+                isJoined
+                  ? "bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.5)]"
+                  : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
+              }`}
+            >
+              {isJoined ? (
+                <>
+                  <Check className="w-3 h-3" />
+                  <span>Joined</span>
+                </>
+              ) : (
+                <>
+                  <Rocket className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <span>Join</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -432,6 +600,7 @@ export default function LaunchpadPage() {
 
                 const isJoined = Boolean(joinedIds[item.id]);
                 const isUpvoted = Boolean(upvotedIds[item.id]);
+                const podiumFireTier = getFireTier(item.anticipatedK);
 
                 return (
                   <div
@@ -446,83 +615,103 @@ export default function LaunchpadPage() {
                       }
                     }}
                     style={{ animationDelay: `${((rank ?? 1) - 1) * 0.6}s` }}
-                    className={`animate-launchpad-float group relative rounded-[16px] border p-4 flex flex-col items-center text-center shadow-[0_10px_28px_-8px_rgba(15,23,42,0.32)] hover:-translate-y-2.5 hover:scale-[1.03] hover:shadow-[0_22px_42px_-10px_rgba(249,115,22,0.32)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform ${cardStyle}`}
+                    className="animate-launchpad-float group relative hover:-translate-y-2.5 hover:scale-[1.03] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform"
                   >
-                    {/* Rank Badge */}
-                    <span
-                      className={`absolute top-2.5 left-2.5 w-6 h-6 rounded-[7px] flex items-center justify-center text-[11px] font-bold ${
-                        rank === 1
-                          ? "bg-[#FACC15] text-[#422006] shadow-[0_2px_10px_rgba(250,204,21,0.6)]"
-                          : "bg-white/90 text-[#475569] border border-[#E2E8F0]"
-                      }`}
+                    <CardFireAura tier={podiumFireTier} size="podium" />
+
+                    <div
+                      className={`relative z-10 rounded-[16px] border p-4 flex flex-col items-center text-center shadow-[0_10px_28px_-8px_rgba(15,23,42,0.32)] ${cardStyle}`}
                     >
-                      {rank === 1 ? <Crown className="w-3.5 h-3.5" /> : rank}
-                    </span>
-
-                    {/* Live Animated Fire Badge for Top 3 Most Anticipated */}
-                    <span
-                      title="Highly Anticipated"
-                      className="absolute top-2.5 right-2.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74] text-[10px] font-bold text-[#EA580C] shadow-[0_0_14px_rgba(249,115,22,0.35)]"
-                    >
-                      <Flame className="w-3 h-3 text-[#F97316] fill-[#F97316] animate-launchpad-flame" />
-                    </span>
-
-                    <div className="mt-1 mb-2.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-3">
-                      <LaunchpadAppIcon iconKey={item.iconKey} size="lg" />
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <span className="text-[13.5px] font-bold text-[#0F172A]">
-                        {item.name}
-                      </span>
-                      {item.verified && <VerifiedBadge />}
-                    </div>
-
-                    <span className="text-[11px] text-[#64748B] mt-0.5">
-                      {item.category}
-                    </span>
-
-                    <div className="mt-2.5 flex items-center justify-center gap-1.5 w-full">
-                      <button
-                        type="button"
-                        onClick={(e) => toggleUpvote(item.id, e)}
-                        aria-label={`Upvote ${item.name}`}
-                        aria-pressed={isUpvoted}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all active:scale-90 cursor-pointer ${
-                          isUpvoted
-                            ? "bg-[#16A34A] text-white shadow-[0_4px_14px_rgba(22,163,74,0.45)]"
-                            : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
+                      {/* Rank Badge */}
+                      <span
+                        className={`absolute top-2.5 left-2.5 w-6 h-6 rounded-[7px] flex items-center justify-center text-[11px] font-bold ${
+                          rank === 1
+                            ? "bg-[#FACC15] text-[#422006] shadow-[0_2px_10px_rgba(250,204,21,0.6)]"
+                            : "bg-white/90 text-[#475569] border border-[#E2E8F0]"
                         }`}
                       >
-                        <ThumbsUp
-                          className={`w-3 h-3 ${
-                            isUpvoted
-                              ? "fill-white text-white"
-                              : "text-[#16A34A] fill-[#16A34A]/20"
+                        {rank === 1 ? <Crown className="w-3.5 h-3.5" /> : rank}
+                      </span>
+
+                      {/* Tiered Fire Badge */}
+                      <span
+                        title={
+                          podiumFireTier === "ultra"
+                            ? "Ultra Anticipated (Green Fire)"
+                            : "Highly Anticipated"
+                        }
+                        className={`absolute top-2.5 right-2.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          podiumFireTier === "ultra"
+                            ? "bg-[#ECFDF5] border border-[#6EE7B7] text-[#047857] shadow-[0_0_14px_rgba(16,185,129,0.45)]"
+                            : "bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74] text-[#EA580C] shadow-[0_0_14px_rgba(249,115,22,0.38)]"
+                        }`}
+                      >
+                        <Flame
+                          className={`w-3 h-3 animate-launchpad-flame ${
+                            podiumFireTier === "ultra"
+                              ? "text-[#10B981] fill-[#10B981]"
+                              : "text-[#F97316] fill-[#F97316]"
                           }`}
                         />
-                        <span>{getAnticipatedLabel(item)}</span>
-                      </button>
+                      </span>
 
-                      <button
-                        type="button"
-                        onClick={(e) => toggleJoin(item.id, e)}
-                        aria-pressed={isJoined}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all active:scale-90 cursor-pointer ${
-                          isJoined
-                            ? "bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white"
-                            : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
-                        }`}
-                      >
-                        {isJoined ? (
-                          <>
-                            <Check className="w-3 h-3" />
-                            <span>Joined</span>
-                          </>
-                        ) : (
-                          <span>Waitlist</span>
-                        )}
-                      </button>
+                      <div className="mt-1 mb-2.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-3">
+                        <LaunchpadAppIcon iconKey={item.iconKey} size="lg" />
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <span className="text-[13.5px] font-bold text-[#0F172A]">
+                          {item.name}
+                        </span>
+                        {item.verified && <VerifiedBadge />}
+                      </div>
+
+                      <span className="text-[11px] text-[#64748B] mt-0.5">
+                        {item.category}
+                      </span>
+
+                      <div className="mt-2.5 flex items-center justify-center gap-1.5 w-full">
+                        <button
+                          type="button"
+                          onClick={(e) => toggleUpvote(item.id, e)}
+                          aria-label={`Upvote ${item.name}`}
+                          aria-pressed={isUpvoted}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all active:scale-90 cursor-pointer ${
+                            isUpvoted
+                              ? "bg-[#16A34A] text-white shadow-[0_4px_14px_rgba(22,163,74,0.45)]"
+                              : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
+                          }`}
+                        >
+                          <ThumbsUp
+                            className={`w-3 h-3 ${
+                              isUpvoted
+                                ? "fill-white text-white"
+                                : "text-[#16A34A] fill-[#16A34A]/20"
+                            }`}
+                          />
+                          <span>{getAnticipatedLabel(item)}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => toggleJoin(item.id, e)}
+                          aria-pressed={isJoined}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all active:scale-90 cursor-pointer ${
+                            isJoined
+                              ? "bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white"
+                              : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
+                          }`}
+                        >
+                          {isJoined ? (
+                            <>
+                              <Check className="w-3 h-3" />
+                              <span>Joined</span>
+                            </>
+                          ) : (
+                            <span>Waitlist</span>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
