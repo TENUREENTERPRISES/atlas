@@ -20,6 +20,7 @@ import { useAtlas } from "./AtlasProvider";
 import { AtlasLogo } from "./AtlasLogo";
 import { VideoFeed } from "./VideoFeed";
 import RankingsPage from "@/app/rankings/page";
+import LaunchpadPage from "@/app/launchpad/page";
 import SubmitProductPage from "@/app/submit/page";
 import MagazinesPage from "@/app/magazines/page";
 import RaisePage from "@/app/raise/page";
@@ -27,6 +28,7 @@ import RaisePage from "@/app/raise/page";
 const ISLAND_NAV = [
   { href: "/theatre", desktopHref: "/theatre", label: "Theatre", mobileLabel: "Theatre", icon: Video },
   { href: "/rankings", desktopHref: "/rankings", label: "Rankings", mobileLabel: "Rankings", icon: Trophy },
+  { href: "/launchpad", desktopHref: "/launchpad", label: "Launchpad", mobileLabel: "Launch", icon: Rocket },
   { href: "/submit", desktopHref: "/submit", label: "Submit", mobileLabel: "Submit", icon: Plus, isCircle: true },
   { href: "/magazines", desktopHref: "/magazines", label: "Magazines", mobileLabel: "Magazines", icon: BookOpen },
   { href: "/raise", desktopHref: "/raise", label: "Raise", mobileLabel: "Raise", icon: Droplets },
@@ -195,34 +197,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <RankingsPage />
             </div>
 
-            {/* Panel 2: Submit */}
+            {/* Panel 2: Launchpad */}
             <div
               ref={(el) => {
                 panelRefs.current[2] = el;
               }}
               data-panel-index={2}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC] [contain:layout_paint]"
             >
-              <SubmitProductPage />
+              <LaunchpadPage />
             </div>
 
-            {/* Panel 3: Magazines */}
+            {/* Panel 3: Submit */}
             <div
               ref={(el) => {
                 panelRefs.current[3] = el;
               }}
               data-panel-index={3}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F4F7FC] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
             >
-              <MagazinesPage />
+              <SubmitProductPage />
             </div>
 
-            {/* Panel 4: Raise */}
+            {/* Panel 4: Magazines */}
             <div
               ref={(el) => {
                 panelRefs.current[4] = el;
               }}
               data-panel-index={4}
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F4F7FC] [contain:layout_paint]"
+            >
+              <MagazinesPage />
+            </div>
+
+            {/* Panel 5: Raise */}
+            <div
+              ref={(el) => {
+                panelRefs.current[5] = el;
+              }}
+              data-panel-index={5}
               className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
             >
               <RaisePage />
@@ -255,7 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {pathname !== "/" && (
         <nav
           aria-label="Mobile Bottom Navigation"
-          className={`md:hidden fixed bottom-0 inset-x-0 z-50 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] opacity-100 border-t grid grid-cols-6 place-items-center transition-colors touch-none ${
+          className={`md:hidden fixed bottom-0 inset-x-0 z-50 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] opacity-100 border-t grid grid-cols-7 place-items-center transition-colors touch-none ${
             isFeedDark
               ? "bg-[#060608] border-white/[0.1]"
               : "bg-white border-[#E8EAED] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
@@ -266,13 +279,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           const activeSlot = isMainTabRoute
             ? mobileTabIdx
             : pathname.startsWith("/profile") || pathname.startsWith("/auth")
-            ? 5
+            ? 6
             : -1;
-          if (activeSlot === -1 || activeSlot === 2) return null;
+          if (activeSlot === -1 || activeSlot === 3) return null;
           return (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-0 h-14 grid grid-cols-6"
+              className="pointer-events-none absolute top-0 inset-x-0 h-14 grid grid-cols-7"
             >
               <div
                 className="h-full flex flex-col items-center justify-between py-1 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform"
@@ -502,7 +515,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="h-4 w-px bg-[#DADCE0] mx-0.5" />
 
-            {ISLAND_NAV.slice(0, 2).map((item) => {
+            {ISLAND_NAV.slice(0, 3).map((item) => {
               const Icon = item.icon;
               const targetHref = item.desktopHref;
               const active = pathname.startsWith(targetHref);
@@ -539,7 +552,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Right Wing: Magazines + Raise + Profile */}
           <div className="flex items-center justify-start gap-1">
-            {ISLAND_NAV.slice(3, 5).map((item) => {
+            {ISLAND_NAV.slice(4, 6).map((item) => {
               const Icon = item.icon;
               const targetHref = item.desktopHref;
               const active = pathname.startsWith(targetHref);
