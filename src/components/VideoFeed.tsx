@@ -281,7 +281,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   }`}
                 >
                   <span className="md:hidden">THEATRE</span>
-                  <span className="hidden md:inline">ATLAS</span>
+                  <span className="hidden md:inline">PLAZZA</span>
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 pl-1.5 border-l text-[9px] md:text-[10px] font-mono ${
@@ -299,7 +299,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               <div className="flex items-center gap-2">
                 <Link
                   href="/magazines"
-                  aria-label="Open ATLAS Magazines"
+                  aria-label="Open PLAZZA Magazines"
                   title="Magazines"
                   className={`w-7 h-7 md:w-8 md:h-8 rounded-full backdrop-blur-xl flex items-center justify-center transition-all ${
                     isDark

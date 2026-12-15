@@ -153,7 +153,7 @@ export default function RaisePage() {
                 <path d="M18 17.5 14.3 24l3.7 4.2 3.7-4.2-3.7-6.5Z" />
               </svg>
               <span className="font-semibold tracking-[0.34em] text-sm text-[#0F172A]">
-                ATLAS
+                PLAZZA
               </span>
             </Link>
 
@@ -234,7 +234,7 @@ export default function RaisePage() {
             {/* Left: Eyebrow, Title, Subtitle, CTAs */}
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 border border-white/20 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-sky-200">
-                <span>ATLAS RAISE // COMMUNITY BACKING</span>
+                <span>PLAZZA RAISE // COMMUNITY BACKING</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.08] text-white">
@@ -309,7 +309,7 @@ export default function RaisePage() {
                   fill="rgba(10,61,145,0.45)"
                 />
 
-                {/* ATLAS Logo on Blueprint Screen */}
+                {/* PLAZZA Logo on Blueprint Screen */}
                 <path d="M178 76 L154 128 L166 128 L178 100 L190 128 L202 128 Z" fill="#BAE6FD" fillOpacity="0.9" />
                 <path d="M178 106 L171 121 L178 129 L185 121 Z" fill="#FFFFFF" />
 
@@ -638,7 +638,7 @@ export default function RaisePage() {
           >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-extrabold text-[#0F172A]">
-                How ATLAS Raise Works
+                How PLAZZA Raise Works
               </h3>
               <button
                 type="button"
@@ -660,7 +660,7 @@ export default function RaisePage() {
               </li>
               <li>
                 <strong className="text-[#0F172A]">3. Launch to Global Index:</strong>{" "}
-                Funded projects graduate directly into ATLAS Theatre and Global
+                Funded projects graduate directly into PLAZZA Theatre and Global
                 Rankings.
               </li>
             </ol>
@@ -752,7 +752,7 @@ export default function RaisePage() {
               type="submit"
               className="w-full py-3 rounded-full bg-[#0A66FF] hover:bg-[#0952CC] text-white font-bold text-sm transition-colors"
             >
-              Publish to ATLAS Raise
+              Publish to PLAZZA Raise
             </button>
           </form>
         </div>

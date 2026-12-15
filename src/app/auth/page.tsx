@@ -39,7 +39,7 @@ export default function AuthPage() {
         <div className="text-center">
           <AtlasLogo size="lg" className="mx-auto mb-4" />
           <h1 className="font-serif text-3xl font-semibold text-[#202124]">
-            {mode === "signin" ? "Welcome to ATLAS" : "Join ATLAS"}
+            {mode === "signin" ? "Welcome to PLAZZA" : "Join PLAZZA"}
           </h1>
           <p className="text-xs text-[#5F6368] mt-1.5">
             The home of digital discovery.
@@ -142,7 +142,7 @@ export default function AuthPage() {
               ? "Authenticating..."
               : mode === "signin"
               ? "Sign In"
-              : "Create ATLAS Account"}
+              : "Create PLAZZA Account"}
           </button>
         </form>
 

@@ -40,7 +40,7 @@ export default function AdminDashboardPage() {
               <span>Editorial & Operations</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#202124]">
-              ATLAS Admin Console
+              PLAZZA Admin Console
             </h1>
             <p className="text-sm text-[#5F6368] mt-1">
               Moderate developer submissions, manage sponsored campaigns, and oversee

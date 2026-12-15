@@ -212,7 +212,7 @@ export const MAGAZINE_SPREADS: MagazineSpread[] = [
       { label: "Specs", color: "bg-[#0ACF83]/20 text-emerald-200 border border-emerald-400/30" },
     ],
     mockupRecent: [
-      { title: "ATLAS Mobile V4", time: "25m ago", dot: "bg-pink-400" },
+      { title: "PLAZZA Mobile V4", time: "25m ago", dot: "bg-pink-400" },
       { title: "Glass Button Tokens", time: "2h ago", dot: "bg-sky-400" },
       { title: "Checkout Flow", time: "Yesterday", dot: "bg-emerald-400" },
     ],

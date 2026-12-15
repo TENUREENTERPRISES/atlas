@@ -152,7 +152,7 @@ export default function ProductProfilePage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-4 rounded-2xl google-card">
                 <div className="text-[11px] font-mono uppercase text-[#5F6368]">
-                  ATLAS Rating
+                  PLAZZA Rating
                 </div>
                 <div className="flex items-center gap-1.5 mt-1 text-xl font-serif font-semibold text-[#202124]">
                   <Star className="w-4 h-4 fill-[#FBBC04] text-[#FBBC04]" />
@@ -298,7 +298,7 @@ export default function ProductProfilePage() {
               Write a Review
             </h2>
             <p className="text-xs text-[#5F6368] mt-1 mb-5">
-              Share your verified experience to help inform the ATLAS Global Index.
+              Share your verified experience to help inform the PLAZZA Global Index.
             </p>
             <form
               onSubmit={handleReviewSubmit}

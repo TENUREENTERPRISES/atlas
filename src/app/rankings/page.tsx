@@ -326,7 +326,7 @@ export default function RankingsPage() {
                 <path d="M18 17.5 14.3 24l3.7 4.2 3.7-4.2-3.7-6.5Z" />
               </svg>
               <span className="font-semibold tracking-[0.34em] text-sm text-[#0F172A]">
-                ATLAS
+                PLAZZA
               </span>
             </Link>
 

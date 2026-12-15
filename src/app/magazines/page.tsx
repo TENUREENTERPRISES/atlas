@@ -163,7 +163,7 @@ export default function MagazinesPage() {
                 <path d="M18 17.5 14.3 24l3.7 4.2 3.7-4.2-3.7-6.5Z" />
               </svg>
               <span className="font-semibold tracking-[0.34em] text-sm text-[#0F172A]">
-                ATLAS
+                PLAZZA
               </span>
             </Link>
 
@@ -249,7 +249,7 @@ export default function MagazinesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
           <div>
             <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#0A66FF] mb-0.5">
-              ATLAS MAGAZINES
+              PLAZZA MAGAZINES
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:gap-5">
               <h1 className="text-3xl sm:text-[40px] font-extrabold tracking-tight text-[#0F172A] leading-none">
@@ -268,7 +268,7 @@ export default function MagazinesPage() {
             className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0A66FF] hover:bg-[#0952CC] text-white text-xs sm:text-sm font-semibold shadow-[0_10px_26px_-6px_rgba(10,102,255,0.5)] transition-colors shrink-0"
           >
             <Upload className="w-4 h-4" />
-            <span>Promote on ATLAS</span>
+            <span>Promote on PLAZZA</span>
           </Link>
         </div>
 
@@ -553,7 +553,7 @@ export default function MagazinesPage() {
                             Editor&apos;s Choice
                           </div>
                           <div className="text-[9px] font-mono tracking-[0.2em] uppercase text-white/70">
-                            ATLAS
+                            PLAZZA
                           </div>
                         </div>
                       </div>

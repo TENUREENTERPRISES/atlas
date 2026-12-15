@@ -167,7 +167,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
           avatarInitials: (meta.display_name || data.user.email || "M")
             .slice(0, 2)
             .toUpperCase(),
-          bio: meta.bio || "ATLAS verified member.",
+          bio: meta.bio || "PLAZZA verified member.",
           role: (meta.role as Profile["role"]) || "user",
           verified: true,
           followersCount: 0,
@@ -206,13 +206,13 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       username: role === "admin" ? "atlas_editor" : "elena_vance",
       displayName:
         role === "admin"
-          ? "ATLAS Editorial Admin"
+          ? "PLAZZA Editorial Admin"
           : role === "developer"
           ? "Elena Vance (Dev)"
           : "Elena Vance",
       avatarColor: "from-amber-400 to-yellow-600",
       avatarInitials: role === "admin" ? "AA" : "EV",
-      bio: "Curating the world's finest digital products on ATLAS.",
+      bio: "Curating the world's finest digital products on PLAZZA.",
       role,
       verified: true,
       followersCount: 1240,
@@ -232,7 +232,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: error.message };
-    showToast("Welcome back to ATLAS");
+    showToast("Welcome back to PLAZZA");
     return {};
   };
 
@@ -250,7 +250,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         displayName,
         avatarColor: "from-amber-400 to-yellow-600",
         avatarInitials: displayName.slice(0, 2).toUpperCase(),
-        bio: "New ATLAS member.",
+        bio: "New PLAZZA member.",
         role: "user",
         verified: false,
         followersCount: 0,
@@ -267,7 +267,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       options: { data: { display_name: displayName, username } },
     });
     if (error) return { error: error.message };
-    showToast("Check your email to confirm your ATLAS account");
+    showToast("Check your email to confirm your PLAZZA account");
     return {};
   };
 
@@ -311,7 +311,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       )
     );
     persist({ savedProductIds: next });
-    showToast(isSaved ? "Removed from Saved" : "Saved to your ATLAS collection");
+    showToast(isSaved ? "Removed from Saved" : "Saved to your PLAZZA collection");
   };
 
   const toggleFollow = (profileId: string) => {
@@ -389,7 +389,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         };
       })
     );
-    showToast("Review published to ATLAS");
+    showToast("Review published to PLAZZA");
   };
 
   const submitProduct: AtlasContextValue["submitProduct"] = (data) => {

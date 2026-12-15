@@ -43,7 +43,7 @@ const SPEND_TIERS: SpendTier[] = [
     id: "basic",
     minSpend: 250,
     name: "Basic Listing",
-    tagline: "Essential visibility across ATLAS discovery feeds.",
+    tagline: "Essential visibility across PLAZZA discovery feeds.",
     perks: ["Standard Theatre rotation", "Category directory card"],
   },
   {
@@ -64,7 +64,7 @@ const SPEND_TIERS: SpendTier[] = [
     id: "premium",
     minSpend: 10000,
     name: "Premium Homepage Exposure",
-    tagline: "Homepage spotlight and ATLAS Magazines feature spread.",
+    tagline: "Homepage spotlight and PLAZZA Magazines feature spread.",
     perks: ["Homepage hero pin", "Full-bleed Magazine spread"],
   },
   {
@@ -172,7 +172,7 @@ export default function CampaignCreatorPage() {
     }
     const id = `CMP-${Math.floor(100000 + Math.random() * 900000)}`;
     setLaunchedId(id);
-    showToast(`Campaign ${id} launched on ATLAS!`);
+    showToast(`Campaign ${id} launched on PLAZZA!`);
   };
 
   if (launchedId) {
@@ -193,10 +193,10 @@ export default function CampaignCreatorPage() {
               <strong>{productName}</strong> is now scheduled across{" "}
               <span className="font-semibold text-[#0B1426]">
                 {adFormat === "combined"
-                  ? "ATLAS Theatre & Magazines"
+                  ? "PLAZZA Theatre & Magazines"
                   : adFormat === "video"
-                  ? "ATLAS Theatre"
-                  : "ATLAS Magazines"}
+                  ? "PLAZZA Theatre"
+                  : "PLAZZA Magazines"}
               </span>{" "}
               under the <strong>{activeTier.name}</strong> tier.
             </p>
@@ -263,14 +263,14 @@ export default function CampaignCreatorPage() {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] border border-[#0A66FF]/20 text-[#0A66FF] text-[11px] font-mono uppercase tracking-[0.14em] font-semibold mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>ATLAS — Campaign Creator</span>
+                <span>PLAZZA — Campaign Creator</span>
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-[#0B1426] leading-[1.08]">
-                Advertise on ATLAS
+                Advertise on PLAZZA
               </h1>
               <p className="mt-2 text-sm sm:text-base text-[#475569] max-w-xl leading-relaxed">
                 Create your advertisement, dial in your monthly spend and reach,
-                and launch across ATLAS Theatre and Magazines in minutes.
+                and launch across PLAZZA Theatre and Magazines in minutes.
               </p>
             </div>
 
@@ -344,13 +344,13 @@ export default function CampaignCreatorPage() {
                       {
                         id: "video",
                         title: "Video Ad",
-                        sub: "ATLAS Theatre",
+                        sub: "PLAZZA Theatre",
                         icon: Video,
                       },
                       {
                         id: "magazine",
                         title: "Magazine Ad",
-                        sub: "ATLAS Magazines",
+                        sub: "PLAZZA Magazines",
                         icon: BookOpen,
                       },
                       {
@@ -935,7 +935,7 @@ export default function CampaignCreatorPage() {
                 Launch Campaign
               </h2>
               <p className="text-xs sm:text-sm text-[#475569]">
-                Review your complete campaign summary and go live on ATLAS.
+                Review your complete campaign summary and go live on PLAZZA.
               </p>
             </div>
           </div>
@@ -1039,7 +1039,7 @@ export default function CampaignCreatorPage() {
                 <div className="text-[11px] text-center text-slate-300">
                   Goes live immediately in{" "}
                   <strong className="text-white">{category}</strong> across
-                  ATLAS
+                  PLAZZA
                 </div>
               </div>
             </div>

@@ -199,7 +199,7 @@ export function DesktopHomeHero() {
             <path d="M18 17.5 14.3 24l3.7 4.2 3.7-4.2-3.7-6.5Z" />
           </svg>
           <span className="text-lg font-semibold tracking-[0.42em] text-[#111827]">
-            ATLAS
+            PLAZZA
           </span>
         </div>
 

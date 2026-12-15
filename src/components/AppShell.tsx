@@ -440,7 +440,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold text-xs transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In to ATLAS</span>
+                <span>Sign In to PLAZZA</span>
               </Link>
             )}
           </div>
@@ -451,7 +451,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Primary Dynamic Island Navigation"
           className="apple-glass-island rounded-full px-2.5 py-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
         >
-          {/* Left Wing: ATLAS Logo + Theatre + Rankings */}
+          {/* Left Wing: PLAZZA Logo + Theatre + Rankings */}
           <div className="flex items-center justify-end gap-1">
             <Link
               href="/"
@@ -459,7 +459,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <AtlasLogo size="sm" className="group-hover:scale-105 transition-transform" />
               <span className="hidden lg:inline font-serif font-semibold tracking-[0.16em] text-xs text-[#202124]">
-                ATLAS
+                PLAZZA
               </span>
             </Link>
 
@@ -527,7 +527,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setIslandExpanded((v) => !v)}
-              aria-label="Toggle ATLAS account & status"
+              aria-label="Toggle PLAZZA account & status"
               className={`flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full transition-all ${
                 islandExpanded
                   ? "bg-[#E8F0FE] text-[#1A73E8]"

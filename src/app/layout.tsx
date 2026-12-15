@@ -4,13 +4,13 @@ import { AtlasProvider } from "@/components/AtlasProvider";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: "ATLAS — The home of digital discovery",
+  title: "PLAZZA — The home of digital discovery",
   description:
     "The home of digital discovery. Discover, review, and rank the world's best apps, websites, and digital products.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "ATLAS",
+    title: "PLAZZA",
   },
 };
 
