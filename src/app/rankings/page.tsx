@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search,
-  Bell,
   Globe,
   Smartphone,
   Monitor,
@@ -20,7 +19,6 @@ import {
   ChevronDown,
   Layers,
 } from "lucide-react";
-import { useAtlas } from "@/components/AtlasProvider";
 import { RANKED_CATALOG } from "@/lib/rankings-catalog";
 
 type TypeFilter = "all" | "app" | "website";
@@ -211,15 +209,12 @@ function CardAreaSpark({
 }
 
 export default function RankingsPage() {
-  const { currentUser } = useAtlas();
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
   const [timeframe, setTimeframe] = useState<Timeframe>("7D");
   const [activeTab, setActiveTab] = useState<ListTab>("top-100");
   const [searchQuery, setSearchQuery] = useState("");
   const [pageIdx, setPageIdx] = useState(0);
-
-  const initials = currentUser?.avatarInitials || "OL";
 
   const categories = useMemo(
     () => [
@@ -311,85 +306,9 @@ export default function RankingsPage() {
         className="pointer-events-none fixed inset-x-0 bottom-0 h-40 bg-[radial-gradient(ellipse_40%_70%_at_10%_100%,rgba(59,130,246,0.16),transparent),radial-gradient(ellipse_40%_70%_at_90%_100%,rgba(168,85,247,0.16),transparent)] z-0"
       />
 
-      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-4 pb-28">
-        {/* Top Desktop Navigation Header */}
-        <header className="flex items-center justify-between gap-4 pb-5">
-          <div className="flex items-center gap-7">
-            <Link href="/" className="flex items-center shrink-0">
-              <img
-                src="/plazza-logo.png"
-                alt="PLAZZA"
-                className="h-7 w-auto object-contain select-none"
-              />
-            </Link>
-
-            <nav className="hidden md:flex items-center gap-1.5 text-[13px] font-medium text-[#475569]">
-              <Link
-                href="/theatre"
-                className="px-3.5 py-1.5 rounded-full hover:text-[#0F172A] hover:bg-white/60 transition-colors"
-              >
-                Theatre
-              </Link>
-              <Link
-                href="/rankings"
-                className="px-4 py-1.5 rounded-full bg-[#1D4ED8] text-white font-semibold shadow-[0_6px_18px_-4px_rgba(29,78,216,0.45)]"
-              >
-                Rankings
-              </Link>
-              <Link
-                href="/magazines"
-                className="px-3.5 py-1.5 rounded-full hover:text-[#0F172A] hover:bg-white/60 transition-colors"
-              >
-                Magazines
-              </Link>
-              <Link
-                href="/raise"
-                className="px-3.5 py-1.5 rounded-full hover:text-[#0F172A] hover:bg-white/60 transition-colors"
-              >
-                Raise
-              </Link>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="relative hidden sm:block w-64 md:w-72">
-              <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPageIdx(0);
-                }}
-                placeholder={
-                categoryFilter === "All"
-                  ? "Search apps, websites and more..."
-                  : `Search in ${categoryFilter}...`
-              }
-                className="w-full pl-9 pr-4 py-2 rounded-full bg-white/80 backdrop-blur-md border border-white text-xs text-[#0F172A] placeholder:text-[#64748B] shadow-[0_4px_16px_-4px_rgba(15,23,42,0.06)] focus:outline-none focus:bg-white transition-colors"
-              />
-            </div>
-
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 border border-white flex items-center justify-center text-[#334155] hover:bg-white shadow-xs transition-colors"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-2 sm:top-2 sm:right-2.5 w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" />
-            </button>
-
-            <Link
-              href={currentUser ? "/profile" : "/auth"}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#0F172A] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center shadow-sm hover:opacity-90 transition-opacity"
-            >
-              {initials}
-            </Link>
-          </div>
-        </header>
-
-        {/* Mobile Search Bar */}
-        <div className="sm:hidden mb-3.5">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-6 pb-28">
+        {/* Search Bar */}
+        <div className="mb-4 max-w-md">
           <div className="relative w-full">
             <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
