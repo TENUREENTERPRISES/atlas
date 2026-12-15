@@ -30,7 +30,7 @@ interface OrbitAppTile {
   render: () => React.ReactNode;
 }
 
-const ORBIT_DURATION_SECONDS = 54;
+const ORBIT_DURATION_SECONDS = 72;
 
 const ORBIT_TILES: OrbitAppTile[] = [
   {

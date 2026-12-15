@@ -282,6 +282,6 @@ body {
 }
 
 .animate-plazza-earth-orbit {
-  animation: plazza-earth-orbit 54s linear infinite;
+  animation: plazza-earth-orbit 72s linear infinite;
   will-change: transform, opacity;
 }
