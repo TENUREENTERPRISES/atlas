@@ -113,13 +113,13 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
     setActiveCategory(cat);
   };
 
-  const visibleWheelSlots = useMemo(() => {
+  const getWheelOffset = (idx: number) => {
     const len = CATEGORIES.length;
-    return [-2, -1, 0, 1, 2].map((offset) => {
-      const idx = (activeCategoryIndex + offset + len) % len;
-      return { cat: CATEGORIES[idx], offset };
-    });
-  }, [activeCategoryIndex]);
+    let offset = idx - activeCategoryIndex;
+    if (offset > len / 2) offset -= len;
+    if (offset < -len / 2) offset += len;
+    return offset;
+  };
 
   const approvedProductsMap = useMemo(() => {
     return new Map(
@@ -385,31 +385,66 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               </button>
 
               <div
-                style={{ perspective: "760px" }}
-                className="flex-1 flex items-center justify-center gap-1 md:gap-2 py-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+                style={{ perspective: "820px" }}
+                className="relative flex-1 h-10 md:h-11 overflow-hidden [--wheel-step:92px] sm:[--wheel-step:116px] md:[--wheel-step:132px] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
               >
-                {visibleWheelSlots.map(({ cat, offset }) => {
+                {CATEGORIES.map((cat, idx) => {
+                  const offset = getWheelOffset(idx);
                   const active = offset === 0;
                   const absOffset = Math.abs(offset);
+                  const isHiddenBack = absOffset >= 4;
                   const CatIcon = CATEGORY_ICONS[cat];
-                  const wheelTransform =
+
+                  const arcX =
                     offset === 0
-                      ? "translateZ(20px) scale(1.08) rotateY(0deg)"
+                      ? 0
+                      : offset - Math.sign(offset) * (absOffset >= 2 ? 0.14 : 0);
+                  const z =
+                    offset === 0
+                      ? 24
                       : absOffset === 1
-                      ? `translateZ(-8px) scale(0.91) rotateY(${offset * -18}deg)`
-                      : `translateZ(-28px) scale(0.76) rotateY(${offset * -32}deg)`;
+                      ? -10
+                      : absOffset === 2
+                      ? -34
+                      : -60;
+                  const scale =
+                    offset === 0
+                      ? 1.08
+                      : absOffset === 1
+                      ? 0.91
+                      : absOffset === 2
+                      ? 0.76
+                      : 0.62;
+                  const rotY = offset * -18;
+                  const opacity =
+                    offset === 0
+                      ? 1
+                      : absOffset === 1
+                      ? 0.78
+                      : absOffset === 2
+                      ? 0.45
+                      : 0;
 
                   return (
                     <button
-                      key={`${cat}-${offset}`}
+                      key={cat}
                       type="button"
                       onClick={() => handleSelectCategory(cat)}
+                      aria-hidden={absOffset > 2}
+                      tabIndex={absOffset <= 2 ? 0 : -1}
                       style={{
-                        transform: wheelTransform,
-                        zIndex: 30 - absOffset * 10,
-                        opacity: active ? 1 : absOffset === 1 ? 0.78 : 0.45,
+                        left: "50%",
+                        top: "50%",
+                        transform: `translate3d(calc(-50% + ${arcX} * var(--wheel-step)), -50%, ${z}px) scale(${scale}) rotateY(${rotY}deg)`,
+                        zIndex: 30 - absOffset * 5,
+                        opacity,
+                        visibility: isHiddenBack ? "hidden" : "visible",
+                        pointerEvents: absOffset <= 2 ? "auto" : "none",
+                        transition: isHiddenBack
+                          ? "none"
+                          : "transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms ease",
                       }}
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1 md:px-4 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium transition-all duration-300 ease-out backdrop-blur-xl cursor-pointer whitespace-nowrap ${
+                      className={`absolute inline-flex items-center gap-1.5 px-3 py-1 md:px-4 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium backdrop-blur-xl cursor-pointer whitespace-nowrap will-change-transform ${
                         active
                           ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] text-white shadow-[0_6px_22px_rgba(29,78,216,0.48)] font-semibold"
                           : isDark
