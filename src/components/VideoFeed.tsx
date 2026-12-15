@@ -330,7 +330,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
 
                 <Link
                   href="/rankings"
-                  className="group relative inline-flex items-center gap-1.5 px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-full bg-gradient-to-r from-[#1A73E8] via-[#4285F4] to-[#1E8E3E] p-[1px] shadow-[0_0_18px_-3px_rgba(26,115,232,0.55)] hover:shadow-[0_0_24px_-2px_rgba(26,115,232,0.75)] transition-all"
+                  className="group relative inline-flex items-center gap-1.5 px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-full bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] p-[1.5px] shadow-[0_0_20px_-3px_rgba(147,51,234,0.55)] hover:shadow-[0_0_26px_-2px_rgba(0,212,255,0.75)] transition-all"
                 >
                   <span
                     className={`inline-flex items-center gap-1.5 px-2 py-0.5 md:px-2.5 md:py-0.5 rounded-full backdrop-blur-xl text-[10px] md:text-xs font-semibold transition-colors ${
@@ -339,9 +339,9 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         : "bg-white/95 text-[#202124]"
                     }`}
                   >
-                    <Trophy className="w-3 h-3 md:w-3.5 md:h-3.5 text-[#FBBC04] fill-[#FBBC04]/25 group-hover:scale-110 transition-transform" />
+                    <Trophy className="w-3 h-3 md:w-3.5 md:h-3.5 text-[#00D4FF] fill-[#00D4FF]/20 group-hover:scale-110 transition-transform" />
                     <span className="tracking-wide">TOP 100</span>
-                    <span className="text-[9px] font-mono text-[#34A853] font-bold">▲</span>
+                    <span className="text-[9px] font-mono text-[#A855F7] font-bold">▲</span>
                   </span>
                 </Link>
               </div>
@@ -381,7 +381,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       onClick={() => handleSelectCategory(cat)}
                       className={`snap-center shrink-0 inline-flex items-center gap-1.5 px-3 py-1 md:px-3.5 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium transition-all duration-300 backdrop-blur-xl ${
                         active
-                          ? "bg-[#1A73E8] text-white scale-[1.03] shadow-[0_4px_16px_rgba(26,115,232,0.45)] font-semibold"
+                          ? "bg-[#1D4ED8] text-white scale-[1.03] shadow-[0_4px_16px_rgba(29,78,216,0.45)] font-semibold"
                           : isDark
                           ? "bg-white/[0.08] text-zinc-300 hover:bg-white/[0.15] hover:text-white"
                           : "bg-white/85 text-[#5F6368] border border-[#DADCE0]/70 hover:bg-white hover:text-[#202124] shadow-xs"
@@ -392,8 +392,8 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                           active
                             ? "text-white"
                             : isDark
-                            ? "text-[#8AB4F8]"
-                            : "text-[#1A73E8]"
+                            ? "text-[#38BDF8]"
+                            : "text-[#1D4ED8]"
                         }`}
                       />
                       <span>{cat}</span>
@@ -426,7 +426,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
       >
         {filteredVideos.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center px-6 text-center">
-            <Sparkles className="w-8 h-8 text-[#8AB4F8] md:text-[#1A73E8] mb-3" />
+            <Sparkles className="w-8 h-8 text-[#38BDF8] md:text-[#1D4ED8] mb-3" />
             <h2 className="text-lg font-serif text-white md:text-[#202124]">
               No showcases match this filter
             </h2>
@@ -437,7 +437,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               onClick={() => {
                 setActiveCategory("All");
               }}
-              className="mt-4 px-4 py-2 rounded-full bg-[#1A73E8] text-white text-xs font-semibold"
+              className="mt-4 px-4 py-2 rounded-full bg-[#1D4ED8] text-white text-xs font-semibold"
             >
               Reset Filters
             </button>
@@ -529,7 +529,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       <Link
                         href={`/creators/${product.developerUsername}`}
                         className={`w-11 h-11 rounded-full bg-gradient-to-br ${
-                          creator?.avatarColor || "from-[#4285F4] to-[#1A73E8]"
+                          creator?.avatarColor || "from-[#4285F4] to-[#1D4ED8]"
                         } ring-2 ring-white/25 flex items-center justify-center text-xs font-bold text-white shadow-lg`}
                       >
                         {creator?.avatarInitials || product.logoText}
@@ -540,7 +540,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full flex items-center justify-center ring-2 ring-[#090A0E] transition-colors ${
                           isFollowing
                             ? "bg-[#34A853] text-white"
-                            : "bg-[#1A73E8] text-white"
+                            : "bg-[#1D4ED8] text-white"
                         }`}
                       >
                         {isFollowing ? (
@@ -646,7 +646,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       )}
                       <Link
                         href="/rankings"
-                        className="inline-flex items-center p-[1px] rounded-full bg-gradient-to-r from-[#FBBC04]/80 via-[#1A73E8]/80 to-[#34A853]/80 shadow-[0_0_16px_-3px_rgba(26,115,232,0.55)] hover:scale-105 transition-transform"
+                        className="inline-flex items-center p-[1px] rounded-full bg-gradient-to-r from-[#FBBC04]/80 via-[#1D4ED8]/80 to-[#34A853]/80 shadow-[0_0_16px_-3px_rgba(29,78,216,0.55)] hover:scale-105 transition-transform"
                       >
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#090B10]/92 text-[10px] font-mono uppercase tracking-wider">
                           <Award
@@ -683,7 +683,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h2 className="text-base font-semibold text-white group-hover:text-[#8AB4F8] transition-colors truncate">
+                          <h2 className="text-base font-semibold text-white group-hover:text-[#38BDF8] transition-colors truncate">
                             {product.name}
                           </h2>
                           <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 text-zinc-200">
@@ -705,7 +705,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         href={product.downloadUrl || product.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 md:py-2.5 px-3 md:px-4 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold text-[11px] sm:text-xs transition-colors shadow-lg whitespace-nowrap"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 md:py-2.5 px-3 md:px-4 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-[11px] sm:text-xs transition-colors shadow-lg whitespace-nowrap"
                       >
                         {product.type === "app" ? (
                           <>
@@ -734,7 +734,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       ref={(el) => {
                         progressBarRefs.current[video.id] = el;
                       }}
-                      className="h-full w-full bg-[#1A73E8] origin-left will-change-transform"
+                      className="h-full w-full bg-[#1D4ED8] origin-left will-change-transform"
                       style={{ transform: "scaleX(0)" }}
                     />
                   </div>

@@ -75,7 +75,7 @@ export function CommentDrawer({
                       {c.authorName}
                     </span>
                     {c.authorVerified && (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#8AB4F8] md:text-[#1A73E8]" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#38BDF8] md:text-[#1D4ED8]" />
                     )}
                     <span className="text-[11px] text-zinc-400 md:text-[#5F6368]">
                       @{c.authorUsername}
@@ -101,12 +101,12 @@ export function CommentDrawer({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Add your perspective..."
-            className="flex-1 bg-white/[0.08] md:bg-[#F1F3F4] border border-transparent rounded-full px-4 py-2.5 text-sm text-white md:text-[#202124] placeholder:text-zinc-400 md:placeholder:text-[#5F6368] focus:outline-none focus:bg-white/[0.12] md:focus:bg-white focus:border-[#1A73E8]"
+            className="flex-1 bg-white/[0.08] md:bg-[#F1F3F4] border border-transparent rounded-full px-4 py-2.5 text-sm text-white md:text-[#202124] placeholder:text-zinc-400 md:placeholder:text-[#5F6368] focus:outline-none focus:bg-white/[0.12] md:focus:bg-white focus:border-[#1D4ED8]"
           />
           <button
             type="submit"
             disabled={!draft.trim()}
-            className="p-2.5 rounded-full bg-[#1A73E8] text-white font-medium disabled:opacity-40 hover:bg-[#1557B0] transition-colors"
+            className="p-2.5 rounded-full bg-[#1D4ED8] text-white font-medium disabled:opacity-40 hover:bg-[#1E40AF] transition-colors"
             aria-label="Send comment"
           >
             <Send className="w-4 h-4" />

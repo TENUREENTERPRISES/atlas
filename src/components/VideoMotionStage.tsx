@@ -76,7 +76,7 @@ export function VideoMotionStage({
     resize();
     window.addEventListener("resize", resize);
 
-    const accent = product.accentColor || "#1A73E8";
+    const accent = product.accentColor || "#1D4ED8";
 
     const render = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -237,8 +237,8 @@ export function VideoMotionStage({
         items.forEach((item, idx) => {
           const iy = innerY + 34 + idx * 36;
           const checked = p > item.checkAt;
-          ctx.fillStyle = checked ? "#1A73E8" : "rgba(255,255,255,0.08)";
-          ctx.strokeStyle = checked ? "#1A73E8" : "rgba(255,255,255,0.25)";
+          ctx.fillStyle = checked ? "#1D4ED8" : "rgba(255,255,255,0.08)";
+          ctx.strokeStyle = checked ? "#1D4ED8" : "rgba(255,255,255,0.25)";
           ctx.beginPath();
           ctx.roundRect(innerX, iy, 18, 18, 5);
           ctx.fill();
@@ -267,7 +267,7 @@ export function VideoMotionStage({
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = "#8AB4F8";
+          ctx.fillStyle = "#38BDF8";
           ctx.font = "600 10px monospace";
           ctx.fillText("/ai-summarize  ·  Cycle Velocity +42%", innerX + 12, my + 24);
           ctx.fillStyle = "#D1D5DB";

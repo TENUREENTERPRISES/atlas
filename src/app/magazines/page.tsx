@@ -181,7 +181,7 @@ export default function MagazinesPage() {
               </Link>
               <Link
                 href="/magazines"
-                className="px-4 py-1.5 rounded-full bg-[#0A66FF] text-white font-semibold shadow-[0_6px_18px_-4px_rgba(10,102,255,0.45)]"
+                className="px-4 py-1.5 rounded-full bg-[#1D4ED8] text-white font-semibold shadow-[0_6px_18px_-4px_rgba(29,78,216,0.45)]"
               >
                 Magazines
               </Link>
@@ -212,7 +212,7 @@ export default function MagazinesPage() {
               className="relative w-9 h-9 rounded-full bg-white/90 border border-white flex items-center justify-center text-[#334155] hover:bg-white shadow-xs transition-colors"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-[#0A66FF]" />
+              <span className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" />
             </button>
 
             <Link
@@ -241,7 +241,7 @@ export default function MagazinesPage() {
         {/* Sub-Header: Title + Divider + Subtitle + Promote CTA */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
           <div>
-            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#0A66FF] mb-0.5">
+            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#1D4ED8] mb-0.5">
               PLAZZA MAGAZINES
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:gap-5">
@@ -258,7 +258,7 @@ export default function MagazinesPage() {
 
           <Link
             href="/submit"
-            className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0A66FF] hover:bg-[#0952CC] text-white text-xs sm:text-sm font-semibold shadow-[0_10px_26px_-6px_rgba(10,102,255,0.5)] transition-colors shrink-0"
+            className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-semibold shadow-[0_10px_26px_-6px_rgba(29,78,216,0.5)] transition-colors shrink-0"
           >
             <Upload className="w-4 h-4" />
             <span>Promote on PLAZZA</span>
@@ -280,7 +280,7 @@ export default function MagazinesPage() {
                 onClick={() => setActiveFilter(f.id)}
                 className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
                   active
-                    ? "bg-[#0A66FF] text-white shadow-[0_6px_16px_-4px_rgba(10,102,255,0.45)]"
+                    ? "bg-[#1D4ED8] text-white shadow-[0_6px_16px_-4px_rgba(29,78,216,0.45)]"
                     : "bg-white/90 border border-white text-[#334155] hover:bg-white shadow-xs"
                 }`}
               >
@@ -465,7 +465,7 @@ export default function MagazinesPage() {
                               key={item}
                               className={`px-2 py-1 rounded-md text-[10px] truncate ${
                                 idx === 0
-                                  ? "bg-[#0A66FF] text-white font-semibold"
+                                  ? "bg-[#1D4ED8] text-white font-semibold"
                                   : "text-white/65"
                               }`}
                             >

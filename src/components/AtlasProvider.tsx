@@ -532,7 +532,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       raisedUsd: 0,
       backersCount: 0,
       daysLeft: 30,
-      accentColor: "#1A73E8",
+      accentColor: "#1D4ED8",
       createdAt: new Date().toISOString(),
     };
     setRaiseIdeas((prev) => [newIdea, ...prev]);

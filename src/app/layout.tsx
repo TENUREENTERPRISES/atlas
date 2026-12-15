@@ -39,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`h-full antialiased ${montserrat.variable}`}>
-      <body className="min-h-full bg-[#060608] md:bg-[#F8F9FA] text-[#202124] font-sans selection:bg-[#1A73E8]/20 selection:text-[#202124]">
+      <body className="min-h-full bg-[#060608] md:bg-[#F8F9FA] text-[#202124] font-sans selection:bg-[#1D4ED8]/20 selection:text-[#202124]">
         <AtlasProvider>
           <AppShell>{children}</AppShell>
         </AtlasProvider>

@@ -6,7 +6,10 @@
   --surface-elevated: #ffffff;
   --foreground: #202124;
   --muted: #5f6368;
-  --google-blue: #1a73e8;
+  --google-blue: #1d4ed8;
+  --plazza-purple: #9333ea;
+  --plazza-blue: #1d4ed8;
+  --plazza-cyan: #00d4ff;
   --google-red: #ea4335;
   --google-yellow: #fbbc04;
   --google-green: #34a853;
@@ -74,11 +77,13 @@ body {
 }
 
 .google-blue-glow {
-  box-shadow: 0 8px 28px -8px rgba(26, 115, 232, 0.28);
+  box-shadow:
+    0 8px 28px -8px rgba(29, 78, 216, 0.35),
+    0 4px 16px -6px rgba(147, 51, 234, 0.25);
 }
 
 .google-gradient-text {
-  background: linear-gradient(90deg, #4285f4 0%, #ea4335 35%, #fbbc04 70%, #34a853 100%);
+  background: linear-gradient(90deg, #9333ea 0%, #1d4ed8 50%, #00d4ff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

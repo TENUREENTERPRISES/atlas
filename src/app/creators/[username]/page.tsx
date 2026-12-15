@@ -18,7 +18,7 @@ export default function CreatorProfilePage() {
         <h1 className="font-serif text-2xl text-[#202124]">Creator Not Found</h1>
         <Link
           href="/"
-          className="mt-4 px-5 py-2.5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold"
+          className="mt-4 px-5 py-2.5 rounded-full bg-[#1D4ED8] text-white text-xs font-semibold"
         >
           Return to Discover
         </Link>
@@ -55,7 +55,7 @@ export default function CreatorProfilePage() {
                   {creator.displayName}
                 </h1>
                 {creator.verified && (
-                  <CheckCircle2 className="w-5 h-5 text-[#1A73E8]" />
+                  <CheckCircle2 className="w-5 h-5 text-[#1D4ED8]" />
                 )}
               </div>
               <div className="text-xs font-mono text-[#5F6368] mt-0.5">
@@ -67,7 +67,7 @@ export default function CreatorProfilePage() {
               <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-[#5F6368]">
                 {creator.location && (
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#1A73E8]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#1D4ED8]" />
                     {creator.location}
                   </span>
                 )}
@@ -90,7 +90,7 @@ export default function CreatorProfilePage() {
             className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all shrink-0 ${
               isFollowing
                 ? "bg-[#F1F3F4] text-[#202124] border border-[#DADCE0]"
-                : "bg-[#1A73E8] text-white hover:bg-[#1557B0]"
+                : "bg-[#1D4ED8] text-white hover:bg-[#1E40AF]"
             }`}
           >
             {isFollowing ? (
@@ -115,7 +115,7 @@ export default function CreatorProfilePage() {
             <Link
               key={product.id}
               href={`/product/${product.slug}`}
-              className="p-5 rounded-2xl google-card hover:border-[#1A73E8]/50 transition-all group"
+              className="p-5 rounded-2xl google-card hover:border-[#1D4ED8]/50 transition-all group"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
@@ -125,7 +125,7 @@ export default function CreatorProfilePage() {
                     {product.logoText}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-[#202124] group-hover:text-[#1A73E8] transition-colors">
+                    <h3 className="font-semibold text-[#202124] group-hover:text-[#1D4ED8] transition-colors">
                       {product.name}
                     </h3>
                     <span className="text-xs text-[#5F6368]">

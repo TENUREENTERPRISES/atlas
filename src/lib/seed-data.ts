@@ -838,7 +838,7 @@ export const SEED_RAISE_IDEAS: RaiseIdea[] = [
     raisedUsd: 43250,
     backersCount: 618,
     daysLeft: 9,
-    accentColor: "#1A73E8",
+    accentColor: "#1D4ED8",
     createdAt: "2026-12-01T10:00:00Z",
   },
   {
@@ -892,7 +892,7 @@ export const SEED_RAISE_IDEAS: RaiseIdea[] = [
     raisedUsd: 18900,
     backersCount: 274,
     daysLeft: 19,
-    accentColor: "#1A73E8",
+    accentColor: "#1D4ED8",
     createdAt: "2026-12-06T10:00:00Z",
   },
   {

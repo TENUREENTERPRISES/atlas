@@ -178,8 +178,8 @@ export default function CampaignCreatorPage() {
   if (launchedId) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#F4F8FF] via-[#F8FAFD] to-white text-[#0B1426] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-xl rounded-[32px] bg-white/90 backdrop-blur-xl border border-white p-8 sm:p-10 shadow-[0_24px_60px_-14px_rgba(10,102,255,0.18)] text-center space-y-6">
-          <div className="w-16 h-16 rounded-full bg-[#E8F0FE] text-[#0A66FF] flex items-center justify-center mx-auto shadow-inner">
+        <div className="w-full max-w-xl rounded-[32px] bg-white/90 backdrop-blur-xl border border-white p-8 sm:p-10 shadow-[0_24px_60px_-14px_rgba(29,78,216,0.18)] text-center space-y-6">
+          <div className="w-16 h-16 rounded-full bg-[#EEF2FF] text-[#1D4ED8] flex items-center justify-center mx-auto shadow-inner">
             <CheckCircle2 className="w-9 h-9" />
           </div>
           <div>
@@ -215,7 +215,7 @@ export default function CampaignCreatorPage() {
               <div className="text-[10px] font-mono uppercase text-[#64748B]">
                 Est. Reach
               </div>
-              <div className="text-base font-bold text-[#0A66FF]">
+              <div className="text-base font-bold text-[#1D4ED8]">
                 {formatCompact(estReach)}
               </div>
             </div>
@@ -232,7 +232,7 @@ export default function CampaignCreatorPage() {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Link
               href="/theatre"
-              className="flex-1 py-3 px-5 rounded-full bg-[#0A66FF] hover:bg-[#0952CC] text-white font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_-6px_rgba(10,102,255,0.45)]"
+              className="flex-1 py-3 px-5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_-6px_rgba(29,78,216,0.45)]"
             >
               <span>View Theatre</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -256,12 +256,12 @@ export default function CampaignCreatorPage() {
       <header className="relative overflow-hidden border-b border-[#E2E8F0]/80 bg-white/80 backdrop-blur-md">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_15%_0%,rgba(10,102,255,0.09),transparent_60%),radial-gradient(ellipse_55%_55%_at_85%_0%,rgba(56,189,248,0.1),transparent_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_15%_0%,rgba(29,78,216,0.09),transparent_60%),radial-gradient(ellipse_55%_55%_at_85%_0%,rgba(56,189,248,0.1),transparent_60%)]"
         />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] border border-[#0A66FF]/20 text-[#0A66FF] text-[11px] font-mono uppercase tracking-[0.14em] font-semibold mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] border border-[#1D4ED8]/20 text-[#1D4ED8] text-[11px] font-mono uppercase tracking-[0.14em] font-semibold mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>PLAZZA — Campaign Creator</span>
               </div>
@@ -280,25 +280,25 @@ export default function CampaignCreatorPage() {
                 href="#stage-1"
                 className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1426] text-white"
               >
-                <span className="w-4 h-4 rounded-full bg-[#0A66FF] text-[10px] flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-[#1D4ED8] text-[10px] flex items-center justify-center">
                   1
                 </span>
                 <span>Create Ad</span>
               </a>
               <a
                 href="#stage-2"
-                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#0A66FF]/40 transition-colors"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#1D4ED8]/40 transition-colors"
               >
-                <span className="w-4 h-4 rounded-full bg-[#E8F0FE] text-[#0A66FF] text-[10px] flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-[10px] flex items-center justify-center">
                   2
                 </span>
                 <span>Spend &amp; Reach</span>
               </a>
               <a
                 href="#stage-3"
-                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#0A66FF]/40 transition-colors"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#1D4ED8]/40 transition-colors"
               >
-                <span className="w-4 h-4 rounded-full bg-[#E8F0FE] text-[#0A66FF] text-[10px] flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-[10px] flex items-center justify-center">
                   3
                 </span>
                 <span>Launch</span>
@@ -372,15 +372,15 @@ export default function CampaignCreatorPage() {
                         className={`relative text-left p-3.5 rounded-2xl border transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] ${
                           active
                             ? "bg-[#0B1426] text-white border-[#0B1426] shadow-[0_10px_24px_-8px_rgba(11,20,38,0.45)]"
-                            : "bg-[#F8FAFD] text-[#0B1426] border-[#E2E8F0] hover:bg-white hover:border-[#0A66FF]/40"
+                            : "bg-[#F8FAFD] text-[#0B1426] border-[#E2E8F0] hover:bg-white hover:border-[#1D4ED8]/40"
                         }`}
                       >
                         {"badge" in opt && opt.badge && (
                           <span
                             className={`absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold ${
                               active
-                                ? "bg-[#0A66FF] text-white"
-                                : "bg-[#E8F0FE] text-[#0A66FF]"
+                                ? "bg-[#1D4ED8] text-white"
+                                : "bg-[#EEF2FF] text-[#1D4ED8]"
                             }`}
                           >
                             {opt.badge}
@@ -388,7 +388,7 @@ export default function CampaignCreatorPage() {
                         )}
                         <Icon
                           className={`w-4 h-4 mb-2 ${
-                            active ? "text-[#38BDF8]" : "text-[#0A66FF]"
+                            active ? "text-[#38BDF8]" : "text-[#1D4ED8]"
                           }`}
                         />
                         <div className="text-xs sm:text-sm font-bold">
@@ -417,7 +417,7 @@ export default function CampaignCreatorPage() {
                     <button
                       type="button"
                       onClick={clearMedia}
-                      className="inline-flex items-center gap-1 text-[11px] text-[#0A66FF] font-semibold hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] text-[#1D4ED8] font-semibold hover:underline"
                     >
                       <X className="w-3 h-3" />
                       Remove
@@ -425,8 +425,8 @@ export default function CampaignCreatorPage() {
                   )}
                 </div>
 
-                <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#CBD5E1] hover:border-[#0A66FF] bg-[#F8FAFD] hover:bg-[#F0F6FF] p-5 text-center cursor-pointer transition-colors">
-                  <div className="w-10 h-10 rounded-full bg-[#E8F0FE] text-[#0A66FF] flex items-center justify-center">
+                <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#CBD5E1] hover:border-[#1D4ED8] bg-[#F8FAFD] hover:bg-[#F0F6FF] p-5 text-center cursor-pointer transition-colors">
+                  <div className="w-10 h-10 rounded-full bg-[#EEF2FF] text-[#1D4ED8] flex items-center justify-center">
                     <Upload className="w-4 h-4" />
                   </div>
                   <div className="text-xs sm:text-sm font-semibold text-[#0B1426]">
@@ -458,7 +458,7 @@ export default function CampaignCreatorPage() {
                     value={productName}
                     onChange={(e) => setProductName(e.target.value)}
                     placeholder="e.g. Nova Studio"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#0A66FF] focus:bg-white transition-colors"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   />
                 </div>
 
@@ -469,7 +469,7 @@ export default function CampaignCreatorPage() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as Category)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#0A66FF] focus:bg-white transition-colors"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   >
                     {CATEGORIES.filter((c) => c !== "All").map((cat) => (
                       <option key={cat} value={cat}>
@@ -492,7 +492,7 @@ export default function CampaignCreatorPage() {
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="https://yourproduct.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#0A66FF] focus:bg-white transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   />
                 </div>
               </div>
@@ -506,7 +506,7 @@ export default function CampaignCreatorPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe why users will love your product..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#0A66FF] focus:bg-white transition-colors resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors resize-none"
                 />
               </div>
             </div>
@@ -571,7 +571,7 @@ export default function CampaignCreatorPage() {
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                       <div className="w-40 h-28 rounded-2xl bg-white/8 border border-white/15 backdrop-blur-sm flex flex-col items-center justify-center gap-2">
-                        <div className="w-10 h-10 rounded-full bg-[#0A66FF]/90 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-full bg-[#1D4ED8]/90 flex items-center justify-center">
                           <Play className="w-4 h-4 fill-white text-white ml-0.5" />
                         </div>
                         <span className="text-[10px] font-mono text-sky-200">
@@ -592,7 +592,7 @@ export default function CampaignCreatorPage() {
 
                   <div className="relative z-10 mt-auto pt-12 bg-gradient-to-t from-black/90 via-black/55 to-transparent -mx-4 -mb-4 p-4 space-y-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-[#0A66FF] flex items-center justify-center font-serif font-bold text-white text-sm shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#1D4ED8] flex items-center justify-center font-serif font-bold text-white text-sm shrink-0">
                         {(productName || "A").slice(0, 2).toUpperCase()}
                       </div>
                       <div className="min-w-0">
@@ -608,7 +608,7 @@ export default function CampaignCreatorPage() {
                       {description || "Your product tagline appears here."}
                     </p>
                     <div className="pt-1">
-                      <span className="inline-flex w-full items-center justify-center gap-1.5 py-2 rounded-full bg-[#0A66FF] text-white text-[11px] font-semibold">
+                      <span className="inline-flex w-full items-center justify-center gap-1.5 py-2 rounded-full bg-[#1D4ED8] text-white text-[11px] font-semibold">
                         Visit Website <ArrowUpRight className="w-3 h-3" />
                       </span>
                     </div>
@@ -616,7 +616,7 @@ export default function CampaignCreatorPage() {
                 </div>
               ) : (
                 /* Magazine Preview Card */
-                <div className="w-full rounded-[24px] overflow-hidden relative bg-gradient-to-br from-[#071124] via-[#0E2447] to-[#0A66FF] text-white p-5 shadow-xl space-y-4">
+                <div className="w-full rounded-[24px] overflow-hidden relative bg-gradient-to-br from-[#071124] via-[#0E2447] to-[#1D4ED8] text-white p-5 shadow-xl space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">
@@ -719,7 +719,7 @@ export default function CampaignCreatorPage() {
                     / month
                   </span>
                 </div>
-                <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0A66FF] text-xs font-bold">
+                <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-bold">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Unlocked: {activeTier.name}</span>
                 </div>
@@ -729,7 +729,7 @@ export default function CampaignCreatorPage() {
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
                 <div className="rounded-2xl bg-[#F4F8FF] border border-[#DCE7FB] p-3.5 sm:p-4">
                   <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-mono uppercase text-[#475569]">
-                    <Eye className="w-3.5 h-3.5 text-[#0A66FF]" />
+                    <Eye className="w-3.5 h-3.5 text-[#1D4ED8]" />
                     <span>Impressions</span>
                   </div>
                   <div className="text-lg sm:text-2xl font-extrabold text-[#0B1426] mt-1">
@@ -740,7 +740,7 @@ export default function CampaignCreatorPage() {
 
                 <div className="rounded-2xl bg-[#F4F8FF] border border-[#DCE7FB] p-3.5 sm:p-4">
                   <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-mono uppercase text-[#475569]">
-                    <MousePointerClick className="w-3.5 h-3.5 text-[#0A66FF]" />
+                    <MousePointerClick className="w-3.5 h-3.5 text-[#1D4ED8]" />
                     <span>Est. Clicks</span>
                   </div>
                   <div className="text-lg sm:text-2xl font-extrabold text-[#0B1426] mt-1">
@@ -774,9 +774,9 @@ export default function CampaignCreatorPage() {
                   onChange={(e) => setMonthlySpend(Number(e.target.value))}
                   aria-label="Monthly spending slider"
                   style={{
-                    background: `linear-gradient(to right, #0A66FF 0%, #0A66FF ${sliderPct}%, #E2E8F0 ${sliderPct}%, #E2E8F0 100%)`,
+                    background: `linear-gradient(to right, #1D4ED8 0%, #1D4ED8 ${sliderPct}%, #E2E8F0 ${sliderPct}%, #E2E8F0 100%)`,
                   }}
-                  className="w-full h-3 rounded-full appearance-none cursor-pointer accent-[#0A66FF]"
+                  className="w-full h-3 rounded-full appearance-none cursor-pointer accent-[#1D4ED8]"
                 />
               </div>
 
@@ -792,9 +792,9 @@ export default function CampaignCreatorPage() {
                       onClick={() => setMonthlySpend(tier.minSpend)}
                       className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border transition-colors ${
                         isCurrent
-                          ? "bg-[#0A66FF] text-white border-[#0A66FF] shadow-sm"
+                          ? "bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-sm"
                           : unlocked
-                          ? "bg-[#E8F0FE] text-[#0A66FF] border-[#0A66FF]/25"
+                          ? "bg-[#EEF2FF] text-[#1D4ED8] border-[#1D4ED8]/25"
                           : "bg-[#F8FAFD] text-[#64748B] border-[#E2E8F0] hover:text-[#0B1426]"
                       }`}
                     >
@@ -817,9 +817,9 @@ export default function CampaignCreatorPage() {
                     onClick={() => setMonthlySpend(tier.minSpend)}
                     className={`text-left rounded-2xl p-4 border transition-[transform,background-color,border-color,opacity] duration-200 will-change-transform ${
                       isCurrent
-                        ? "bg-gradient-to-br from-[#0B1426] to-[#13294B] text-white border-[#0A66FF] shadow-[0_14px_32px_-10px_rgba(10,102,255,0.4)] -translate-y-0.5"
+                        ? "bg-gradient-to-br from-[#0B1426] to-[#13294B] text-white border-[#1D4ED8] shadow-[0_14px_32px_-10px_rgba(29,78,216,0.4)] -translate-y-0.5"
                         : unlocked
-                        ? "bg-[#F4F8FF] text-[#0B1426] border-[#0A66FF]/35"
+                        ? "bg-[#F4F8FF] text-[#0B1426] border-[#1D4ED8]/35"
                         : "bg-[#F8FAFD] text-[#64748B] border-[#E2E8F0] opacity-75 hover:opacity-100"
                     }`}
                   >
@@ -829,7 +829,7 @@ export default function CampaignCreatorPage() {
                           isCurrent
                             ? "text-[#38BDF8]"
                             : unlocked
-                            ? "text-[#0A66FF]"
+                            ? "text-[#1D4ED8]"
                             : "text-[#64748B]"
                         }`}
                       >
@@ -838,7 +838,7 @@ export default function CampaignCreatorPage() {
                       {unlocked ? (
                         <Unlock
                           className={`w-3.5 h-3.5 ${
-                            isCurrent ? "text-[#4ADE80]" : "text-[#0A66FF]"
+                            isCurrent ? "text-[#4ADE80]" : "text-[#1D4ED8]"
                           }`}
                         />
                       ) : (
@@ -870,7 +870,7 @@ export default function CampaignCreatorPage() {
                               isCurrent
                                 ? "text-[#4ADE80]"
                                 : unlocked
-                                ? "text-[#0A66FF]"
+                                ? "text-[#1D4ED8]"
                                 : "text-[#CBD5E1]"
                             }`}
                           />
@@ -886,7 +886,7 @@ export default function CampaignCreatorPage() {
             {/* Campaign Duration Selector */}
             <div className="pt-2 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-sm font-bold text-[#0B1426]">
-                <Calendar className="w-4 h-4 text-[#0A66FF]" />
+                <Calendar className="w-4 h-4 text-[#1D4ED8]" />
                 <span>Campaign Duration</span>
               </div>
 
@@ -901,7 +901,7 @@ export default function CampaignCreatorPage() {
                       className={`px-4 py-2 rounded-full text-xs font-semibold border transition-colors ${
                         active
                           ? "bg-[#0B1426] text-white border-[#0B1426]"
-                          : "bg-white text-[#475569] border-[#E2E8F0] hover:border-[#0A66FF]/40"
+                          : "bg-white text-[#475569] border-[#E2E8F0] hover:border-[#1D4ED8]/40"
                       }`}
                     >
                       {dur.label}
@@ -945,7 +945,7 @@ export default function CampaignCreatorPage() {
               {/* Summary Grid */}
               <div className="space-y-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#0A66FF] flex items-center justify-center font-serif font-bold text-lg shadow-lg shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#1D4ED8] flex items-center justify-center font-serif font-bold text-lg shadow-lg shrink-0">
                     {(productName || "A").slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0">
@@ -1030,7 +1030,7 @@ export default function CampaignCreatorPage() {
 
                 <button
                   type="submit"
-                  className="w-full py-4 px-6 rounded-full bg-[#0A66FF] hover:bg-[#1A75FF] active:scale-[0.98] text-white font-bold text-base shadow-[0_14px_34px_-6px_rgba(10,102,255,0.65)] transition-[transform,background-color] duration-150 inline-flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="w-full py-4 px-6 rounded-full bg-[#1D4ED8] hover:bg-[#1A75FF] active:scale-[0.98] text-white font-bold text-base shadow-[0_14px_34px_-6px_rgba(29,78,216,0.65)] transition-[transform,background-color] duration-150 inline-flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <Rocket className="w-5 h-5" />
                   <span>Launch Campaign</span>

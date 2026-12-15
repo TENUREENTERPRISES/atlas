@@ -52,7 +52,7 @@ export default function AuthPage() {
             onClick={() => setMode("signin")}
             className={`py-2 rounded-full text-xs font-medium transition-colors ${
               mode === "signin"
-                ? "bg-[#1A73E8] text-white font-semibold shadow-xs"
+                ? "bg-[#1D4ED8] text-white font-semibold shadow-xs"
                 : "text-[#5F6368] hover:text-[#202124]"
             }`}
           >
@@ -63,7 +63,7 @@ export default function AuthPage() {
             onClick={() => setMode("signup")}
             className={`py-2 rounded-full text-xs font-medium transition-colors ${
               mode === "signup"
-                ? "bg-[#1A73E8] text-white font-semibold shadow-xs"
+                ? "bg-[#1D4ED8] text-white font-semibold shadow-xs"
                 : "text-[#5F6368] hover:text-[#202124]"
             }`}
           >
@@ -90,7 +90,7 @@ export default function AuthPage() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Elena Vance"
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1A73E8]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
                 />
               </div>
               <div>
@@ -103,7 +103,7 @@ export default function AuthPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="elena_v"
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1A73E8]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
                 />
               </div>
             </div>
@@ -117,7 +117,7 @@ export default function AuthPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@domain.com"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1A73E8]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
             />
           </div>
 
@@ -129,14 +129,14 @@ export default function AuthPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1A73E8]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold text-sm transition-all disabled:opacity-50"
+            className="w-full py-3 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-all disabled:opacity-50"
           >
             {loading
               ? "Authenticating..."
@@ -160,7 +160,7 @@ export default function AuthPage() {
                 }}
                 className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-xs font-medium text-[#202124]"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#1A73E8]" />
+                <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
                 <span>Demo Member</span>
               </button>
               <button
@@ -171,7 +171,7 @@ export default function AuthPage() {
                 }}
                 className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-xs font-medium text-[#202124]"
               >
-                <Shield className="w-3.5 h-3.5 text-[#1A73E8]" />
+                <Shield className="w-3.5 h-3.5 text-[#1D4ED8]" />
                 <span>Demo Admin</span>
               </button>
             </div>

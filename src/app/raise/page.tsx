@@ -177,7 +177,7 @@ export default function RaisePage() {
               </Link>
               <Link
                 href="/raise"
-                className="px-4 py-1.5 rounded-full bg-[#0A66FF] text-white font-semibold shadow-[0_6px_18px_-4px_rgba(10,102,255,0.45)]"
+                className="px-4 py-1.5 rounded-full bg-[#1D4ED8] text-white font-semibold shadow-[0_6px_18px_-4px_rgba(29,78,216,0.45)]"
               >
                 Raise
               </Link>
@@ -202,7 +202,7 @@ export default function RaisePage() {
               className="relative w-9 h-9 rounded-full bg-white/90 border border-white flex items-center justify-center text-[#334155] hover:bg-white shadow-xs transition-colors"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-[#0A66FF]" />
+              <span className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" />
             </button>
 
             <Link
@@ -260,7 +260,7 @@ export default function RaisePage() {
                 <button
                   type="button"
                   onClick={() => setShowPitchModal(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0A66FF]/60 hover:bg-[#0A66FF] border border-sky-300/35 text-white text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1D4ED8]/60 hover:bg-[#1D4ED8] border border-sky-300/35 text-white text-xs font-semibold transition-colors"
                 >
                   <span>Pitch Idea</span>
                 </button>
@@ -383,7 +383,7 @@ export default function RaisePage() {
                   onClick={() => setFilter(item.id)}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-[#0A66FF] text-white shadow-[0_6px_16px_-4px_rgba(10,102,255,0.45)]"
+                      ? "bg-[#1D4ED8] text-white shadow-[0_6px_16px_-4px_rgba(29,78,216,0.45)]"
                       : "bg-white/90 border border-white text-[#334155] hover:bg-white shadow-xs"
                   }`}
                 >
@@ -441,7 +441,7 @@ export default function RaisePage() {
                     {/* Badges Row */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#0A66FF] text-[10px] font-mono uppercase font-bold tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#1D4ED8] text-[10px] font-mono uppercase font-bold tracking-wider">
                           {idea.category}
                         </span>
                         <span className="px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-[10px] font-mono uppercase font-semibold">
@@ -492,7 +492,7 @@ export default function RaisePage() {
                             transform: `scaleX(${barPct / 100})`,
                             backgroundColor: isFunded
                               ? "#22C55E"
-                              : idea.accentColor || "#0A66FF",
+                              : idea.accentColor || "#1D4ED8",
                           }}
                         />
                       </div>
@@ -525,7 +525,7 @@ export default function RaisePage() {
                           setBackingIdea(idea);
                           setBackAmount(25);
                         }}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#EEF4FF] hover:bg-[#0A66FF] text-[#0A66FF] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#EEF4FF] hover:bg-[#1D4ED8] text-[#1D4ED8] hover:text-white text-xs font-bold transition-colors cursor-pointer"
                       >
                         <span>{isFunded ? "View Project" : "Back Project"}</span>
                         <ArrowRight className="w-3 h-3" />
@@ -551,7 +551,7 @@ export default function RaisePage() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#0A66FF] font-bold">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#1D4ED8] font-bold">
                   Back Project · {backingIdea.category}
                 </span>
                 <h3 className="text-xl font-extrabold text-[#0F172A] mt-0.5">
@@ -586,7 +586,7 @@ export default function RaisePage() {
                     }}
                     className={`py-2 rounded-xl text-xs font-mono font-bold border transition-colors ${
                       !customBackAmount && backAmount === amt
-                        ? "bg-[#0A66FF] text-white border-[#0A66FF]"
+                        ? "bg-[#1D4ED8] text-white border-[#1D4ED8]"
                         : "bg-[#F8FAFD] text-[#0F172A] border-[#E2E8F0]"
                     }`}
                   >
@@ -600,14 +600,14 @@ export default function RaisePage() {
                 value={customBackAmount}
                 onChange={(e) => setCustomBackAmount(e.target.value)}
                 placeholder="Or enter custom £ amount"
-                className="mt-2.5 w-full px-3.5 py-2 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#0A66FF]"
+                className="mt-2.5 w-full px-3.5 py-2 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#1D4ED8]"
               />
             </div>
 
             <button
               type="button"
               onClick={confirmBackProject}
-              className="w-full py-3 rounded-full bg-[#0A66FF] hover:bg-[#0952CC] text-white font-bold text-sm shadow-lg transition-colors"
+              className="w-full py-3 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-sm shadow-lg transition-colors"
             >
               Back with £
               {(Number(customBackAmount) > 0
@@ -743,7 +743,7 @@ export default function RaisePage() {
 
             <button
               type="submit"
-              className="w-full py-3 rounded-full bg-[#0A66FF] hover:bg-[#0952CC] text-white font-bold text-sm transition-colors"
+              className="w-full py-3 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-sm transition-colors"
             >
               Publish to PLAZZA Raise
             </button>

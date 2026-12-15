@@ -27,7 +27,7 @@ const RAW_100: [
   string, // iconKey
   boolean? // isNew
 ][] = [
-  ["ChatGPT", "AI", "app", 4.9, "12.4M reviews", 12400000, 6.4, "#1A73E8", "bg-white", "chatgpt"],
+  ["ChatGPT", "AI", "app", 4.9, "12.4M reviews", 12400000, 6.4, "#1D4ED8", "bg-white", "chatgpt"],
   ["YouTube", "Entertainment", "website", 4.8, "84.1M reviews", 84100000, 2.8, "#EA4335", "bg-[#FF0000]", "youtube"],
   ["Spotify", "Music", "app", 4.8, "34.7M reviews", 34700000, 3.1, "#1DB954", "bg-[#1ED760]", "spotify"],
   ["Notion", "Productivity", "website", 4.7, "2.4M reviews", 2400000, 3.6, "#D946EF", "bg-white border border-[#E2E8F0]", "notion"],
@@ -53,7 +53,7 @@ const RAW_100: [
   ["Vercel", "Developer Tools", "website", 4.8, "490k reviews", 490000, 6.2, "#0F172A", "bg-[#09090B]", "▲"],
   ["Slack", "Business", "app", 4.5, "4.9M reviews", 4900000, 1.9, "#EC4899", "bg-[#4A154B]", "SL"],
   ["Zoom", "Communication", "app", 4.5, "8.2M reviews", 8200000, 1.3, "#2563EB", "bg-[#2D8CFF]", "ZM"],
-  ["Google Maps", "Navigation", "app", 4.7, "38.5M reviews", 38500000, 1.7, "#22C55E", "bg-[#1A73E8]", "GM"],
+  ["Google Maps", "Navigation", "app", 4.7, "38.5M reviews", 38500000, 1.7, "#22C55E", "bg-[#1D4ED8]", "GM"],
   ["Gmail", "Communication", "website", 4.6, "29.4M reviews", 29400000, 1.1, "#EA4335", "bg-[#EA4335]", "M"],
   ["Google Chrome", "Utilities", "app", 4.6, "44.0M reviews", 44000000, 1.2, "#4285F4", "bg-[#4285F4]", "GC"],
   ["Uber", "Travel", "app", 4.6, "26.3M reviews", 26300000, 2.3, "#0F172A", "bg-[#09090B]", "UB"],

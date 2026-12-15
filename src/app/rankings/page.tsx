@@ -332,7 +332,7 @@ export default function RankingsPage() {
               </Link>
               <Link
                 href="/rankings"
-                className="px-4 py-1.5 rounded-full bg-[#0A66FF] text-white font-semibold shadow-[0_6px_18px_-4px_rgba(10,102,255,0.45)]"
+                className="px-4 py-1.5 rounded-full bg-[#1D4ED8] text-white font-semibold shadow-[0_6px_18px_-4px_rgba(29,78,216,0.45)]"
               >
                 Rankings
               </Link>
@@ -376,7 +376,7 @@ export default function RankingsPage() {
               className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 border border-white flex items-center justify-center text-[#334155] hover:bg-white shadow-xs transition-colors"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-2 sm:top-2 sm:right-2.5 w-1.5 h-1.5 rounded-full bg-[#0A66FF]" />
+              <span className="absolute top-1.5 right-2 sm:top-2 sm:right-2.5 w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" />
             </button>
 
             <Link
@@ -413,11 +413,11 @@ export default function RankingsPage() {
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-3.5 md:gap-5 pt-1 md:pt-2">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-[#0A66FF] mb-1">
+              <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-[#1D4ED8] mb-1">
                 GLOBAL RANKINGS
               </div>
               <h1 className="text-3xl sm:text-[46px] font-extrabold tracking-tight leading-none text-[#0F172A]">
-                Top <span className="text-[#0A66FF]">100</span>
+                Top <span className="text-[#1D4ED8]">100</span>
               </h1>
               <p className="mt-2 text-xs sm:text-sm text-[#475569] max-w-md leading-snug">
                 The world&apos;s top apps and websites, ranked by real users,
@@ -496,7 +496,7 @@ export default function RankingsPage() {
                   }}
                   className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-[#0A66FF] text-white shadow-[0_6px_16px_-4px_rgba(10,102,255,0.45)]"
+                      ? "bg-[#1D4ED8] text-white shadow-[0_6px_16px_-4px_rgba(29,78,216,0.45)]"
                       : "bg-white/85 border border-white text-[#334155] hover:bg-white shadow-xs"
                   }`}
                 >
@@ -508,7 +508,7 @@ export default function RankingsPage() {
 
             {/* Category Search Selector */}
             <div className="relative">
-              <Layers className="w-3.5 h-3.5 text-[#0A66FF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Layers className="w-3.5 h-3.5 text-[#1D4ED8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={categoryFilter}
                 onChange={(e) => {
@@ -518,7 +518,7 @@ export default function RankingsPage() {
                 aria-label="Choose category to search in"
                 className={`appearance-none pl-8 pr-7 py-1.5 sm:py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer focus:outline-none ${
                   categoryFilter !== "All"
-                    ? "bg-[#E8F0FE] border-[#0A66FF]/35 text-[#0A66FF]"
+                    ? "bg-[#EEF2FF] border-[#1D4ED8]/35 text-[#1D4ED8]"
                     : "bg-white/85 border-white text-[#334155] hover:bg-white shadow-xs"
                 }`}
               >
@@ -541,7 +541,7 @@ export default function RankingsPage() {
                   onClick={() => setTimeframe(tf)}
                   className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-[#0A66FF] text-white shadow-xs"
+                      ? "bg-[#1D4ED8] text-white shadow-xs"
                       : "text-[#475569] hover:text-[#0F172A]"
                   }`}
                 >
@@ -567,7 +567,7 @@ export default function RankingsPage() {
                   href={`/product/${item.slug}`}
                   className={`snap-center shrink-0 w-[82vw] max-w-[320px] relative overflow-hidden rounded-[24px] p-5 transition-transform duration-150 active:scale-[0.98] ${
                     isFirst
-                      ? "bg-gradient-to-br from-[#1D4ED8] via-[#0A66FF] to-[#0284C7] text-white shadow-[0_18px_42px_-12px_rgba(10,102,255,0.5)]"
+                      ? "bg-gradient-to-br from-[#1D4ED8] via-[#1D4ED8] to-[#0284C7] text-white shadow-[0_18px_42px_-12px_rgba(29,78,216,0.5)]"
                       : "bg-white/92 border border-white text-[#0F172A] shadow-[0_12px_30px_-12px_rgba(15,23,42,0.14)]"
                   }`}
                 >
@@ -707,7 +707,7 @@ export default function RankingsPage() {
             {podium1 && (
               <Link
                 href={`/product/${podium1.slug}`}
-                className="order-1 md:order-2 relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1D4ED8] via-[#0A66FF] to-[#0284C7] px-6 py-5 md:py-6 text-white shadow-[0_24px_56px_-12px_rgba(10,102,255,0.52)] hover:-translate-y-1 transition-transform duration-200 will-change-transform md:-mt-4"
+                className="order-1 md:order-2 relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1D4ED8] via-[#1D4ED8] to-[#0284C7] px-6 py-5 md:py-6 text-white shadow-[0_24px_56px_-12px_rgba(29,78,216,0.52)] hover:-translate-y-1 transition-transform duration-200 will-change-transform md:-mt-4"
               >
                 {/* Luminous Cyan Swirl Wave Overlay */}
                 <svg
@@ -842,7 +842,7 @@ export default function RankingsPage() {
                   }}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-[#0A66FF] text-white shadow-[0_6px_16px_-4px_rgba(10,102,255,0.4)]"
+                      ? "bg-[#1D4ED8] text-white shadow-[0_6px_16px_-4px_rgba(29,78,216,0.4)]"
                       : "bg-white/85 border border-white text-[#334155] hover:bg-white shadow-xs"
                   }`}
                 >
@@ -903,7 +903,7 @@ export default function RankingsPage() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="text-[13px] font-bold text-[#0F172A] group-hover:text-[#0A66FF] transition-colors truncate leading-tight">
+                  <div className="text-[13px] font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors truncate leading-tight">
                     {item.name}
                   </div>
                   <div className="text-[10px] sm:text-[11px] text-[#64748B] truncate leading-tight mt-0.5">

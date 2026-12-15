@@ -12,7 +12,7 @@ interface WaterRiseTankProps {
 export function WaterRiseTank({
   raisedUsd,
   goalUsd,
-  accentColor = "#1A73E8",
+  accentColor = "#1D4ED8",
   pulseKey = 0,
 }: WaterRiseTankProps) {
   const rawPct = goalUsd > 0 ? (raisedUsd / goalUsd) * 100 : 0;
@@ -109,7 +109,7 @@ export function WaterRiseTank({
         <div className="px-4 py-1.5 rounded-full bg-white/88 backdrop-blur-md border border-white shadow-sm flex items-center gap-2">
           <span
             className={`w-2 h-2 rounded-full ${
-              isFunded ? "bg-[#34A853]" : "bg-[#1A73E8]"
+              isFunded ? "bg-[#34A853]" : "bg-[#1D4ED8]"
             }`}
           />
           <span className="font-mono text-sm font-bold text-[#202124]">

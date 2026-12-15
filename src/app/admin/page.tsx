@@ -35,7 +35,7 @@ export default function AdminDashboardPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] text-[#1A73E8] text-[11px] font-mono uppercase tracking-[0.14em] font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-[11px] font-mono uppercase tracking-[0.14em] font-semibold mb-3">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Editorial & Operations</span>
             </div>
@@ -61,7 +61,7 @@ export default function AdminDashboardPage() {
           <div className="p-5 rounded-2xl google-card">
             <div className="flex items-center justify-between text-[#5F6368] text-xs mb-2">
               <span>Indexed Products</span>
-              <Layers className="w-4 h-4 text-[#1A73E8]" />
+              <Layers className="w-4 h-4 text-[#1D4ED8]" />
             </div>
             <div className="text-3xl font-serif font-semibold text-[#202124]">
               {approvedProducts.length}
@@ -87,7 +87,7 @@ export default function AdminDashboardPage() {
           <div className="p-5 rounded-2xl google-card">
             <div className="flex items-center justify-between text-[#5F6368] text-xs mb-2">
               <span>Active Sponsors</span>
-              <Megaphone className="w-4 h-4 text-[#1A73E8]" />
+              <Megaphone className="w-4 h-4 text-[#1D4ED8]" />
             </div>
             <div className="text-3xl font-serif font-semibold text-[#202124]">
               {activeCampaigns.length}
@@ -155,7 +155,7 @@ export default function AdminDashboardPage() {
                         <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-[#F1F3F4] text-[#5F6368]">
                           {product.type}
                         </span>
-                        <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-[#E8F0FE] text-[#1A73E8] font-medium">
+                        <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-[#EEF2FF] text-[#1D4ED8] font-medium">
                           {product.category}
                         </span>
                       </div>
@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
                         {camp.sponsorName} · {camp.contactEmail}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 uppercase font-mono text-xs text-[#1A73E8] font-semibold">
+                    <td className="py-3.5 px-4 uppercase font-mono text-xs text-[#1D4ED8] font-semibold">
                       {camp.tier}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-xs text-[#202124]">
@@ -248,7 +248,7 @@ export default function AdminDashboardPage() {
                       {camp.status !== "active" ? (
                         <button
                           onClick={() => updateCampaignStatus(camp.id, "active")}
-                          className="px-3.5 py-1.5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold"
+                          className="px-3.5 py-1.5 rounded-full bg-[#1D4ED8] text-white text-xs font-semibold"
                         >
                           Activate
                         </button>

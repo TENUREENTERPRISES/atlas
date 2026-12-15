@@ -49,7 +49,7 @@ export default function ProductProfilePage() {
         </p>
         <Link
           href="/rankings"
-          className="mt-5 px-5 py-2.5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold"
+          className="mt-5 px-5 py-2.5 rounded-full bg-[#1D4ED8] text-white text-xs font-semibold"
         >
           Back to Global Rankings
         </Link>
@@ -94,7 +94,7 @@ export default function ProductProfilePage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#E8F0FE] text-[#1A73E8] text-[11px] font-mono font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-[11px] font-mono font-semibold">
                     #{product.rankPosition} {product.category}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-[#F1F3F4] text-[#5F6368] text-[11px] uppercase">
@@ -119,7 +119,7 @@ export default function ProductProfilePage() {
                 href={product.downloadUrl || product.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold text-sm transition-all shadow-sm"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-all shadow-sm"
               >
                 {product.type === "app" ? (
                   <>
@@ -137,12 +137,12 @@ export default function ProductProfilePage() {
                 onClick={() => toggleSave(product.id)}
                 className={`inline-flex items-center gap-2 px-5 py-3 rounded-full border text-sm font-medium transition-colors ${
                   isSaved
-                    ? "bg-[#E8F0FE] border-[#1A73E8]/40 text-[#1A73E8]"
+                    ? "bg-[#EEF2FF] border-[#1D4ED8]/40 text-[#1D4ED8]"
                     : "bg-white border-[#DADCE0] text-[#202124] hover:bg-[#F1F3F4]"
                 }`}
               >
                 <Bookmark
-                  className={`w-4 h-4 ${isSaved ? "fill-[#1A73E8]" : ""}`}
+                  className={`w-4 h-4 ${isSaved ? "fill-[#1D4ED8]" : ""}`}
                 />
                 <span>{isSaved ? "Saved" : "Save"}</span>
               </button>
@@ -164,7 +164,7 @@ export default function ProductProfilePage() {
                   Reviews
                 </div>
                 <div className="flex items-center gap-1.5 mt-1 text-xl font-serif font-semibold text-[#202124]">
-                  <MessageSquare className="w-4 h-4 text-[#1A73E8]" />
+                  <MessageSquare className="w-4 h-4 text-[#1D4ED8]" />
                   <span>{product.reviewCount.toLocaleString()}</span>
                 </div>
               </div>
@@ -190,7 +190,7 @@ export default function ProductProfilePage() {
 
             {/* Description & Metadata */}
             <div className="p-6 rounded-2xl google-card space-y-4">
-              <h2 className="text-xs font-mono uppercase tracking-wider text-[#1A73E8] font-semibold">
+              <h2 className="text-xs font-mono uppercase tracking-wider text-[#1D4ED8] font-semibold">
                 Editorial Overview
               </h2>
               <p className="text-sm text-[#3C4043] leading-relaxed">
@@ -231,11 +231,11 @@ export default function ProductProfilePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-[#202124] group-hover:text-[#1A73E8] transition-colors truncate">
+                      <span className="font-semibold text-[#202124] group-hover:text-[#1D4ED8] transition-colors truncate">
                         {developer.displayName}
                       </span>
                       {developer.verified && (
-                        <CheckCircle2 className="w-4 h-4 text-[#1A73E8] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] shrink-0" />
                       )}
                     </div>
                     <p className="text-xs text-[#5F6368] truncate">
@@ -249,7 +249,7 @@ export default function ProductProfilePage() {
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-all shrink-0 ${
                     isFollowing
                       ? "bg-[#F1F3F4] text-[#202124] border border-[#DADCE0]"
-                      : "bg-[#1A73E8] text-white hover:bg-[#1557B0]"
+                      : "bg-[#1D4ED8] text-white hover:bg-[#1E40AF]"
                   }`}
                 >
                   {isFollowing ? (
@@ -279,7 +279,7 @@ export default function ProductProfilePage() {
                   isMuted={true}
                 />
                 <div className="absolute bottom-4 inset-x-4 p-3.5 rounded-2xl bg-black/75 backdrop-blur-md border border-white/15">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#8AB4F8]">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#38BDF8]">
                     Featured Showcase
                   </div>
                   <div className="text-xs font-medium text-white mt-0.5">
@@ -338,7 +338,7 @@ export default function ProductProfilePage() {
                   value={reviewTitle}
                   onChange={(e) => setReviewTitle(e.target.value)}
                   placeholder="Summarize your verdict..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] placeholder:text-[#80868B] focus:outline-none focus:bg-white focus:border-[#1A73E8]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] placeholder:text-[#80868B] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
                 />
               </div>
               <div>
@@ -351,12 +351,12 @@ export default function ProductProfilePage() {
                   value={reviewBody}
                   onChange={(e) => setReviewBody(e.target.value)}
                   placeholder="What stands out? Performance, UX, pricing, reliability..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] placeholder:text-[#80868B] focus:outline-none focus:bg-white focus:border-[#1A73E8]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] placeholder:text-[#80868B] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold text-sm transition-colors"
+                className="w-full py-2.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-colors"
               >
                 Publish Review
               </button>
@@ -384,7 +384,7 @@ export default function ProductProfilePage() {
                         {rev.authorName}
                       </span>
                       {rev.authorVerified && (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1A73E8]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1D4ED8]" />
                       )}
                       <span className="text-xs text-[#5F6368]">
                         @{rev.authorUsername}

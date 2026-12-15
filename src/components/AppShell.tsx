@@ -132,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {!isFeed && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-0 h-[360px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-15%,rgba(26,115,232,0.09),transparent)] z-0"
+          className="pointer-events-none fixed inset-x-0 top-0 h-[360px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-15%,rgba(29,78,216,0.09),transparent)] z-0"
         />
       )}
 
@@ -253,13 +253,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span
                   className={`w-7 h-[3px] -mt-1 rounded-full ${
                     isFeedDark
-                      ? "bg-[#8AB4F8] shadow-[0_0_12px_#8AB4F8]"
-                      : "bg-[#1A73E8] shadow-[0_0_10px_rgba(26,115,232,0.75)]"
+                      ? "bg-[#38BDF8] shadow-[0_0_12px_#38BDF8]"
+                      : "bg-[#1D4ED8] shadow-[0_0_10px_rgba(29,78,216,0.75)]"
                   }`}
                 />
                 <span
                   className={`w-12 h-10 rounded-2xl transition-colors ${
-                    isFeedDark ? "bg-white/[0.12]" : "bg-[#E8F0FE]/90"
+                    isFeedDark ? "bg-white/[0.12]" : "bg-[#EEF2FF]/90"
                   }`}
                 />
               </div>
@@ -278,8 +278,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           if (item.isCircle) {
             const content = (
               <div
-                className={`w-11 h-11 rounded-full bg-[#1A73E8] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(26,115,232,0.5)] transition-transform duration-200 ${
-                  active ? "scale-110 ring-2 ring-[#8AB4F8]" : "hover:scale-105"
+                className={`w-11 h-11 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(29,78,216,0.5)] transition-transform duration-200 ${
+                  active ? "scale-110 ring-2 ring-[#38BDF8]" : "hover:scale-105"
                 }`}
               >
                 <Plus className="w-5 h-5 stroke-[2.5]" />
@@ -320,7 +320,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       ? "text-white font-semibold"
                       : "text-zinc-500"
                     : active
-                    ? "text-[#1A73E8] font-semibold"
+                    ? "text-[#1D4ED8] font-semibold"
                     : "text-[#5F6368]"
                 }`}
               >
@@ -339,7 +339,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium transition-all duration-300 ${
-                active ? "text-[#1A73E8] font-semibold" : "text-[#5F6368]"
+                active ? "text-[#1D4ED8] font-semibold" : "text-[#5F6368]"
               }`}
             >
               <Icon
@@ -360,7 +360,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ? "text-white font-semibold"
                 : "text-zinc-500"
               : pathname.startsWith("/profile") || pathname.startsWith("/auth")
-              ? "text-[#1A73E8] font-semibold"
+              ? "text-[#1D4ED8] font-semibold"
               : "text-[#5F6368]"
           }`}
         >
@@ -383,15 +383,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="w-[340px] p-4 rounded-3xl bg-white/95 backdrop-blur-xl border border-[#DADCE0] shadow-[0_24px_60px_-12px_rgba(60,64,67,0.28)] transition-[transform,opacity] duration-200 animate-in fade-in slide-in-from-bottom-3">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E8EAED]">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#1A73E8]" />
-                <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#1A73E8] font-semibold">
+                <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#1D4ED8] font-semibold">
                   The home of digital discovery
                 </span>
               </div>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#5F6368]">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    isSupabaseLive ? "bg-[#34A853]" : "bg-[#1A73E8]"
+                    isSupabaseLive ? "bg-[#34A853]" : "bg-[#1D4ED8]"
                   }`}
                 />
                 {isSupabaseLive ? "Live DB" : "Preview"}
@@ -416,7 +416,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {currentUser.displayName}
                       </span>
                       {currentUser.verified && (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1A73E8] shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
                       )}
                     </div>
                     <div className="text-[11px] text-[#5F6368] truncate">
@@ -428,7 +428,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/auth"
                   onClick={() => setIslandExpanded(false)}
-                  className="block w-full py-2 px-3 rounded-xl bg-[#E8F0FE] hover:bg-[#D2E3FC] text-[11px] font-semibold text-[#1A73E8] text-center transition-colors"
+                  className="block w-full py-2 px-3 rounded-xl bg-[#EEF2FF] hover:bg-[#D2E3FC] text-[11px] font-semibold text-[#1D4ED8] text-center transition-colors"
                 >
                   Account Settings
                 </Link>
@@ -437,7 +437,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/auth"
                 onClick={() => setIslandExpanded(false)}
-                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold text-xs transition-colors"
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-xs transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In to PLAZZA</span>
@@ -475,7 +475,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={targetHref}
                   className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                     active
-                      ? "bg-[#1A73E8] text-white font-semibold shadow-[0_4px_14px_rgba(26,115,232,0.35)]"
+                      ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#0EA5E9] text-white font-semibold shadow-[0_4px_14px_rgba(29,78,216,0.38)]"
                       : "text-[#5F6368] hover:text-[#202124] hover:bg-black/[0.05]"
                   }`}
                 >
@@ -491,9 +491,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/submit"
             aria-label="Submit Product"
             title="Submit Product"
-            className={`w-9 h-9 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(26,115,232,0.4)] transition-all duration-200 justify-self-center ${
+            className={`w-9 h-9 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(29,78,216,0.4)] transition-all duration-200 justify-self-center ${
               pathname.startsWith("/submit")
-                ? "scale-110 ring-2 ring-[#8AB4F8]"
+                ? "scale-110 ring-2 ring-[#38BDF8]"
                 : "hover:scale-105"
             }`}
           >
@@ -512,7 +512,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={targetHref}
                   className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                     active
-                      ? "bg-[#1A73E8] text-white font-semibold shadow-[0_4px_14px_rgba(26,115,232,0.35)]"
+                      ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#0EA5E9] text-white font-semibold shadow-[0_4px_14px_rgba(29,78,216,0.38)]"
                       : "text-[#5F6368] hover:text-[#202124] hover:bg-black/[0.05]"
                   }`}
                 >
@@ -530,7 +530,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Toggle PLAZZA account & status"
               className={`flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full transition-all ${
                 islandExpanded
-                  ? "bg-[#E8F0FE] text-[#1A73E8]"
+                  ? "bg-[#EEF2FF] text-[#1D4ED8]"
                   : "hover:bg-black/[0.05] text-[#5F6368]"
               }`}
             >
@@ -547,7 +547,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
               <ChevronUp
                 className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  islandExpanded ? "rotate-180 text-[#1A73E8]" : "text-[#5F6368]"
+                  islandExpanded ? "rotate-180 text-[#1D4ED8]" : "text-[#5F6368]"
                 }`}
               />
             </button>
