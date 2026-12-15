@@ -7,11 +7,11 @@ import { ArrowRight, Search } from "lucide-react";
 function PlazzaMark({ size = "md" }: { size?: "sm" | "md" | "lg" | "xl" }) {
   const dims =
     size === "xl"
-      ? "w-[70px] h-[70px]"
+      ? "w-[82px] h-[82px]"
       : size === "lg"
-      ? "w-16 h-16"
+      ? "w-[74px] h-[74px]"
       : size === "sm"
-      ? "w-8 h-8"
+      ? "w-9 h-9"
       : "w-12 h-12";
 
   return (
@@ -27,6 +27,7 @@ interface ArcTile {
   id: string;
   posClass: string;
   bgClass: string;
+  shadowClass: string;
   isCenter?: boolean;
   render: () => React.ReactNode;
 }
@@ -34,25 +35,27 @@ interface ArcTile {
 const ARC_TILES: ArcTile[] = [
   {
     id: "notion",
-    posClass: "left-[6.2%] bottom-[14.5%] -rotate-[10deg]",
+    posClass: "left-[5.8%] bottom-[13.8%] -rotate-[10deg]",
     bgClass: "bg-white",
+    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
     render: () => (
-      <div className="w-9 h-9 border-[2.5px] border-[#111827] rounded-[5px] flex items-center justify-center font-serif font-black text-[20px] text-[#111827]">
+      <div className="w-10 h-10 border-[2.6px] border-[#111827] rounded-[5px] flex items-center justify-center font-serif font-black text-[22px] text-[#111827]">
         N
       </div>
     ),
   },
   {
     id: "spotify",
-    posClass: "left-[16.2%] bottom-[19.5%] -rotate-[6deg]",
-    bgClass: "bg-[#1ED760]",
+    posClass: "left-[15.8%] bottom-[18.2%] -rotate-[6deg]",
+    bgClass: "bg-gradient-to-br from-[#22E568] to-[#16C653]",
+    shadowClass: "shadow-[0_16px_36px_-4px_rgba(22,198,83,0.48)]",
     render: () => (
       <svg
         viewBox="0 0 24 24"
-        className="w-9 h-9 text-[#0F172A]"
+        className="w-10 h-10 text-[#0B1215]"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.3"
+        strokeWidth="2.4"
         strokeLinecap="round"
       >
         <path d="M5.5 9.2c4.4-1.2 9.1-.8 13 1" />
@@ -63,60 +66,66 @@ const ARC_TILES: ArcTile[] = [
   },
   {
     id: "youtube",
-    posClass: "left-[26.2%] bottom-[22%] -rotate-[4deg]",
+    posClass: "left-[26.0%] bottom-[20.4%] -rotate-[4deg]",
     bgClass: "bg-white",
+    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
     render: () => (
-      <div className="w-10 h-7 rounded-[7px] bg-[#FF0000] flex items-center justify-center">
-        <div className="w-0 h-0 border-y-[5px] border-y-transparent border-l-[9px] border-l-white ml-0.5" />
+      <div className="w-11 h-8 rounded-[8px] bg-[#FF0000] flex items-center justify-center">
+        <div className="w-0 h-0 border-y-[5.5px] border-y-transparent border-l-[10px] border-l-white ml-0.5" />
       </div>
     ),
   },
   {
     id: "discord",
-    posClass: "left-[36%] bottom-[22.8%] -rotate-[2deg]",
-    bgClass: "bg-[#5865F2]",
+    posClass: "left-[35.8%] bottom-[21.0%] -rotate-[2deg]",
+    bgClass: "bg-gradient-to-br from-[#6366F1] to-[#4F46E5]",
+    shadowClass: "shadow-[0_16px_38px_-4px_rgba(79,70,229,0.52)]",
     render: () => (
-      <svg viewBox="0 0 24 24" className="w-9 h-9 text-white" fill="currentColor">
+      <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="currentColor">
         <path d="M18.9 6.6a14.4 14.4 0 0 0-3.6-1.1l-.5 1a13 13 0 0 0-5.6 0l-.5-1A14.4 14.4 0 0 0 5.1 6.6C2.8 10 2.2 13.3 2.5 16.5a14.6 14.6 0 0 0 4.4 2.2l.9-1.5a9.4 9.4 0 0 1-1.5-.7l.4-.3a10.4 10.4 0 0 0 10.6 0l.4.3a9.4 9.4 0 0 1-1.5.7l.9 1.5a14.6 14.6 0 0 0 4.4-2.2c.4-3.7-.6-7-2.6-9.9ZM9.5 14.5c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Zm5 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Z" />
       </svg>
     ),
   },
   {
     id: "plazza-center",
-    posClass: "left-1/2 -translate-x-1/2 bottom-[20.5%]",
-    bgClass:
-      "bg-white shadow-[0_14px_46px_rgba(99,102,241,0.45),0_0_26px_rgba(255,255,255,0.95)]",
+    posClass: "left-1/2 -translate-x-1/2 bottom-[19.2%]",
+    bgClass: "bg-white",
+    shadowClass:
+      "shadow-[0_14px_48px_rgba(124,58,237,0.42),0_0_36px_rgba(56,189,248,0.48),0_0_20px_rgba(255,255,255,0.98)]",
     isCenter: true,
     render: () => <PlazzaMark size="xl" />,
   },
   {
     id: "x",
-    posClass: "right-[36%] bottom-[22.8%] rotate-[2deg]",
-    bgClass: "bg-[#0B0D12]",
+    posClass: "right-[35.8%] bottom-[21.0%] rotate-[2deg]",
+    bgClass: "bg-gradient-to-br from-[#181B22] to-[#050608]",
+    shadowClass: "shadow-[0_16px_36px_-4px_rgba(5,6,8,0.45)]",
     render: () => (
-      <span className="font-sans font-bold text-white text-[28px] leading-none">
+      <span className="font-sans font-bold text-white text-[32px] leading-none">
         𝕏
       </span>
     ),
   },
   {
     id: "canva",
-    posClass: "right-[26.2%] bottom-[22%] rotate-[4deg]",
-    bgClass: "bg-gradient-to-br from-[#00C4CC] via-[#4B6BFB] to-[#7D2AE8]",
+    posClass: "right-[26.0%] bottom-[20.4%] rotate-[4deg]",
+    bgClass: "bg-gradient-to-br from-[#00C4CC] via-[#3B82F6] to-[#7C3AED]",
+    shadowClass: "shadow-[0_16px_36px_-4px_rgba(99,102,241,0.48)]",
     render: () => (
-      <span className="font-serif italic font-bold text-white text-[15px] tracking-tight">
+      <span className="font-serif italic font-bold text-white text-[17px] tracking-tight">
         Canva
       </span>
     ),
   },
   {
     id: "chatgpt",
-    posClass: "right-[16.2%] bottom-[19.5%] rotate-[6deg]",
+    posClass: "right-[15.8%] bottom-[18.2%] rotate-[6deg]",
     bgClass: "bg-white",
+    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
     render: () => (
       <svg
         viewBox="0 0 24 24"
-        className="w-9 h-9 text-[#111827]"
+        className="w-10 h-10 text-[#111827]"
         fill="currentColor"
         aria-hidden="true"
       >
@@ -126,10 +135,11 @@ const ARC_TILES: ArcTile[] = [
   },
   {
     id: "google",
-    posClass: "right-[6.2%] bottom-[14.5%] rotate-[10deg]",
+    posClass: "right-[5.8%] bottom-[13.8%] rotate-[10deg]",
     bgClass: "bg-white",
+    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
     render: () => (
-      <svg viewBox="0 0 24 24" className="w-8 h-8">
+      <svg viewBox="0 0 24 24" className="w-9 h-9">
         <path
           fill="#EA4335"
           d="M12 5c1.6 0 3.1.6 4.2 1.6l3.1-3.1C17.4 1.7 14.9 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
@@ -153,7 +163,7 @@ const ARC_TILES: ArcTile[] = [
 
 export function DesktopHomeHero() {
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#F6F8FF] via-[#F2F4FE] to-[#E5ECFA] flex flex-col justify-between select-none">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#F9FAFF] via-[#F0F3FF] to-[#DBE6FF] flex flex-col justify-between select-none">
       {/* Sweeping Diagonal Periwinkle (Left) & Lavender-Violet (Right) Wave Ribbons */}
       <svg
         viewBox="0 0 1440 900"
@@ -162,76 +172,118 @@ export function DesktopHomeHero() {
         className="pointer-events-none absolute inset-0 w-full h-full"
       >
         <defs>
-          <linearGradient id="plz-wave-left" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#93C5FD" stopOpacity="0.46" />
-            <stop offset="55%" stopColor="#C7D2FE" stopOpacity="0.28" />
+          <linearGradient id="plz-left-ribbon" x1="0" y1="0.1" x2="0.85" y2="0.9">
+            <stop offset="0%" stopColor="#93B4FF" stopOpacity="0.62" />
+            <stop offset="45%" stopColor="#BFD4FF" stopOpacity="0.46" />
+            <stop offset="100%" stopColor="#E0E7FF" stopOpacity="0.05" />
+          </linearGradient>
+          <linearGradient id="plz-left-wash" x1="0" y1="0.5" x2="1" y2="0.5">
+            <stop offset="0%" stopColor="#C4D7FF" stopOpacity="0.55" />
+            <stop offset="60%" stopColor="#E2ECFF" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="plz-wave-right" x1="1" y1="0.85" x2="0.15" y2="0.15">
-            <stop offset="0%" stopColor="#9333EA" stopOpacity="0.46" />
-            <stop offset="48%" stopColor="#818CF8" stopOpacity="0.30" />
+          <linearGradient id="plz-right-upper" x1="1" y1="0.35" x2="0.2" y2="0.85">
+            <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.38" />
+            <stop offset="55%" stopColor="#DDD6FE" stopOpacity="0.20" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
+          <linearGradient id="plz-right-vivid" x1="1" y1="0.55" x2="0.35" y2="0.95">
+            <stop offset="0%" stopColor="#A855F7" stopOpacity="0.56" />
+            <stop offset="45%" stopColor="#9368FF" stopOpacity="0.42" />
+            <stop offset="80%" stopColor="#93C5FD" stopOpacity="0.30" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id="plz-center-halo" cx="50%" cy="78%" r="42%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+            <stop offset="45%" stopColor="#E0F2FE" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
         </defs>
 
-        {/* Left white glass arc + periwinkle shadow wash */}
+        {/* Left soft periwinkle flank wash */}
+        <path d="M0,360 L620,0 L760,900 L0,900 Z" fill="url(#plz-left-wash)" />
+
+        {/* Left white top-corner glass wedge */}
+        <path d="M0,375 C165,260 285,130 392,0 L0,0 Z" fill="rgba(255,255,255,0.88)" />
+
+        {/* Left luminous periwinkle curved band beneath wedge */}
         <path
-          d="M0,360 C180,255 295,120 388,0 L0,0 Z"
-          fill="rgba(255,255,255,0.68)"
+          d="M0,375 C165,260 285,130 392,0 L455,0 C310,195 160,400 0,660 Z"
+          fill="url(#plz-left-ribbon)"
         />
         <path
-          d="M0,362 C182,257 297,122 390,0 L480,0 C310,200 140,420 0,680 Z"
-          fill="url(#plz-wave-left)"
-        />
-        <path
-          d="M0,362 C182,257 297,122 390,0"
+          d="M0,375 C165,260 285,130 392,0"
           fill="none"
-          stroke="rgba(255,255,255,0.95)"
+          stroke="rgba(255,255,255,0.96)"
+          strokeWidth="3.5"
+        />
+
+        {/* Right upper translucent violet fold */}
+        <path
+          d="M1440,335 C1285,455 1140,595 990,745 L1440,900 Z"
+          fill="url(#plz-right-upper)"
+        />
+        <path
+          d="M1440,335 C1285,455 1140,595 990,745"
+          fill="none"
+          stroke="rgba(255,255,255,0.92)"
+          strokeWidth="2.8"
+        />
+
+        {/* Right lower vivid lavender-violet sweeping ribbon */}
+        <path
+          d="M1440,492 C1295,565 1155,655 1015,768 L1440,900 Z"
+          fill="url(#plz-right-vivid)"
+        />
+        <path
+          d="M1440,492 C1295,565 1155,655 1015,768"
+          fill="none"
+          stroke="rgba(255,255,255,0.94)"
           strokeWidth="3"
         />
 
-        {/* Right lavender-violet sweeping ribbons */}
-        <path
-          d="M1440,340 C1285,465 1140,615 1015,760 L1440,900 Z"
-          fill="url(#plz-wave-right)"
-        />
-        <path
-          d="M1440,340 C1285,465 1140,615 1015,760"
-          fill="none"
-          stroke="rgba(255,255,255,0.85)"
-          strokeWidth="2.5"
-        />
-        <path
-          d="M1440,480 C1295,555 1155,660 1030,775"
-          fill="none"
-          stroke="rgba(255,255,255,0.85)"
-          strokeWidth="2.5"
-        />
+        {/* Radiant center sky halo behind Plazza tile */}
+        <rect x="0" y="0" width="1440" height="900" fill="url(#plz-center-halo)" />
       </svg>
 
-      {/* Glowing Blue Atmospheric Rim & Earth Horizon at Bottom */}
+      {/* Curved Earth Horizon Dome at Bottom (Clean Curved Rim, No Flat Edge) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[32vh] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[18.5vh] overflow-hidden"
       >
-        <img
-          src="/earth-horizon.jpg"
-          alt="Earth horizon from orbit"
-          className="w-full h-[58vh] object-cover object-bottom -mt-[26vh] [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_44%,black_62%,black_100%)]"
-        />
-        <div className="absolute inset-x-0 top-0 h-24 bg-[radial-gradient(ellipse_62%_75%_at_50%_100%,rgba(56,189,248,0.45),transparent_72%)]" />
+        <div
+          className="absolute -left-[18%] w-[136%] top-[6px] h-[95vh] rounded-t-[100%] overflow-hidden"
+          style={{
+            boxShadow:
+              "0 -4px 28px rgba(56, 189, 248, 0.85), 0 -2px 12px rgba(255, 255, 255, 0.98), 0 -14px 54px rgba(59, 130, 246, 0.42)",
+          }}
+        >
+          <img
+            src="/earth-horizon.jpg"
+            alt="Earth horizon from orbit"
+            className="w-full h-[38vh] object-cover object-bottom -mt-[17vh] scale-[1.04]"
+          />
+          {/* Crisp white-cyan atmospheric horizon arc highlight */}
+          <div
+            className="absolute inset-x-0 top-0 h-[28px] rounded-t-[100%]"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgba(255,255,255,0.92) 0%, rgba(125,211,252,0.58) 38%, rgba(37,99,235,0.12) 78%, transparent 100%)",
+            }}
+          />
+        </div>
       </div>
 
       {/* Top Navigation Bar */}
-      <header className="relative z-20 w-full max-w-[1380px] mx-auto px-8 pt-6 flex items-center justify-between">
+      <header className="relative z-20 w-full max-w-[1400px] mx-auto px-10 pt-6 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
           <PlazzaMark size="sm" />
-          <span className="text-[20px] font-bold tracking-tight text-[#0F172A]">
+          <span className="text-[23px] font-bold tracking-[-0.03em] text-[#0B0F19]">
             Plazza
           </span>
         </Link>
 
-        <nav className="flex items-center gap-8 text-[13.5px] font-medium text-[#1E293B]">
+        <nav className="flex items-center gap-9 text-[14.5px] font-medium text-[#111827]">
           <Link href="/theatre" className="hover:text-[#0A66FF] transition-colors">
             Discover
           </Link>
@@ -249,23 +301,23 @@ export function DesktopHomeHero() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <Link
             href="/rankings"
             aria-label="Search"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[#1E293B] hover:bg-white/70 transition-colors"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#111827] hover:bg-white/70 transition-colors"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-[18px] h-[18px]" />
           </Link>
           <Link
             href="/auth"
-            className="px-4 py-1.5 rounded-full bg-white/90 border border-[#CBD5E1]/75 text-xs font-semibold text-[#0F172A] hover:bg-white transition-colors shadow-xs"
+            className="px-5 py-2 rounded-full bg-white/90 border border-[#CBD5E1]/75 text-[13.5px] font-medium text-[#0B0F19] hover:bg-white transition-colors shadow-xs"
           >
             Sign In
           </Link>
           <Link
             href="/theatre"
-            className="px-4.5 py-1.5 rounded-full bg-[#0B0D12] hover:bg-[#1E293B] text-xs font-semibold text-white transition-colors shadow-sm"
+            className="px-6 py-2 rounded-full bg-[#080B12] hover:bg-[#1E293B] text-[13.5px] font-medium text-white transition-colors shadow-sm"
           >
             Get Started
           </Link>
@@ -273,15 +325,15 @@ export function DesktopHomeHero() {
       </header>
 
       {/* Center Hero Content */}
-      <div className="relative z-20 px-6 text-center flex flex-col items-center max-w-5xl mx-auto -mt-16">
+      <div className="relative z-20 px-6 text-center flex flex-col items-center max-w-5xl mx-auto -mt-12">
         <div className="mb-4">
           <PlazzaMark size="lg" />
         </div>
 
-        <h1 className="text-5xl lg:text-[62px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.07]">
+        <h1 className="text-[56px] xl:text-[68px] font-bold tracking-[-0.035em] text-[#0B0F19] leading-[1.06]">
           <span className="block whitespace-nowrap">
             The{" "}
-            <span className="bg-gradient-to-r from-[#0EA5E9] via-[#2563EB] to-[#9333EA] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#0284C7] via-[#2563EB] to-[#7C3AED] bg-clip-text text-transparent">
               Plazza
             </span>{" "}
             of the
@@ -291,24 +343,24 @@ export function DesktopHomeHero() {
           </span>
         </h1>
 
-        <p className="mt-4 text-[15px] lg:text-[16.5px] text-[#334155] leading-relaxed max-w-xl">
+        <p className="mt-4 text-[17px] xl:text-[18.5px] text-[#334155] leading-[1.48] max-w-2xl">
           Discover, explore and enjoy the world&rsquo;s best apps and websites,
           <br />
           all in one place.
         </p>
 
         {/* Dual CTA Buttons */}
-        <div className="mt-6 flex items-center justify-center gap-4">
+        <div className="mt-7 flex items-center justify-center gap-4">
           <Link
             href="/theatre"
-            className="group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#0B1220] hover:bg-[#1E293B] text-white text-[13.5px] font-semibold shadow-[0_14px_34px_-8px_rgba(11,18,32,0.52)] transition-colors"
+            className="group inline-flex items-center justify-center gap-2.5 min-w-[235px] px-8 py-4 rounded-full bg-[#090F1E] hover:bg-[#1E293B] text-white text-[15px] font-medium shadow-[0_14px_34px_-6px_rgba(9,15,30,0.48)] transition-colors"
           >
             <span>Explore Plazza</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
           <Link
             href="/submit"
-            className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white/90 hover:bg-white border border-white text-[#0F172A] text-[13.5px] font-semibold shadow-[0_10px_28px_-8px_rgba(15,23,42,0.14)] transition-colors"
+            className="inline-flex items-center justify-center min-w-[235px] px-8 py-4 rounded-full bg-white/85 hover:bg-white border border-[#CBD5E1]/65 text-[#0F172A] text-[15px] font-medium shadow-[0_10px_28px_-8px_rgba(15,23,42,0.12)] transition-colors"
           >
             Advertise with Plazza
           </Link>
@@ -316,18 +368,18 @@ export function DesktopHomeHero() {
       </div>
 
       {/* Bottom Spacer for Earth + Arc */}
-      <div className="h-[28vh]" />
+      <div className="h-[26vh]" />
 
-      {/* Curved Arc of 9 Tilted App Tiles */}
+      {/* Curved Arc of 9 Floating App Tiles */}
       <div className="pointer-events-none absolute inset-0 z-10">
         {ARC_TILES.map((tile) => (
           <div
             key={tile.id}
             className={`absolute ${tile.posClass} ${
               tile.isCenter
-                ? "w-[102px] h-[102px] rounded-[26px]"
-                : "w-[68px] h-[68px] rounded-[18px]"
-            } ${tile.bgClass} flex items-center justify-center shadow-[0_16px_38px_-6px_rgba(15,23,42,0.34)] border border-white/85`}
+                ? "w-[118px] h-[118px] rounded-[28px]"
+                : "w-[74px] h-[74px] rounded-[20px]"
+            } ${tile.bgClass} ${tile.shadowClass} flex items-center justify-center border border-white/85`}
           >
             {tile.render()}
           </div>
