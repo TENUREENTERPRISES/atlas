@@ -9,6 +9,7 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronUp,
   Clock,
   Crown,
   Flame,
@@ -67,6 +68,7 @@ function FilterPillIcon({ filter }: { filter: LaunchFilter }) {
 export default function LaunchpadPage() {
   const [activeFilter, setActiveFilter] = useState<LaunchFilter>("All");
   const [joinedIds, setJoinedIds] = useState<Record<string, boolean>>({});
+  const [upvotedIds, setUpvotedIds] = useState<Record<string, boolean>>({});
   const [selectedLaunch, setSelectedLaunch] = useState<LaunchItem | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -77,11 +79,14 @@ export default function LaunchpadPage() {
     setJoinedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const toggleUpvote = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setUpvotedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   const getAnticipatedLabel = (item: LaunchItem) => {
-    const val = joinedIds[item.id]
-      ? (item.anticipatedK + 0.1).toFixed(1)
-      : item.anticipatedK.toFixed(1);
-    return `${val}k`;
+    const bonus = (joinedIds[item.id] ? 0.1 : 0) + (upvotedIds[item.id] ? 0.1 : 0);
+    return `${(item.anticipatedK + bonus).toFixed(1)}k`;
   };
 
   const matchesQuery = (item: LaunchItem) => {
@@ -142,6 +147,7 @@ export default function LaunchpadPage() {
 
   const renderLaunchCard = (item: LaunchItem, variant: "standard" | "rising") => {
     const isJoined = Boolean(joinedIds[item.id]);
+    const isUpvoted = Boolean(upvotedIds[item.id]);
     return (
       <div
         key={item.id}
@@ -154,12 +160,14 @@ export default function LaunchpadPage() {
             setSelectedLaunch(item);
           }
         }}
-        className="group bg-white rounded-[14px] border border-[#E6E8EE] hover:border-[#C7CBE0] shadow-[0_1px_2px_rgba(16,24,40,0.03)] hover:shadow-[0_6px_18px_-6px_rgba(16,24,40,0.09)] p-3 flex flex-col justify-between gap-2.5 transition-all duration-200 cursor-pointer text-left"
+        className="group bg-white rounded-[14px] border border-[#E6E8EE] hover:border-[#C4B5FD] shadow-[0_1px_2px_rgba(16,24,40,0.03)] hover:shadow-[0_14px_30px_-10px_rgba(15,23,42,0.16)] p-3 flex flex-col justify-between gap-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.018] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform"
       >
         {/* Top Row: Icon + Name/Category + Metrics */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <LaunchpadAppIcon iconKey={item.iconKey} size="md" />
+            <div className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+              <LaunchpadAppIcon iconKey={item.iconKey} size="md" />
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
                 <span className="text-[12.5px] font-bold text-[#111827] truncate tracking-[-0.01em]">
@@ -175,80 +183,63 @@ export default function LaunchpadPage() {
 
           <div className="flex flex-col items-end shrink-0 pt-0.5">
             {variant === "rising" && item.growthPct ? (
-              <>
-                <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#16A34A] leading-none">
-                  <span>↑</span>
-                  <span>+{item.growthPct}%</span>
-                </span>
-                <span className="mt-1 inline-flex items-center gap-0.5 text-[11px] font-bold text-[#111827] leading-none">
-                  <Flame className="w-3 h-3 text-[#F97316] fill-[#F97316]" />
-                  {getAnticipatedLabel(item)}
-                </span>
-              </>
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#16A34A] leading-none">
+                <span>↑</span>
+                <span>+{item.growthPct}%</span>
+              </span>
             ) : (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#111827] leading-none">
-                <Flame className="w-3 h-3 text-[#F97316] fill-[#F97316]" />
-                {getAnticipatedLabel(item)}
+              <span className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-[#6B7280] leading-none">
+                <Calendar className="w-2.5 h-2.5 text-[#9CA3AF]" />
+                <span>{item.scheduleLabel}</span>
               </span>
             )}
           </div>
         </div>
 
-        {/* Bottom Row: Date/Time (or centered Join for Rising) */}
-        {variant === "rising" ? (
-          <div className="pt-0.5 flex justify-center">
-            <button
-              type="button"
-              onClick={(e) => toggleJoin(item.id, e)}
-              className={`inline-flex items-center justify-center gap-1 px-4 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-                isJoined
-                  ? "bg-[#7C3AED] text-white shadow-xs"
-                  : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
+        {/* Bottom Row: Simple Smooth Upvote + Join Waitlist */}
+        <div className="flex items-center justify-between gap-1.5 pt-0.5">
+          <button
+            type="button"
+            onClick={(e) => toggleUpvote(item.id, e)}
+            aria-label={`Upvote ${item.name}`}
+            aria-pressed={isUpvoted}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-200 active:scale-95 cursor-pointer ${
+              isUpvoted
+                ? "bg-[#111827] text-white shadow-xs"
+                : "bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111827]"
+            }`}
+          >
+            <ChevronUp
+              className={`w-3.5 h-3.5 stroke-[2.6] transition-transform duration-200 ${
+                isUpvoted ? "-translate-y-0.5 text-[#A78BFA]" : "text-[#6B7280]"
               }`}
-            >
-              {isJoined ? (
-                <>
-                  <Check className="w-3 h-3" />
-                  <span>Joined</span>
-                </>
-              ) : (
-                <>
-                  <Rocket className="w-3 h-3" />
-                  <span>Join</span>
-                </>
-              )}
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <span className="inline-flex items-center gap-1 text-[10.5px] text-[#6B7280] truncate">
-              <Calendar className="w-3 h-3 text-[#9CA3AF] shrink-0" />
-              <span className="truncate">{item.scheduleLabel}</span>
-            </span>
+            />
+            <span>{getAnticipatedLabel(item)}</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={(e) => toggleJoin(item.id, e)}
-              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-all cursor-pointer ${
-                isJoined
-                  ? "bg-[#7C3AED] text-white shadow-xs"
-                  : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
-              }`}
-            >
-              {isJoined ? (
-                <>
-                  <Check className="w-3 h-3" />
-                  <span>Joined</span>
-                </>
-              ) : (
-                <>
-                  <Rocket className="w-3 h-3" />
-                  <span>Join</span>
-                </>
-              )}
-            </button>
-          </div>
-        )}
+          <button
+            type="button"
+            onClick={(e) => toggleJoin(item.id, e)}
+            aria-pressed={isJoined}
+            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-all duration-200 active:scale-95 cursor-pointer ${
+              isJoined
+                ? "bg-[#7C3AED] text-white shadow-xs"
+                : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
+            }`}
+          >
+            {isJoined ? (
+              <>
+                <Check className="w-3 h-3" />
+                <span>Joined</span>
+              </>
+            ) : (
+              <>
+                <Rocket className="w-3 h-3" />
+                <span>Join</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     );
   };
@@ -421,12 +412,22 @@ export default function LaunchpadPage() {
                     ? "bg-gradient-to-b from-[#F5FAFF] to-[#E6F1FF] border-[#D5E6FB]"
                     : "bg-gradient-to-b from-[#FFFFFF] to-[#F4F1FE] border-[#E7E0FB]";
 
+                const isJoined = Boolean(joinedIds[item.id]);
+                const isUpvoted = Boolean(upvotedIds[item.id]);
+
                 return (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setSelectedLaunch(item)}
-                    className={`relative rounded-[16px] border p-4 flex flex-col items-center text-center shadow-[0_8px_24px_-10px_rgba(15,23,42,0.28)] hover:-translate-y-0.5 transition-all cursor-pointer ${cardStyle}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedLaunch(item);
+                      }
+                    }}
+                    className={`group relative rounded-[16px] border p-4 flex flex-col items-center text-center shadow-[0_8px_24px_-10px_rgba(15,23,42,0.28)] hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_20px_38px_-10px_rgba(15,23,42,0.38)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform ${cardStyle}`}
                   >
                     {/* Rank Badge */}
                     <span
@@ -439,7 +440,7 @@ export default function LaunchpadPage() {
                       {rank === 1 ? <Crown className="w-3.5 h-3.5" /> : rank}
                     </span>
 
-                    <div className="mt-1 mb-2.5">
+                    <div className="mt-1 mb-2.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
                       <LaunchpadAppIcon iconKey={item.iconKey} size="lg" />
                     </div>
 
@@ -454,11 +455,47 @@ export default function LaunchpadPage() {
                       {item.category}
                     </span>
 
-                    <div className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-bold text-[#111827]">
-                      <Flame className="w-3.5 h-3.5 text-[#F97316] fill-[#F97316]" />
-                      <span>{getAnticipatedLabel(item)} anticipated</span>
+                    <div className="mt-2.5 flex items-center justify-center gap-1.5 w-full">
+                      <button
+                        type="button"
+                        onClick={(e) => toggleUpvote(item.id, e)}
+                        aria-label={`Upvote ${item.name}`}
+                        aria-pressed={isUpvoted}
+                        className={`inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
+                          isUpvoted
+                            ? "bg-[#111827] text-white"
+                            : "bg-white/85 hover:bg-white text-[#111827] border border-black/10"
+                        }`}
+                      >
+                        <ChevronUp
+                          className={`w-3.5 h-3.5 stroke-[2.5] ${
+                            isUpvoted ? "text-[#A78BFA]" : "text-[#6B7280]"
+                          }`}
+                        />
+                        <span>{getAnticipatedLabel(item)}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => toggleJoin(item.id, e)}
+                        aria-pressed={isJoined}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all active:scale-95 cursor-pointer ${
+                          isJoined
+                            ? "bg-[#7C3AED] text-white"
+                            : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
+                        }`}
+                      >
+                        {isJoined ? (
+                          <>
+                            <Check className="w-3 h-3" />
+                            <span>Joined</span>
+                          </>
+                        ) : (
+                          <span>Waitlist</span>
+                        )}
+                      </button>
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -675,7 +712,19 @@ export default function LaunchpadPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 pt-1">
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => toggleUpvote(selectedLaunch.id)}
+                className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  upvotedIds[selectedLaunch.id]
+                    ? "bg-[#111827] text-white"
+                    : "bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111827]"
+                }`}
+              >
+                <ChevronUp className="w-4 h-4 stroke-[2.5]" />
+                <span>{getAnticipatedLabel(selectedLaunch)}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => toggleJoin(selectedLaunch.id)}
@@ -693,7 +742,7 @@ export default function LaunchpadPage() {
                 ) : (
                   <>
                     <Rocket className="w-4 h-4" />
-                    <span>Join Launch</span>
+                    <span>Join Waitlist</span>
                   </>
                 )}
               </button>
