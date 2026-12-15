@@ -9,7 +9,6 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  ChevronUp,
   Clock,
   Crown,
   Flame,
@@ -18,6 +17,7 @@ import {
   Rocket,
   Search,
   Sparkles,
+  ThumbsUp,
   TrendingUp,
   X,
   Zap,
@@ -148,6 +148,8 @@ export default function LaunchpadPage() {
   const renderLaunchCard = (item: LaunchItem, variant: "standard" | "rising") => {
     const isJoined = Boolean(joinedIds[item.id]);
     const isUpvoted = Boolean(upvotedIds[item.id]);
+    const isHighlyAnticipated = item.anticipatedK >= 10;
+
     return (
       <div
         key={item.id}
@@ -160,17 +162,21 @@ export default function LaunchpadPage() {
             setSelectedLaunch(item);
           }
         }}
-        className="group bg-white rounded-[14px] border border-[#E6E8EE] hover:border-[#C4B5FD] shadow-[0_1px_2px_rgba(16,24,40,0.03)] hover:shadow-[0_14px_30px_-10px_rgba(15,23,42,0.16)] p-3 flex flex-col justify-between gap-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.018] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform"
+        className={`group relative rounded-[15px] border p-3 flex flex-col justify-between gap-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform ${
+          isHighlyAnticipated
+            ? "bg-gradient-to-b from-white to-[#FFFBF5] border-[#FDE2C4] hover:border-[#FB923C] shadow-[0_2px_10px_-4px_rgba(249,115,22,0.16)] hover:shadow-[0_16px_32px_-8px_rgba(249,115,22,0.28)]"
+            : "bg-white border-[#E6E8EE] hover:border-[#A78BFA] shadow-[0_1px_3px_rgba(16,24,40,0.04)] hover:shadow-[0_16px_32px_-8px_rgba(124,58,237,0.22)]"
+        }`}
       >
-        {/* Top Row: Icon + Name/Category + Metrics */}
+        {/* Top Row: Icon + Name/Category + Fire / Growth / Schedule */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+            <div className="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-3">
               <LaunchpadAppIcon iconKey={item.iconKey} size="md" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <span className="text-[12.5px] font-bold text-[#111827] truncate tracking-[-0.01em]">
+                <span className="text-[12.5px] font-bold text-[#111827] truncate tracking-[-0.01em] group-hover:text-[#5B21B6] transition-colors">
                   {item.name}
                 </span>
                 {item.verified && <VerifiedBadge />}
@@ -181,37 +187,49 @@ export default function LaunchpadPage() {
             </div>
           </div>
 
-          <div className="flex flex-col items-end shrink-0 pt-0.5">
+          <div className="flex flex-col items-end shrink-0 pt-0.5 gap-1">
             {variant === "rising" && item.growthPct ? (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#16A34A] leading-none">
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#DCFCE7] text-[10.5px] font-bold text-[#15803D] leading-none">
                 <span>↑</span>
                 <span>+{item.growthPct}%</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-[#6B7280] leading-none">
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-[#6B7280] leading-none">
                 <Calendar className="w-2.5 h-2.5 text-[#9CA3AF]" />
                 <span>{item.scheduleLabel}</span>
+              </span>
+            )}
+
+            {isHighlyAnticipated && (
+              <span
+                title="Highly Anticipated Release"
+                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74]/80 text-[9.5px] font-bold text-[#EA580C] shadow-[0_0_12px_rgba(249,115,22,0.28)] leading-none"
+              >
+                <Flame className="w-2.5 h-2.5 text-[#F97316] fill-[#F97316] animate-launchpad-flame" />
+                <span>HOT</span>
               </span>
             )}
           </div>
         </div>
 
-        {/* Bottom Row: Simple Smooth Upvote + Join Waitlist */}
+        {/* Bottom Row: Green Thumbs Up + Join Waitlist */}
         <div className="flex items-center justify-between gap-1.5 pt-0.5">
           <button
             type="button"
             onClick={(e) => toggleUpvote(item.id, e)}
             aria-label={`Upvote ${item.name}`}
             aria-pressed={isUpvoted}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-200 active:scale-95 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-200 active:scale-90 cursor-pointer ${
               isUpvoted
-                ? "bg-[#111827] text-white shadow-xs"
-                : "bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111827]"
+                ? "bg-[#16A34A] text-white shadow-[0_6px_16px_-4px_rgba(22,163,74,0.55)] scale-[1.03]"
+                : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
             }`}
           >
-            <ChevronUp
-              className={`w-3.5 h-3.5 stroke-[2.6] transition-transform duration-200 ${
-                isUpvoted ? "-translate-y-0.5 text-[#A78BFA]" : "text-[#6B7280]"
+            <ThumbsUp
+              className={`w-3 h-3 transition-transform duration-300 ${
+                isUpvoted
+                  ? "fill-white text-white -rotate-6 scale-110"
+                  : "text-[#16A34A] fill-[#16A34A]/20"
               }`}
             />
             <span>{getAnticipatedLabel(item)}</span>
@@ -221,9 +239,9 @@ export default function LaunchpadPage() {
             type="button"
             onClick={(e) => toggleJoin(item.id, e)}
             aria-pressed={isJoined}
-            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-all duration-200 active:scale-95 cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-all duration-200 active:scale-90 cursor-pointer ${
               isJoined
-                ? "bg-[#7C3AED] text-white shadow-xs"
+                ? "bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.5)]"
                 : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
             }`}
           >
@@ -234,7 +252,7 @@ export default function LaunchpadPage() {
               </>
             ) : (
               <>
-                <Rocket className="w-3 h-3" />
+                <Rocket className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 <span>Join</span>
               </>
             )}
@@ -339,15 +357,15 @@ export default function LaunchpadPage() {
         {/* Top 3 Most Anticipated Banner */}
         <section
           aria-label="Top 3 Most Anticipated"
-          className="relative overflow-hidden rounded-[20px] bg-[#0B1230] p-5 md:p-6 lg:px-8 lg:py-6 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.35)]"
+          className="relative overflow-hidden rounded-[22px] bg-[#0B1230] p-5 md:p-6 lg:px-8 lg:py-6 shadow-[0_14px_40px_-12px_rgba(30,27,75,0.45)]"
         >
-          {/* Subtle Controlled Deep Indigo-Violet Horizon Arc */}
+          {/* Animated Deep Indigo-Violet-Cyan Aurora */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
+            className="animate-launchpad-aurora pointer-events-none absolute -inset-6"
             style={{
               background:
-                "radial-gradient(ellipse 68% 95% at 32% 110%, rgba(124,58,237,0.42) 0%, rgba(37,99,235,0.22) 45%, transparent 74%), radial-gradient(ellipse 50% 60% at 88% 10%, rgba(56,189,248,0.18) 0%, transparent 65%)",
+                "radial-gradient(ellipse 68% 95% at 32% 110%, rgba(139,92,246,0.52) 0%, rgba(37,99,235,0.28) 45%, transparent 74%), radial-gradient(ellipse 52% 65% at 88% 10%, rgba(56,189,248,0.24) 0%, transparent 65%), radial-gradient(ellipse 35% 45% at 52% 95%, rgba(249,115,22,0.16) 0%, transparent 65%)",
             }}
           />
           <svg
@@ -427,20 +445,29 @@ export default function LaunchpadPage() {
                         setSelectedLaunch(item);
                       }
                     }}
-                    className={`group relative rounded-[16px] border p-4 flex flex-col items-center text-center shadow-[0_8px_24px_-10px_rgba(15,23,42,0.28)] hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_20px_38px_-10px_rgba(15,23,42,0.38)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform ${cardStyle}`}
+                    style={{ animationDelay: `${((rank ?? 1) - 1) * 0.6}s` }}
+                    className={`animate-launchpad-float group relative rounded-[16px] border p-4 flex flex-col items-center text-center shadow-[0_10px_28px_-8px_rgba(15,23,42,0.32)] hover:-translate-y-2.5 hover:scale-[1.03] hover:shadow-[0_22px_42px_-10px_rgba(249,115,22,0.32)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform ${cardStyle}`}
                   >
                     {/* Rank Badge */}
                     <span
                       className={`absolute top-2.5 left-2.5 w-6 h-6 rounded-[7px] flex items-center justify-center text-[11px] font-bold ${
                         rank === 1
-                          ? "bg-[#FACC15] text-[#422006]"
+                          ? "bg-[#FACC15] text-[#422006] shadow-[0_2px_10px_rgba(250,204,21,0.6)]"
                           : "bg-white/90 text-[#475569] border border-[#E2E8F0]"
                       }`}
                     >
                       {rank === 1 ? <Crown className="w-3.5 h-3.5" /> : rank}
                     </span>
 
-                    <div className="mt-1 mb-2.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+                    {/* Live Animated Fire Badge for Top 3 Most Anticipated */}
+                    <span
+                      title="Highly Anticipated"
+                      className="absolute top-2.5 right-2.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74] text-[10px] font-bold text-[#EA580C] shadow-[0_0_14px_rgba(249,115,22,0.35)]"
+                    >
+                      <Flame className="w-3 h-3 text-[#F97316] fill-[#F97316] animate-launchpad-flame" />
+                    </span>
+
+                    <div className="mt-1 mb-2.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-3">
                       <LaunchpadAppIcon iconKey={item.iconKey} size="lg" />
                     </div>
 
@@ -461,15 +488,17 @@ export default function LaunchpadPage() {
                         onClick={(e) => toggleUpvote(item.id, e)}
                         aria-label={`Upvote ${item.name}`}
                         aria-pressed={isUpvoted}
-                        className={`inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all active:scale-90 cursor-pointer ${
                           isUpvoted
-                            ? "bg-[#111827] text-white"
-                            : "bg-white/85 hover:bg-white text-[#111827] border border-black/10"
+                            ? "bg-[#16A34A] text-white shadow-[0_4px_14px_rgba(22,163,74,0.45)]"
+                            : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
                         }`}
                       >
-                        <ChevronUp
-                          className={`w-3.5 h-3.5 stroke-[2.5] ${
-                            isUpvoted ? "text-[#A78BFA]" : "text-[#6B7280]"
+                        <ThumbsUp
+                          className={`w-3 h-3 ${
+                            isUpvoted
+                              ? "fill-white text-white"
+                              : "text-[#16A34A] fill-[#16A34A]/20"
                           }`}
                         />
                         <span>{getAnticipatedLabel(item)}</span>
@@ -479,9 +508,9 @@ export default function LaunchpadPage() {
                         type="button"
                         onClick={(e) => toggleJoin(item.id, e)}
                         aria-pressed={isJoined}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all active:scale-95 cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all active:scale-90 cursor-pointer ${
                           isJoined
-                            ? "bg-[#7C3AED] text-white"
+                            ? "bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white"
                             : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
                         }`}
                       >
@@ -718,11 +747,17 @@ export default function LaunchpadPage() {
                 onClick={() => toggleUpvote(selectedLaunch.id)}
                 className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   upvotedIds[selectedLaunch.id]
-                    ? "bg-[#111827] text-white"
-                    : "bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111827]"
+                    ? "bg-[#16A34A] text-white shadow-[0_6px_16px_-4px_rgba(22,163,74,0.5)]"
+                    : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
                 }`}
               >
-                <ChevronUp className="w-4 h-4 stroke-[2.5]" />
+                <ThumbsUp
+                  className={`w-3.5 h-3.5 ${
+                    upvotedIds[selectedLaunch.id]
+                      ? "fill-white text-white"
+                      : "text-[#16A34A] fill-[#16A34A]/20"
+                  }`}
+                />
                 <span>{getAnticipatedLabel(selectedLaunch)}</span>
               </button>
               <button
