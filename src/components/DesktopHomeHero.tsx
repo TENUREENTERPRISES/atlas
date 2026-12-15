@@ -285,10 +285,10 @@ export function DesktopHomeHero() {
       {/* Curved Earth Horizon Dome at Bottom (Unclipped Smooth Atmospheric Glow) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[30vh] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[38vh] overflow-hidden"
       >
         <div
-          className="absolute -left-[18%] w-[136%] top-[12vh] h-[95vh] rounded-t-[100%] overflow-hidden"
+          className="absolute -left-[18%] w-[136%] top-[20vh] h-[95vh] rounded-t-[100%] overflow-hidden border-t-[2px] border-white/90"
           style={{
             boxShadow:
               "0 -4px 26px rgba(56, 189, 248, 0.90), 0 -2px 10px rgba(255, 255, 255, 0.98), 0 -14px 52px rgba(59, 130, 246, 0.45)",
