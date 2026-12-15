@@ -7,6 +7,7 @@ import {
   Video,
   Trophy,
   Plus,
+  Rocket,
   Droplets,
   User,
   CheckCircle2,
@@ -450,6 +451,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       @{currentUser.username} · View Profile & Saved
                     </div>
                   </div>
+                </Link>
+
+                <Link
+                  href="/launchpad"
+                  onClick={() => setIslandExpanded(false)}
+                  className="flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-[#F5F3FF] hover:bg-[#EDE9FE] text-[11px] font-semibold text-[#6D28D9] text-center transition-colors"
+                >
+                  <Rocket className="w-3.5 h-3.5" />
+                  <span>Plazza Launchpad</span>
                 </Link>
 
                 <Link
