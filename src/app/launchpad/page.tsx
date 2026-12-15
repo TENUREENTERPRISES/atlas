@@ -74,88 +74,93 @@ function getFireTier(anticipatedK: number): FireTier {
   return "none";
 }
 
+function getFireIntensity(anticipatedK: number): number {
+  if (anticipatedK < 6) return 0;
+  return Math.max(0.22, Math.min(1, (anticipatedK - 5) / 20));
+}
+
 function CardFireAura({
   tier,
+  anticipatedK,
   size = "card",
 }: {
   tier: FireTier;
+  anticipatedK: number;
   size?: "card" | "podium";
 }) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  if (tier === "none") return null;
+  const intensity = getFireIntensity(anticipatedK);
+  if (tier === "none" || intensity <= 0) return null;
 
   const isUltra = tier === "ultra";
-  const isLow = tier === "low";
-
   const cOuter = isUltra ? "#10B981" : "#EA580C";
   const cMid = isUltra ? "#34D399" : "#F97316";
   const cCore = isUltra ? "#BBF7D0" : "#FDE047";
 
-  if (isLow) {
-    return (
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 -bottom-2 h-5 z-0"
-      >
-        <div
-          className="animate-fire-lick-a w-full h-full rounded-full blur-[6px] opacity-65"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 80%, rgba(251,146,60,0.75) 0%, rgba(249,115,22,0.35) 55%, transparent 80%)",
-          }}
-        />
-      </div>
-    );
-  }
+  const mult = size === "podium" ? 1.25 : 1;
+  const sideOut = Math.round((3 + intensity * 11) * mult);
+  const bottomOut = Math.round((6 + intensity * 14) * mult);
+  const topOut = Math.round((intensity >= 0.5 ? (intensity - 0.35) * 18 : 0) * mult);
+  const flameBlur = (1.1 + intensity * 1.4).toFixed(2);
+  const emberCount = intensity >= 0.8 ? 4 : intensity >= 0.5 ? 3 : 1;
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute z-0 ${
-        size === "podium"
-          ? "-inset-x-2.5 -bottom-4 -top-2"
-          : "-inset-x-2 -bottom-3 -top-1.5"
-      }`}
+      style={{
+        left: `-${sideOut}px`,
+        right: `-${sideOut}px`,
+        bottom: `-${bottomOut}px`,
+        top: `-${topOut}px`,
+      }}
+      className="pointer-events-none absolute z-0 transition-all duration-500 ease-out"
     >
-      {/* Intense Radial Under-Glow */}
+      {/* Proportional Radial Under-Glow */}
       <div
-        className="animate-fire-lick-b absolute inset-x-1 -bottom-1 h-10 rounded-full blur-[10px]"
+        className="animate-fire-lick-b absolute inset-x-1 -bottom-1 rounded-full blur-[10px]"
         style={{
+          height: `${Math.round(18 + intensity * 26)}px`,
+          opacity: 0.45 + intensity * 0.5,
           background: isUltra
-            ? "radial-gradient(ellipse at 50% 75%, rgba(16,185,129,0.78) 0%, rgba(52,211,153,0.42) 55%, transparent 85%)"
-            : "radial-gradient(ellipse at 50% 75%, rgba(249,115,22,0.72) 0%, rgba(234,88,12,0.38) 55%, transparent 85%)",
+            ? "radial-gradient(ellipse at 50% 75%, rgba(16,185,129,0.85) 0%, rgba(52,211,153,0.45) 55%, transparent 85%)"
+            : "radial-gradient(ellipse at 50% 75%, rgba(249,115,22,0.8) 0%, rgba(234,88,12,0.42) 55%, transparent 85%)",
         }}
       />
 
-      {/* Engulfing Multi-Tongue Animated SVG Flames Under & Around Card */}
+      {/* Engulfing Multi-Tongue Animated SVG Flames Scaled by Anticipation */}
       <svg
         viewBox="0 0 220 120"
         preserveAspectRatio="none"
         className="w-full h-full overflow-visible"
+        style={{
+          opacity: 0.52 + intensity * 0.48,
+        }}
       >
         <defs>
           <linearGradient id={`${uid}-outer`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor={cOuter} stopOpacity="0.95" />
-            <stop offset="55%" stopColor={cMid} stopOpacity="0.72" />
+            <stop offset="0%" stopColor={cOuter} stopOpacity="0.98" />
+            <stop offset="55%" stopColor={cMid} stopOpacity="0.78" />
             <stop offset="100%" stopColor={cCore} stopOpacity="0" />
           </linearGradient>
           <linearGradient id={`${uid}-inner`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor={cMid} stopOpacity="0.95" />
-            <stop offset="65%" stopColor={cCore} stopOpacity="0.85" />
+            <stop offset="0%" stopColor={cMid} stopOpacity="0.98" />
+            <stop offset="65%" stopColor={cCore} stopOpacity="0.88" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <filter id={`${uid}-blur`} x="-15%" y="-15%" width="130%" height="130%">
-            <feGaussianBlur stdDeviation={isUltra ? "2.6" : "2.2"} />
+          <filter id={`${uid}-blur`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation={flameBlur} />
           </filter>
         </defs>
 
-        {/* Outer engulfing flame tongues wrapping bottom + left/right flanks */}
+        {/* Outer engulfing flame tongues */}
         <g className="animate-fire-lick-a" filter={`url(#${uid}-blur)`}>
           <path
             d={
-              isUltra
-                ? "M6,114 C-4,82 4,52 14,22 C18,52 24,74 36,92 C48,68 58,54 72,88 C86,58 102,42 110,82 C122,42 138,60 152,88 C164,54 176,72 186,92 C196,72 202,48 206,20 C216,52 224,84 214,114 Q110,126 6,114 Z"
-                : "M8,114 C0,88 8,66 16,44 C20,66 26,80 38,94 C52,74 62,68 74,94 C90,72 104,64 112,92 C126,64 140,74 152,94 C166,70 176,78 186,94 C196,80 202,62 205,44 C214,68 220,90 212,114 Q110,124 8,114 Z"
+              intensity >= 0.78
+                ? "M4,115 C-8,76 2,42 14,6 C20,42 26,68 38,90 C50,58 60,44 74,84 C88,46 104,28 112,78 C124,28 140,48 154,84 C166,44 178,62 188,90 C198,64 204,38 208,6 C220,42 228,78 216,115 Q110,128 4,115 Z"
+                : intensity >= 0.48
+                ? "M8,114 C0,86 6,60 16,32 C22,60 28,78 38,94 C52,70 62,64 74,94 C90,68 104,58 112,92 C126,58 140,70 152,94 C166,66 176,76 186,94 C196,78 202,56 206,32 C216,62 222,88 212,114 Q110,124 8,114 Z"
+                : "M16,114 C10,102 16,90 26,80 C34,92 46,98 58,106 C74,92 88,88 104,106 C118,88 132,92 146,106 C160,90 174,94 186,106 C196,96 200,88 204,80 C210,92 212,104 204,114 Q110,121 16,114 Z"
             }
             fill={`url(#${uid}-outer)`}
           />
@@ -165,47 +170,49 @@ function CardFireAura({
         <g className="animate-fire-lick-b" filter={`url(#${uid}-blur)`}>
           <path
             d={
-              isUltra
-                ? "M14,114 C8,90 14,72 22,52 C28,76 38,92 52,102 C68,82 82,76 96,100 C110,72 126,76 142,100 C156,78 170,84 182,102 C194,88 198,70 202,52 C208,74 212,94 206,114 Q110,122 14,114 Z"
-                : "M18,114 C14,94 20,82 26,68 C32,84 44,96 58,104 C74,88 88,84 102,104 C116,84 130,88 144,104 C158,86 170,90 182,104 C192,94 196,80 198,68 C204,84 206,96 202,114 Q110,120 18,114 Z"
+              intensity >= 0.78
+                ? "M12,115 C4,86 12,62 22,36 C30,68 40,88 54,100 C70,74 84,66 98,96 C112,62 128,68 144,96 C158,70 172,78 184,100 C196,82 200,60 204,36 C212,64 216,90 208,115 Q110,124 12,115 Z"
+                : "M18,114 C14,96 20,84 26,70 C32,86 44,96 58,104 C74,88 88,84 102,104 C116,84 130,88 144,104 C158,86 170,90 182,104 C192,94 196,82 198,70 C204,86 206,98 202,114 Q110,120 18,114 Z"
             }
             fill={`url(#${uid}-inner)`}
           />
         </g>
       </svg>
 
-      {/* Rising Sparks / Embers */}
+      {/* Rising Sparks / Embers (more sparks for higher anticipation) */}
       <span
-        className="animate-fire-ember absolute left-1 bottom-5 w-1.5 h-1.5 rounded-full"
+        className="animate-fire-ember absolute left-1 bottom-4 w-1.5 h-1.5 rounded-full"
         style={{ backgroundColor: cCore, boxShadow: `0 0 8px ${cMid}` }}
       />
-      <span
-        className="animate-fire-ember absolute right-1.5 bottom-6 w-1.5 h-1.5 rounded-full"
-        style={{
-          backgroundColor: cCore,
-          boxShadow: `0 0 8px ${cMid}`,
-          animationDelay: "0.7s",
-        }}
-      />
-      {isUltra && (
+      {emberCount >= 3 && (
         <>
           <span
-            className="animate-fire-ember absolute left-1/4 bottom-2 w-1 h-1 rounded-full"
+            className="animate-fire-ember absolute right-1.5 bottom-5 w-1.5 h-1.5 rounded-full"
             style={{
               backgroundColor: cCore,
-              boxShadow: `0 0 6px ${cMid}`,
-              animationDelay: "1.1s",
+              boxShadow: `0 0 8px ${cMid}`,
+              animationDelay: "0.7s",
             }}
           />
           <span
-            className="animate-fire-ember absolute right-1/4 bottom-2 w-1 h-1 rounded-full"
+            className="animate-fire-ember absolute left-1/3 bottom-2 w-1 h-1 rounded-full"
             style={{
               backgroundColor: cCore,
               boxShadow: `0 0 6px ${cMid}`,
-              animationDelay: "1.6s",
+              animationDelay: "1.2s",
             }}
           />
         </>
+      )}
+      {emberCount >= 4 && (
+        <span
+          className="animate-fire-ember absolute right-1/3 bottom-2 w-1.5 h-1.5 rounded-full"
+          style={{
+            backgroundColor: cCore,
+            boxShadow: `0 0 8px ${cMid}`,
+            animationDelay: "1.7s",
+          }}
+        />
       )}
     </div>
   );
@@ -310,7 +317,15 @@ export default function LaunchpadPage() {
         }}
         className="group relative transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform"
       >
-        <CardFireAura tier={fireTier} size="card" />
+        <CardFireAura
+          tier={fireTier}
+          anticipatedK={
+            item.anticipatedK +
+            (joinedIds[item.id] ? 0.1 : 0) +
+            (upvotedIds[item.id] ? 0.1 : 0)
+          }
+          size="card"
+        />
 
         <div
           className={`relative z-10 h-full rounded-[15px] border p-3 flex flex-col justify-between gap-2.5 transition-colors duration-300 ${
@@ -617,7 +632,15 @@ export default function LaunchpadPage() {
                     style={{ animationDelay: `${((rank ?? 1) - 1) * 0.6}s` }}
                     className="animate-launchpad-float group relative hover:-translate-y-2.5 hover:scale-[1.03] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform"
                   >
-                    <CardFireAura tier={podiumFireTier} size="podium" />
+                    <CardFireAura
+                      tier={podiumFireTier}
+                      anticipatedK={
+                        item.anticipatedK +
+                        (joinedIds[item.id] ? 0.1 : 0) +
+                        (upvotedIds[item.id] ? 0.1 : 0)
+                      }
+                      size="podium"
+                    />
 
                     <div
                       className={`relative z-10 rounded-[16px] border p-4 flex flex-col items-center text-center shadow-[0_10px_28px_-8px_rgba(15,23,42,0.32)] ${cardStyle}`}
