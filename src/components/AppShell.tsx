@@ -120,10 +120,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     : pathname === "/theatre" || pathname === "/discover";
   const isFeedDark = isFeed && theatreTheme === "dark";
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const html = document.documentElement;
+    const body = document.body;
+    const shouldLockViewport = pathname === "/" || isFeed;
+    if (!shouldLockViewport) return;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overscrollBehavior = "none";
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+    };
+  }, [pathname, isFeed]);
+
   return (
     <div
       className={`flex flex-col relative overflow-x-clip ${
-        pathname === "/" ? "h-[100dvh] overflow-hidden" : "min-h-screen"
+        pathname === "/" || isFeed
+          ? "h-[100dvh] overflow-hidden overscroll-none"
+          : "min-h-screen"
       } ${
         isFeedDark ? "bg-[#060608] text-white" : "bg-[#F8F9FA] text-[#202124]"
       }`}
@@ -227,7 +254,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {pathname !== "/" && (
         <nav
           aria-label="Mobile Bottom Navigation"
-          className={`md:hidden fixed bottom-0 inset-x-0 z-50 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] opacity-100 border-t grid grid-cols-6 place-items-center transition-colors ${
+          className={`md:hidden fixed bottom-0 inset-x-0 z-50 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] opacity-100 border-t grid grid-cols-6 place-items-center transition-colors touch-none ${
             isFeedDark
               ? "bg-[#060608] border-white/[0.1]"
               : "bg-white border-[#E8EAED] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"

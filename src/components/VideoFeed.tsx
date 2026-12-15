@@ -213,7 +213,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
       />
 
       {/* Futuristic Frosted Glass Top HUD Header */}
-      <header className="absolute top-0 inset-x-0 z-40 pointer-events-none [transform:translate3d(0,0,2px)]">
+      <header className="absolute top-0 inset-x-0 z-40 pointer-events-none touch-none [transform:translate3d(0,0,2px)]">
         <div
           className={`pt-[calc(env(safe-area-inset-top)+6px)] pb-1 px-2 md:pt-3 md:pb-5 md:px-5 lg:px-6 pointer-events-auto transition-colors duration-300 ${
             isDark
@@ -453,7 +453,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
       {/* Snap-Scrolling Vertical Video Container */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-y-scroll snap-y snap-mandatory no-scrollbar relative z-10"
+        className="flex-1 overflow-y-scroll snap-y snap-mandatory no-scrollbar overscroll-y-contain touch-pan-y relative z-10"
       >
         {filteredVideos.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center px-6 text-center">
