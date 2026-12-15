@@ -343,7 +343,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
 
               <div
                 style={{ perspective: "900px" }}
-                className="relative flex-1 h-9 md:h-10 overflow-hidden [--wheel-step:86px] sm:[--wheel-step:104px] md:[--wheel-step:116px] [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+                className="relative flex-1 h-9 md:h-10 overflow-hidden [--wheel-step:108px] sm:[--wheel-step:114px] md:[--wheel-step:122px] [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]"
               >
                 {CATEGORIES.map((cat, idx) => {
                   const offset = getWheelOffset(idx);
@@ -355,7 +355,9 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   const arcX =
                     offset === 0
                       ? 0
-                      : offset - Math.sign(offset) * (absOffset >= 2 ? 0.14 : 0);
+                      : absOffset === 1
+                      ? offset * 1.04
+                      : offset + Math.sign(offset) * 0.12;
                   const z =
                     offset === 0
                       ? 28
@@ -494,7 +496,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                 className="relative h-full md:h-[100dvh] w-full snap-start snap-always flex items-center justify-center px-0 md:px-6"
               >
                 {/* Centered Cinema Wrapper */}
-                <div className="relative w-full h-full md:w-auto md:h-auto flex items-center justify-center md:-mt-4">
+                <div className="relative w-full h-full md:w-auto md:h-auto flex items-center justify-center md:-mt-3">
                   {/* Borderless Cinema Video Frame on Desktop with Dynamic Video-Matched Shadow */}
                   <div
                     style={
@@ -503,7 +505,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         "--video-glow-soft": `${product.accentColor}38`,
                       } as React.CSSProperties
                     }
-                    className={`relative isolate w-full h-full md:w-[440px] lg:w-[460px] md:h-[calc(100dvh-146px)] md:rounded-[28px] overflow-hidden border-0 md:shadow-[0_0_52px_-8px_var(--video-glow),0_22px_68px_-14px_var(--video-glow-soft)] bg-[#090A0E] md:transition-[transform,opacity] md:duration-300 md:ease-out ${
+                    className={`relative isolate w-full h-full md:w-[440px] lg:w-[460px] md:h-[min(calc(100dvh-148px),820px)] md:rounded-[28px] overflow-hidden border-0 md:shadow-[0_0_52px_-8px_var(--video-glow),0_22px_68px_-14px_var(--video-glow-soft)] bg-[#090A0E] md:transition-[transform,opacity] md:duration-300 md:ease-out ${
                       isCurrent ? "opacity-100 md:scale-100" : "opacity-65 md:scale-[0.98]"
                     }`}
                   >
