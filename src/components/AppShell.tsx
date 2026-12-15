@@ -28,9 +28,9 @@ import RaisePage from "@/app/raise/page";
 const ISLAND_NAV = [
   { href: "/theatre", desktopHref: "/theatre", label: "Theatre", mobileLabel: "Theatre", icon: Video },
   { href: "/rankings", desktopHref: "/rankings", label: "Rankings", mobileLabel: "Rankings", icon: Trophy },
-  { href: "/launchpad", desktopHref: "/launchpad", label: "Launchpad", mobileLabel: "Launch", icon: Rocket },
-  { href: "/submit", desktopHref: "/submit", label: "Submit", mobileLabel: "Submit", icon: Plus, isCircle: true },
   { href: "/magazines", desktopHref: "/magazines", label: "Magazines", mobileLabel: "Magazines", icon: BookOpen },
+  { href: "/submit", desktopHref: "/submit", label: "Submit", mobileLabel: "Submit", icon: Plus, isCircle: true },
+  { href: "/launchpad", desktopHref: "/launchpad", label: "Launchpad", mobileLabel: "Launch", icon: Rocket },
   { href: "/raise", desktopHref: "/raise", label: "Raise", mobileLabel: "Raise", icon: Droplets },
 ];
 
@@ -197,15 +197,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <RankingsPage />
             </div>
 
-            {/* Panel 2: Launchpad */}
+            {/* Panel 2: Magazines */}
             <div
               ref={(el) => {
                 panelRefs.current[2] = el;
               }}
               data-panel-index={2}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F4F7FC] [contain:layout_paint]"
             >
-              <LaunchpadPage />
+              <MagazinesPage />
             </div>
 
             {/* Panel 3: Submit */}
@@ -219,15 +219,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SubmitProductPage />
             </div>
 
-            {/* Panel 4: Magazines */}
+            {/* Panel 4: Launchpad */}
             <div
               ref={(el) => {
                 panelRefs.current[4] = el;
               }}
               data-panel-index={4}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F4F7FC] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC] [contain:layout_paint]"
             >
-              <MagazinesPage />
+              <LaunchpadPage />
             </div>
 
             {/* Panel 5: Raise */}
