@@ -1,0 +1,147 @@
+export type ProductType = "app" | "website";
+
+export type Category =
+  | "All"
+  | "AI"
+  | "Finance"
+  | "Design"
+  | "Productivity"
+  | "Education"
+  | "Games"
+  | "Business"
+  | "Developer Tools";
+
+export type FeedTab = "For You" | "Following" | "Trending" | "New";
+
+export type RankingListType =
+  | "top-apps"
+  | "top-websites"
+  | "highest-rated"
+  | "fastest-growing"
+  | "new-rising"
+  | "categories";
+
+export type UserRole = "user" | "developer" | "admin";
+
+export interface Profile {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarColor: string;
+  avatarInitials: string;
+  bio: string;
+  role: UserRole;
+  verified: boolean;
+  followersCount: number;
+  followingCount: number;
+  location?: string;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  type: ProductType;
+  category: Exclude<Category, "All">;
+  logoBg: string;
+  logoText: string;
+  websiteUrl: string;
+  downloadUrl?: string;
+  developerId: string;
+  developerName: string;
+  developerUsername: string;
+  developerVerified: boolean;
+  ratingAvg: number;
+  reviewCount: number;
+  likesCount: number;
+  savesCount: number;
+  viewsCount: number;
+  growthRate: number; // 30d % growth
+  rankPosition: number;
+  previousRank: number | null; // null = NEW
+  isSponsored: boolean;
+  sponsorTier?: "spotlight" | "category" | "global";
+  status: "pending" | "approved" | "rejected";
+  pricing: string;
+  platforms: string[];
+  accentColor: string;
+  createdAt: string;
+}
+
+export interface VideoShowcase {
+  id: string;
+  productId: string;
+  creatorId: string;
+  title: string;
+  caption: string;
+  videoUrl?: string; // optional real MP4/WebM URL
+  visualTheme: "neural" | "fintech" | "spatial" | "terminal" | "editorial" | "gaming" | "commerce" | "academy";
+  durationSeconds: number;
+  likesCount: number;
+  commentsCount: number;
+  sharesCount: number;
+  savesCount: number;
+  isSponsored: boolean;
+  feedTags: FeedTab[];
+  createdAt: string;
+}
+
+export interface Review {
+  id: string;
+  productId: string;
+  userId: string;
+  authorName: string;
+  authorUsername: string;
+  authorVerified: boolean;
+  rating: number;
+  title: string;
+  body: string;
+  helpfulCount: number;
+  createdAt: string;
+}
+
+export interface VideoComment {
+  id: string;
+  videoId: string;
+  userId: string;
+  authorName: string;
+  authorUsername: string;
+  authorVerified: boolean;
+  body: string;
+  likesCount: number;
+  createdAt: string;
+}
+
+export interface RaiseIdea {
+  id: string;
+  slug: string;
+  title: string;
+  tagline: string;
+  description: string;
+  type: ProductType;
+  category: Exclude<Category, "All">;
+  creatorName: string;
+  creatorUsername: string;
+  goalUsd: number;
+  raisedUsd: number;
+  backersCount: number;
+  daysLeft: number;
+  accentColor: string;
+  createdAt: string;
+}
+
+export interface SponsorshipCampaign {
+  id: string;
+  productName: string;
+  sponsorName: string;
+  contactEmail: string;
+  tier: "spotlight" | "category" | "global";
+  budgetUsd: number;
+  impressions: number;
+  clicks: number;
+  status: "pending" | "active" | "completed" | "paused";
+  startDate: string;
+  endDate: string;
+}

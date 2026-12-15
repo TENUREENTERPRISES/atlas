@@ -1,0 +1,587 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import {
+  Product,
+  Profile,
+  RaiseIdea,
+  Review,
+  SponsorshipCampaign,
+  VideoComment,
+  VideoShowcase,
+} from "@/lib/types";
+import {
+  SEED_CAMPAIGNS,
+  SEED_COMMENTS,
+  SEED_PRODUCTS,
+  SEED_PROFILES,
+  SEED_RAISE_IDEAS,
+  SEED_REVIEWS,
+  SEED_VIDEOS,
+} from "@/lib/seed-data";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+
+interface AtlasContextValue {
+  currentUser: Profile | null;
+  isSupabaseLive: boolean;
+  products: Product[];
+  videos: VideoShowcase[];
+  profiles: Profile[];
+  reviews: Review[];
+  comments: VideoComment[];
+  campaigns: SponsorshipCampaign[];
+  raiseIdeas: RaiseIdea[];
+  likedVideoIds: string[];
+  savedProductIds: string[];
+  followedProfileIds: string[];
+  toastMessage: string | null;
+  theatreTheme: "dark" | "light";
+  toggleTheatreTheme: () => void;
+  showToast: (msg: string) => void;
+  signInDemo: (role?: "user" | "developer" | "admin") => void;
+  signInWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    displayName: string,
+    username: string
+  ) => Promise<{ error?: string }>;
+  signOut: () => Promise<void>;
+  toggleLike: (videoId: string) => void;
+  toggleSave: (productId: string) => void;
+  toggleFollow: (profileId: string) => void;
+  addComment: (videoId: string, body: string) => void;
+  addReview: (productId: string, rating: number, title: string, body: string) => void;
+  submitProduct: (data: {
+    name: string;
+    tagline: string;
+    description: string;
+    type: "app" | "website";
+    category: Product["category"];
+    websiteUrl: string;
+    downloadUrl?: string;
+    pricing: string;
+    platforms: string[];
+    videoTitle: string;
+    videoCaption: string;
+  }) => Product;
+  moderateProduct: (productId: string, status: "approved" | "rejected") => void;
+  createCampaign: (data: {
+    productName: string;
+    sponsorName: string;
+    contactEmail: string;
+    tier: "spotlight" | "category" | "global";
+    budgetUsd: number;
+  }) => void;
+  updateCampaignStatus: (
+    campaignId: string,
+    status: SponsorshipCampaign["status"]
+  ) => void;
+  donateToIdea: (ideaId: string, amountUsd: number) => void;
+  createRaiseIdea: (data: {
+    title: string;
+    tagline: string;
+    description: string;
+    type: "app" | "website";
+    category: RaiseIdea["category"];
+    goalUsd: number;
+  }) => void;
+}
+
+const AtlasContext = createContext<AtlasContextValue | null>(null);
+
+const STORAGE_KEY = "atlas_platform_state_v1";
+
+export function AtlasProvider({ children }: { children: React.ReactNode }) {
+  const [currentUser, setCurrentUser] = useState<Profile | null>(SEED_PROFILES[6]); // Elena Vance default demo user
+  const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
+  const [videos, setVideos] = useState<VideoShowcase[]>(SEED_VIDEOS);
+  const [profiles, setProfiles] = useState<Profile[]>(SEED_PROFILES);
+  const [reviews, setReviews] = useState<Review[]>(SEED_REVIEWS);
+  const [comments, setComments] = useState<VideoComment[]>(SEED_COMMENTS);
+  const [campaigns, setCampaigns] = useState<SponsorshipCampaign[]>(SEED_CAMPAIGNS);
+  const [raiseIdeas, setRaiseIdeas] = useState<RaiseIdea[]>(SEED_RAISE_IDEAS);
+  const [likedVideoIds, setLikedVideoIds] = useState<string[]>(["vid-1"]);
+  const [savedProductIds, setSavedProductIds] = useState<string[]>(["prod-1", "prod-2"]);
+  const [followedProfileIds, setFollowedProfileIds] = useState<string[]>([
+    "prof-1",
+    "prof-2",
+    "prof-4",
+  ]);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [theatreTheme, setTheatreTheme] = useState<"dark" | "light">("dark");
+  const isSupabaseLive = isSupabaseConfigured();
+
+  const toggleTheatreTheme = useCallback(() => {
+    setTheatreTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("atlas_theatre_theme", next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 3000);
+  }, []);
+
+  // Hydrate persisted local engagement state
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.likedVideoIds) setLikedVideoIds(parsed.likedVideoIds);
+        if (parsed.savedProductIds) setSavedProductIds(parsed.savedProductIds);
+        if (parsed.followedProfileIds) setFollowedProfileIds(parsed.followedProfileIds);
+        if (parsed.currentUser !== undefined) setCurrentUser(parsed.currentUser);
+      }
+      const savedTheme = localStorage.getItem("atlas_theatre_theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setTheatreTheme(savedTheme);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Sync Supabase auth session if configured
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        const meta = data.user.user_metadata || {};
+        setCurrentUser({
+          id: data.user.id,
+          username: meta.username || data.user.email?.split("@")[0] || "member",
+          displayName: meta.display_name || data.user.email?.split("@")[0] || "Member",
+          avatarColor: "from-amber-400 to-yellow-600",
+          avatarInitials: (meta.display_name || data.user.email || "M")
+            .slice(0, 2)
+            .toUpperCase(),
+          bio: meta.bio || "ATLAS verified member.",
+          role: (meta.role as Profile["role"]) || "user",
+          verified: true,
+          followersCount: 0,
+          followingCount: 0,
+        });
+      }
+    });
+  }, []);
+
+  const persist = useCallback(
+    (next: {
+      likedVideoIds?: string[];
+      savedProductIds?: string[];
+      followedProfileIds?: string[];
+      currentUser?: Profile | null;
+    }) => {
+      try {
+        const current = {
+          likedVideoIds,
+          savedProductIds,
+          followedProfileIds,
+          currentUser,
+          ...next,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+      } catch {
+        // ignore
+      }
+    },
+    [likedVideoIds, savedProductIds, followedProfileIds, currentUser]
+  );
+
+  const signInDemo = (role: "user" | "developer" | "admin" = "user") => {
+    const demo: Profile = {
+      id: role === "admin" ? "prof-admin" : "prof-demo",
+      username: role === "admin" ? "atlas_editor" : "elena_vance",
+      displayName:
+        role === "admin"
+          ? "ATLAS Editorial Admin"
+          : role === "developer"
+          ? "Elena Vance (Dev)"
+          : "Elena Vance",
+      avatarColor: "from-amber-400 to-yellow-600",
+      avatarInitials: role === "admin" ? "AA" : "EV",
+      bio: "Curating the world's finest digital products on ATLAS.",
+      role,
+      verified: true,
+      followersCount: 1240,
+      followingCount: followedProfileIds.length,
+      location: "New York, NY",
+    };
+    setCurrentUser(demo);
+    persist({ currentUser: demo });
+    showToast(`Signed in as ${demo.displayName}`);
+  };
+
+  const signInWithEmail = async (email: string, password: string) => {
+    const supabase = createClient();
+    if (!supabase) {
+      signInDemo("user");
+      return {};
+    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { error: error.message };
+    showToast("Welcome back to ATLAS");
+    return {};
+  };
+
+  const signUpWithEmail = async (
+    email: string,
+    password: string,
+    displayName: string,
+    username: string
+  ) => {
+    const supabase = createClient();
+    if (!supabase) {
+      const created: Profile = {
+        id: `prof-${Date.now()}`,
+        username,
+        displayName,
+        avatarColor: "from-amber-400 to-yellow-600",
+        avatarInitials: displayName.slice(0, 2).toUpperCase(),
+        bio: "New ATLAS member.",
+        role: "user",
+        verified: false,
+        followersCount: 0,
+        followingCount: 0,
+      };
+      setCurrentUser(created);
+      persist({ currentUser: created });
+      showToast(`Account created for ${displayName}`);
+      return {};
+    }
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { display_name: displayName, username } },
+    });
+    if (error) return { error: error.message };
+    showToast("Check your email to confirm your ATLAS account");
+    return {};
+  };
+
+  const signOut = async () => {
+    const supabase = createClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setCurrentUser(null);
+    persist({ currentUser: null });
+    showToast("Signed out");
+  };
+
+  const toggleLike = (videoId: string) => {
+    const isLiked = likedVideoIds.includes(videoId);
+    const next = isLiked
+      ? likedVideoIds.filter((id) => id !== videoId)
+      : [...likedVideoIds, videoId];
+    setLikedVideoIds(next);
+    setVideos((prev) =>
+      prev.map((v) =>
+        v.id === videoId
+          ? { ...v, likesCount: v.likesCount + (isLiked ? -1 : 1) }
+          : v
+      )
+    );
+    persist({ likedVideoIds: next });
+  };
+
+  const toggleSave = (productId: string) => {
+    const isSaved = savedProductIds.includes(productId);
+    const next = isSaved
+      ? savedProductIds.filter((id) => id !== productId)
+      : [...savedProductIds, productId];
+    setSavedProductIds(next);
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.id === productId
+          ? { ...p, savesCount: p.savesCount + (isSaved ? -1 : 1) }
+          : p
+      )
+    );
+    persist({ savedProductIds: next });
+    showToast(isSaved ? "Removed from Saved" : "Saved to your ATLAS collection");
+  };
+
+  const toggleFollow = (profileId: string) => {
+    const isFollowing = followedProfileIds.includes(profileId);
+    const next = isFollowing
+      ? followedProfileIds.filter((id) => id !== profileId)
+      : [...followedProfileIds, profileId];
+    setFollowedProfileIds(next);
+    setProfiles((prev) =>
+      prev.map((pr) =>
+        pr.id === profileId
+          ? { ...pr, followersCount: pr.followersCount + (isFollowing ? -1 : 1) }
+          : pr
+      )
+    );
+    persist({ followedProfileIds: next });
+    const target = profiles.find((p) => p.id === profileId);
+    if (target) {
+      showToast(isFollowing ? `Unfollowed ${target.displayName}` : `Following ${target.displayName}`);
+    }
+  };
+
+  const addComment = (videoId: string, body: string) => {
+    if (!body.trim()) return;
+    const author = currentUser || SEED_PROFILES[6];
+    const newComment: VideoComment = {
+      id: `com-${Date.now()}`,
+      videoId,
+      userId: author.id,
+      authorName: author.displayName,
+      authorUsername: author.username,
+      authorVerified: author.verified,
+      body: body.trim(),
+      likesCount: 1,
+      createdAt: new Date().toISOString(),
+    };
+    setComments((prev) => [newComment, ...prev]);
+    setVideos((prev) =>
+      prev.map((v) =>
+        v.id === videoId ? { ...v, commentsCount: v.commentsCount + 1 } : v
+      )
+    );
+  };
+
+  const addReview = (
+    productId: string,
+    rating: number,
+    title: string,
+    body: string
+  ) => {
+    const author = currentUser || SEED_PROFILES[6];
+    const newReview: Review = {
+      id: `rev-${Date.now()}`,
+      productId,
+      userId: author.id,
+      authorName: author.displayName,
+      authorUsername: author.username,
+      authorVerified: author.verified,
+      rating,
+      title: title.trim(),
+      body: body.trim(),
+      helpfulCount: 1,
+      createdAt: new Date().toISOString(),
+    };
+    setReviews((prev) => [newReview, ...prev]);
+    setProducts((prev) =>
+      prev.map((p) => {
+        if (p.id !== productId) return p;
+        const total = p.ratingAvg * p.reviewCount + rating;
+        const nextCount = p.reviewCount + 1;
+        return {
+          ...p,
+          reviewCount: nextCount,
+          ratingAvg: Number((total / nextCount).toFixed(2)),
+        };
+      })
+    );
+    showToast("Review published to ATLAS");
+  };
+
+  const submitProduct: AtlasContextValue["submitProduct"] = (data) => {
+    const author = currentUser || SEED_PROFILES[6];
+    const slug = data.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+    const newProd: Product = {
+      id: `prod-${Date.now()}`,
+      slug: `${slug}-${Math.floor(Math.random() * 900 + 100)}`,
+      name: data.name,
+      tagline: data.tagline,
+      description: data.description,
+      type: data.type,
+      category: data.category,
+      logoBg: "bg-gradient-to-br from-amber-400 to-yellow-700",
+      logoText: data.name.slice(0, 2).toUpperCase(),
+      websiteUrl: data.websiteUrl,
+      downloadUrl: data.downloadUrl,
+      developerId: author.id,
+      developerName: author.displayName,
+      developerUsername: author.username,
+      developerVerified: author.verified,
+      ratingAvg: 5.0,
+      reviewCount: 1,
+      likesCount: 1,
+      savesCount: 0,
+      viewsCount: 120,
+      growthRate: 100,
+      rankPosition: products.length + 1,
+      previousRank: null,
+      isSponsored: false,
+      status: "pending",
+      pricing: data.pricing || "Freemium",
+      platforms: data.platforms.length ? data.platforms : ["Web"],
+      accentColor: "#D4AF37",
+      createdAt: new Date().toISOString(),
+    };
+    setProducts((prev) => [newProd, ...prev]);
+
+    const newVid: VideoShowcase = {
+      id: `vid-${Date.now()}`,
+      productId: newProd.id,
+      creatorId: author.id,
+      title: data.videoTitle || `Introducing ${data.name}`,
+      caption: data.videoCaption || data.tagline,
+      visualTheme: "neural",
+      durationSeconds: 25,
+      likesCount: 1,
+      commentsCount: 0,
+      sharesCount: 0,
+      savesCount: 0,
+      isSponsored: false,
+      feedTags: ["New"],
+      createdAt: new Date().toISOString(),
+    };
+    setVideos((prev) => [newVid, ...prev]);
+    showToast("Product submitted for editorial review");
+    return newProd;
+  };
+
+  const moderateProduct = (productId: string, status: "approved" | "rejected") => {
+    setProducts((prev) =>
+      prev.map((p) => (p.id === productId ? { ...p, status } : p))
+    );
+    showToast(`Product ${status === "approved" ? "approved & published" : "rejected"}`);
+  };
+
+  const createCampaign: AtlasContextValue["createCampaign"] = (data) => {
+    const newCamp: SponsorshipCampaign = {
+      id: `camp-${Date.now()}`,
+      productName: data.productName,
+      sponsorName: data.sponsorName,
+      contactEmail: data.contactEmail,
+      tier: data.tier,
+      budgetUsd: data.budgetUsd,
+      impressions: 0,
+      clicks: 0,
+      status: "pending",
+      startDate: new Date().toISOString().slice(0, 10),
+      endDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+    };
+    setCampaigns((prev) => [newCamp, ...prev]);
+    showToast("Sponsorship campaign submitted for activation");
+  };
+
+  const updateCampaignStatus = (
+    campaignId: string,
+    status: SponsorshipCampaign["status"]
+  ) => {
+    setCampaigns((prev) =>
+      prev.map((c) => (c.id === campaignId ? { ...c, status } : c))
+    );
+    showToast(`Campaign marked as ${status}`);
+  };
+
+  const donateToIdea = (ideaId: string, amountUsd: number) => {
+    if (!Number.isFinite(amountUsd) || amountUsd <= 0) return;
+    let targetTitle = "";
+    let crossedGoal = false;
+    setRaiseIdeas((prev) =>
+      prev.map((idea) => {
+        if (idea.id !== ideaId) return idea;
+        targetTitle = idea.title;
+        const wasBelow = idea.raisedUsd < idea.goalUsd;
+        const nextRaised = idea.raisedUsd + amountUsd;
+        if (wasBelow && nextRaised >= idea.goalUsd) crossedGoal = true;
+        return {
+          ...idea,
+          raisedUsd: nextRaised,
+          backersCount: idea.backersCount + 1,
+        };
+      })
+    );
+    showToast(
+      crossedGoal
+        ? `🎉 ${targetTitle} just reached 100% funded!`
+        : `Backed ${targetTitle} with $${amountUsd.toLocaleString()}`
+    );
+  };
+
+  const createRaiseIdea: AtlasContextValue["createRaiseIdea"] = (data) => {
+    const author = currentUser || SEED_PROFILES[6];
+    const slug = data.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+    const newIdea: RaiseIdea = {
+      id: `raise-${Date.now()}`,
+      slug: `${slug}-${Math.floor(Math.random() * 900 + 100)}`,
+      title: data.title,
+      tagline: data.tagline,
+      description: data.description,
+      type: data.type,
+      category: data.category,
+      creatorName: author.displayName,
+      creatorUsername: author.username,
+      goalUsd: data.goalUsd,
+      raisedUsd: 0,
+      backersCount: 0,
+      daysLeft: 30,
+      accentColor: "#1A73E8",
+      createdAt: new Date().toISOString(),
+    };
+    setRaiseIdeas((prev) => [newIdea, ...prev]);
+    showToast(`Launched raise for ${data.title}`);
+  };
+
+  return (
+    <AtlasContext.Provider
+      value={{
+        currentUser,
+        isSupabaseLive,
+        products,
+        videos,
+        profiles,
+        reviews,
+        comments,
+        campaigns,
+        raiseIdeas,
+        likedVideoIds,
+        savedProductIds,
+        followedProfileIds,
+        toastMessage,
+        theatreTheme,
+        toggleTheatreTheme,
+        showToast,
+        signInDemo,
+        signInWithEmail,
+        signUpWithEmail,
+        signOut,
+        toggleLike,
+        toggleSave,
+        toggleFollow,
+        addComment,
+        addReview,
+        submitProduct,
+        moderateProduct,
+        createCampaign,
+        updateCampaignStatus,
+        donateToIdea,
+        createRaiseIdea,
+      }}
+    >
+      {children}
+    </AtlasContext.Provider>
+  );
+}
+
+export function useAtlas() {
+  const ctx = useContext(AtlasContext);
+  if (!ctx) throw new Error("useAtlas must be used inside AtlasProvider");
+  return ctx;
+}
