@@ -25,6 +25,7 @@ function PlazzaMark({ size = "md" }: { size?: "sm" | "md" | "lg" | "xl" }) {
 
 interface OrbitAppTile {
   id: string;
+  label: string;
   bgClass: string;
   shadowClass: string;
   render: () => React.ReactNode;
@@ -35,6 +36,7 @@ const ORBIT_DURATION_SECONDS = 72;
 const ORBIT_TILES: OrbitAppTile[] = [
   {
     id: "notion",
+    label: "Notion",
     bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
     shadowClass:
       "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
@@ -46,6 +48,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "spotify",
+    label: "Spotify",
     bgClass: "bg-gradient-to-br from-[#28EE6E] via-[#1ED760] to-[#12B84C]",
     shadowClass:
       "shadow-[0_18px_40px_-4px_rgba(29,215,96,0.58),0_4px_14px_rgba(29,215,96,0.32),inset_0_2px_3px_rgba(255,255,255,0.55)]",
@@ -66,6 +69,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "youtube",
+    label: "YouTube",
     bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
     shadowClass:
       "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
@@ -77,6 +81,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "discord",
+    label: "Discord",
     bgClass: "bg-gradient-to-br from-[#6B74FF] via-[#5865F2] to-[#434CE0]",
     shadowClass:
       "shadow-[0_18px_42px_-4px_rgba(88,101,242,0.62),0_4px_16px_rgba(99,102,241,0.38),inset_0_2px_3px_rgba(255,255,255,0.45)]",
@@ -88,6 +93,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "x",
+    label: "X",
     bgClass: "bg-gradient-to-br from-[#232734] via-[#0B0D14] to-[#020305]",
     shadowClass:
       "shadow-[0_18px_40px_-4px_rgba(9,13,26,0.52),0_4px_14px_rgba(15,23,42,0.32),inset_0_2px_3px_rgba(255,255,255,0.28)]",
@@ -99,6 +105,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "canva",
+    label: "Canva",
     bgClass: "bg-gradient-to-br from-[#00D2DA] via-[#3E7BFA] to-[#7C3AED]",
     shadowClass:
       "shadow-[0_18px_42px_-4px_rgba(109,40,217,0.58),0_4px_16px_rgba(59,130,246,0.40),inset_0_2px_3px_rgba(255,255,255,0.48)]",
@@ -110,6 +117,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "chatgpt",
+    label: "ChatGPT",
     bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
     shadowClass:
       "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
@@ -126,6 +134,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "google",
+    label: "Google",
     bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
     shadowClass:
       "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
@@ -152,6 +161,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "figma",
+    label: "Figma",
     bgClass: "bg-gradient-to-br from-[#2B2B30] to-[#141418]",
     shadowClass:
       "shadow-[0_18px_38px_-4px_rgba(15,23,42,0.48),inset_0_2px_3px_rgba(255,255,255,0.22)]",
@@ -167,6 +177,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "github",
+    label: "GitHub",
     bgClass: "bg-gradient-to-br from-[#1C212C] to-[#080B10]",
     shadowClass:
       "shadow-[0_18px_38px_-4px_rgba(13,17,23,0.52),inset_0_2px_3px_rgba(255,255,255,0.22)]",
@@ -178,6 +189,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "duolingo",
+    label: "Duolingo",
     bgClass: "bg-gradient-to-br from-[#74EA00] via-[#58CC02] to-[#46A800]",
     shadowClass:
       "shadow-[0_18px_40px_-4px_rgba(88,204,2,0.55),inset_0_2px_3px_rgba(255,255,255,0.48)]",
@@ -195,6 +207,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "slack",
+    label: "Slack",
     bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
     shadowClass:
       "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
@@ -351,8 +364,13 @@ export function DesktopHomeHero() {
 
       {/* Top Navigation Bar */}
       <header className="relative z-40 w-full max-w-[1400px] mx-auto px-10 pt-6 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <PlazzaMark size="sm" />
+        <Link
+          href="/"
+          className="group flex items-center gap-2.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03]"
+        >
+          <span className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 group-hover:-rotate-3">
+            <PlazzaMark size="sm" />
+          </span>
           <span className="text-[23px] font-bold tracking-[-0.03em] text-[#0B0F19]">
             Plazza
           </span>
@@ -362,30 +380,35 @@ export function DesktopHomeHero() {
           <Link
             href="/rankings"
             aria-label="Search"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[#111827] hover:bg-white/70 transition-colors"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#111827] hover:bg-white/90 hover:scale-110 hover:shadow-[0_8px_20px_-4px_rgba(37,99,235,0.22)] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           >
             <Search className="w-[18px] h-[18px]" />
           </Link>
           <Link
             href="/auth"
-            className="px-5 py-2 rounded-full bg-white/90 border border-[#CBD5E1]/75 text-[13.5px] font-medium text-[#0B0F19] hover:bg-white transition-colors shadow-xs"
+            className="px-5 py-2 rounded-full bg-white/90 border border-[#CBD5E1]/75 text-[13.5px] font-medium text-[#0B0F19] hover:bg-white hover:-translate-y-0.5 hover:border-[#93C5FD]/85 hover:shadow-[0_10px_24px_-6px_rgba(37,99,235,0.22)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-xs"
           >
             Sign In
           </Link>
           <Link
             href="/theatre"
-            className="px-6 py-2 rounded-full bg-[#080B12] hover:bg-[#1E293B] text-[13.5px] font-medium text-white transition-colors shadow-sm"
+            className="group relative overflow-hidden px-6 py-2 rounded-full bg-[#080B12] hover:bg-[#131926] text-[13.5px] font-medium text-white hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-6px_rgba(15,23,42,0.48)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-sm"
           >
-            Get Started
+            <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[320%]" />
+            <span className="relative">Get Started</span>
           </Link>
         </div>
       </header>
 
       {/* Center Hero Content */}
       <div className="relative z-40 px-6 text-center flex flex-col items-center max-w-5xl mx-auto -mt-12">
-        <div className="mb-4">
+        <Link
+          href="/theatre"
+          aria-label="Explore Plazza"
+          className="mb-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:-translate-y-1 hover:drop-shadow-[0_16px_28px_rgba(99,102,241,0.45)] active:scale-95"
+        >
           <PlazzaMark size="lg" />
-        </div>
+        </Link>
 
         <h1 className="text-[56px] xl:text-[68px] font-bold tracking-[-0.035em] text-[#0B0F19] leading-[1.06]">
           <span className="block whitespace-nowrap">
@@ -410,16 +433,18 @@ export function DesktopHomeHero() {
         <div className="mt-7 flex items-center justify-center gap-4">
           <Link
             href="/theatre"
-            className="group inline-flex items-center justify-center gap-2.5 min-w-[235px] px-8 py-4 rounded-full bg-gradient-to-b from-[#1B2338] via-[#0B1020] to-[#050811] hover:from-[#232D46] hover:to-[#0C1222] border border-white/15 text-white text-[15px] font-medium shadow-[0_18px_38px_-6px_rgba(9,15,30,0.58),inset_0_1px_1px_rgba(255,255,255,0.28)] transition-all"
+            className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 min-w-[235px] px-8 py-4 rounded-full bg-gradient-to-b from-[#1B2338] via-[#0B1020] to-[#050811] hover:from-[#222D48] hover:via-[#0F172E] hover:to-[#070B18] border border-white/15 text-white text-[15px] font-medium shadow-[0_18px_38px_-6px_rgba(9,15,30,0.58),inset_0_1px_1px_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:scale-[1.025] hover:shadow-[0_24px_48px_-8px_rgba(37,99,235,0.52),0_0_24px_rgba(124,58,237,0.32),inset_0_1px_2px_rgba(255,255,255,0.42)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           >
-            <span>Explore Plazza</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[340%]" />
+            <span className="relative">Explore Plazza</span>
+            <ArrowRight className="relative w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5" />
           </Link>
           <Link
             href="/submit"
-            className="inline-flex items-center justify-center min-w-[235px] px-8 py-4 rounded-full bg-white/75 backdrop-blur-md hover:bg-white border border-white text-[#0F172A] text-[15px] font-medium shadow-[0_12px_30px_-8px_rgba(99,102,241,0.18),inset_0_1px_2px_rgba(255,255,255,1)] transition-all"
+            className="group relative overflow-hidden inline-flex items-center justify-center min-w-[235px] px-8 py-4 rounded-full bg-white/75 backdrop-blur-md hover:bg-white border border-white hover:border-[#A5B4FC]/80 text-[#0F172A] text-[15px] font-medium shadow-[0_12px_30px_-8px_rgba(99,102,241,0.18),inset_0_1px_2px_rgba(255,255,255,1)] hover:-translate-y-1 hover:scale-[1.025] hover:shadow-[0_20px_42px_-8px_rgba(99,102,241,0.34),0_0_22px_rgba(255,255,255,0.95)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           >
-            Advertise with Plazza
+            <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#93C5FD]/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[340%]" />
+            <span className="relative">Advertise with Plazza</span>
           </Link>
         </div>
       </div>
@@ -436,9 +461,18 @@ export function DesktopHomeHero() {
             <div
               key={tile.id}
               style={{ animationDelay: `${delaySeconds}s` }}
-              className={`animate-plazza-earth-orbit absolute left-1/2 -ml-[37px] bottom-[21.4%] w-[74px] h-[74px] rounded-[20px] ${tile.bgClass} ${tile.shadowClass} flex items-center justify-center border border-white/85`}
+              className="animate-plazza-earth-orbit absolute left-1/2 -ml-[37px] bottom-[21.4%] w-[74px] h-[74px]"
             >
-              {tile.render()}
+              <Link
+                href="/rankings"
+                aria-label={tile.label}
+                className={`group pointer-events-auto relative w-full h-full rounded-[20px] ${tile.bgClass} ${tile.shadowClass} flex items-center justify-center border border-white/85 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-3 hover:scale-[1.16] hover:border-white active:scale-[1.04]`}
+              >
+                <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-white/92 backdrop-blur-md border border-white text-[11px] font-semibold text-[#0F172A] shadow-[0_8px_20px_-4px_rgba(15,23,42,0.22)] whitespace-nowrap opacity-0 translate-y-1.5 scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100">
+                  {tile.label}
+                </span>
+                {tile.render()}
+              </Link>
             </div>
           );
         })}
@@ -446,9 +480,15 @@ export function DesktopHomeHero() {
 
       {/* Stationary Glowing Plazza Center Card (Apps Flow Through/Behind It) */}
       <div className="pointer-events-none absolute inset-0 z-30">
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-[19.2%] w-[118px] h-[118px] rounded-[28px] bg-gradient-to-b from-white to-[#F7F9FF] shadow-[0_0_28px_rgba(255,255,255,1),0_12px_48px_rgba(168,85,247,0.56),0_18px_64px_rgba(56,189,248,0.48),inset_0_2px_4px_rgba(255,255,255,1)] flex items-center justify-center border border-white">
-          <PlazzaMark size="xl" />
-        </div>
+        <Link
+          href="/theatre"
+          aria-label="Open Plazza Theatre"
+          className="group pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-[19.2%] w-[118px] h-[118px] rounded-[28px] bg-gradient-to-b from-white to-[#F7F9FF] shadow-[0_0_28px_rgba(255,255,255,1),0_12px_48px_rgba(168,85,247,0.56),0_18px_64px_rgba(56,189,248,0.48),inset_0_2px_4px_rgba(255,255,255,1)] hover:-translate-y-2 hover:scale-[1.08] hover:shadow-[0_0_38px_rgba(255,255,255,1),0_18px_62px_rgba(168,85,247,0.72),0_22px_78px_rgba(56,189,248,0.62),inset_0_2px_6px_rgba(255,255,255,1)] active:scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center justify-center border border-white"
+        >
+          <span className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:rotate-3">
+            <PlazzaMark size="xl" />
+          </span>
+        </Link>
       </div>
     </div>
   );
