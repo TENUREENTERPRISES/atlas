@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { AtlasProvider } from "@/components/AtlasProvider";
 import { AppShell } from "@/components/AppShell";
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["800"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "PLAZZA — The home of digital discovery",
@@ -30,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`h-full antialiased ${montserrat.variable}`}>
       <body className="min-h-full bg-[#060608] md:bg-[#F8F9FA] text-[#202124] font-sans selection:bg-[#1A73E8]/20 selection:text-[#202124]">
         <AtlasProvider>
           <AppShell>{children}</AppShell>

@@ -458,7 +458,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full hover:bg-black/[0.04] transition-colors group shrink-0"
             >
               <AtlasLogo size="sm" className="group-hover:scale-105 transition-transform" />
-              <span className="hidden lg:inline font-serif font-semibold tracking-[0.16em] text-xs text-[#202124]">
+              <span className="hidden lg:inline font-plazza font-extrabold tracking-[0.16em] text-xs text-[#202124]">
                 PLAZZA
               </span>
             </Link>

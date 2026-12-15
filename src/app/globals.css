@@ -19,6 +19,7 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Playfair Display", "Didot", "Bodoni MT", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-plazza: var(--font-montserrat), "Montserrat", sans-serif;
 }
 
 html,

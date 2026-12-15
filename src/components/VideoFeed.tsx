@@ -276,7 +276,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               >
                 <AtlasLogo size="xs" className="md:w-6 md:h-6" />
                 <span
-                  className={`font-serif font-bold tracking-[0.16em] text-[10px] md:text-xs ${
+                  className={`font-plazza font-extrabold tracking-[0.16em] text-[10px] md:text-xs ${
                     isDark ? "text-white" : "text-[#202124]"
                   }`}
                 >
