@@ -88,12 +88,20 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wheelTouchStartX = useRef<number | null>(null);
+  const lastWheelStepAt = useRef<number>(0);
 
   const activeCategoryIndex = CATEGORIES.indexOf(activeCategory);
 
   const stepCategoryWheel = (delta: -1 | 1) => {
     const nextIdx = (activeCategoryIndex + delta + CATEGORIES.length) % CATEGORIES.length;
     setActiveCategory(CATEGORIES[nextIdx]);
+  };
+
+  const handleWheelStep = (delta: number) => {
+    const now = Date.now();
+    if (now - lastWheelStepAt.current < 160) return;
+    lastWheelStepAt.current = now;
+    stepCategoryWheel(delta > 0 ? 1 : -1);
   };
 
   const handleSelectCategory = (cat: Category) => {
@@ -213,13 +221,13 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               : "bg-gradient-to-b from-[#F8F9FA]/90 via-[#F8F9FA]/55 to-transparent"
           }`}
         >
-          <div className="max-w-[1360px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-4">
-            {/* Top Telemetry Row (Mobile: Left+Right; Desktop: Contents flatten into single bar) */}
+          <div className="max-w-[1380px] mx-auto flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-1.5 md:gap-4">
+            {/* Top Telemetry Row (Mobile: Left+Right; Desktop: Contents flatten into 3-col grid) */}
             <div className="flex items-center justify-between gap-2 md:contents">
               {/* Brand Wordmark + Live Pulse */}
               <Link
                 href="/"
-                className={`md:order-1 shrink-0 flex items-center gap-2 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full backdrop-blur-xl shadow-xs group transition-colors ${
+                className={`md:col-start-1 md:justify-self-start shrink-0 flex items-center gap-2 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full backdrop-blur-xl shadow-xs group transition-colors ${
                   isDark
                     ? "bg-white/[0.08] hover:bg-white/[0.14]"
                     : "bg-white/85 hover:bg-white border border-[#DADCE0]/70"
@@ -247,7 +255,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               </Link>
 
               {/* Right Controls: Magazines + Theme Toggle + Top 100 */}
-              <div className="md:order-3 shrink-0 flex items-center gap-2">
+              <div className="md:col-start-3 md:justify-self-end shrink-0 flex items-center gap-2">
                 <Link
                   href="/magazines"
                   aria-label="Open PLAZZA Magazines"
@@ -298,13 +306,13 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               </div>
             </div>
 
-            {/* Compact Apple Scroll Wheel Category Carousel (Inline with top controls on desktop) */}
+            {/* Dead-Centered Apple Scroll Wheel Category Carousel (Inline with top controls on desktop) */}
             <div
               data-no-page-swipe="true"
               onWheel={(e) => {
                 const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
                 if (Math.abs(delta) > 12) {
-                  stepCategoryWheel(delta > 0 ? 1 : -1);
+                  handleWheelStep(delta);
                 }
               }}
               onTouchStart={(e) => {
@@ -318,13 +326,13 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   stepCategoryWheel(dx < 0 ? 1 : -1);
                 }
               }}
-              className="md:order-2 md:flex-1 relative flex items-center justify-center gap-1 max-w-full md:max-w-lg lg:max-w-xl mx-auto w-full select-none"
+              className="md:col-start-2 md:row-start-1 md:justify-self-center relative flex items-center justify-center gap-1.5 w-full md:w-[500px] lg:w-[580px] mx-auto select-none"
             >
               <button
                 type="button"
                 onClick={() => stepCategoryWheel(-1)}
                 aria-label="Previous category"
-                className={`hidden sm:flex w-6 h-6 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all cursor-pointer ${
+                className={`hidden sm:flex w-6 h-6 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 cursor-pointer ${
                   isDark
                     ? "bg-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.16]"
                     : "bg-white/85 border border-[#DADCE0] text-[#5F6368] hover:text-[#202124] hover:bg-white shadow-xs"
@@ -334,8 +342,8 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               </button>
 
               <div
-                style={{ perspective: "820px" }}
-                className="relative flex-1 h-8 md:h-9 overflow-hidden [--wheel-step:84px] sm:[--wheel-step:100px] md:[--wheel-step:108px] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+                style={{ perspective: "900px" }}
+                className="relative flex-1 h-9 md:h-10 overflow-hidden [--wheel-step:86px] sm:[--wheel-step:104px] md:[--wheel-step:116px] [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
               >
                 {CATEGORIES.map((cat, idx) => {
                   const offset = getWheelOffset(idx);
@@ -350,28 +358,28 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       : offset - Math.sign(offset) * (absOffset >= 2 ? 0.14 : 0);
                   const z =
                     offset === 0
-                      ? 24
+                      ? 28
                       : absOffset === 1
-                      ? -10
+                      ? -12
                       : absOffset === 2
-                      ? -34
-                      : -60;
+                      ? -38
+                      : -68;
                   const scale =
                     offset === 0
-                      ? 1.04
+                      ? 1.06
                       : absOffset === 1
                       ? 0.88
                       : absOffset === 2
-                      ? 0.74
-                      : 0.6;
+                      ? 0.72
+                      : 0.56;
                   const rotY = offset * -18;
                   const opacity =
                     offset === 0
                       ? 1
                       : absOffset === 1
-                      ? 0.78
+                      ? 0.76
                       : absOffset === 2
-                      ? 0.45
+                      ? 0.42
                       : 0;
 
                   return (
@@ -391,18 +399,25 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         pointerEvents: absOffset <= 2 ? "auto" : "none",
                         transition: isHiddenBack
                           ? "none"
-                          : "transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms ease",
+                          : "transform 520ms cubic-bezier(0.32, 0.72, 0, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
-                      className={`absolute inline-flex items-center gap-1 px-2.5 py-0.5 md:px-3 md:py-1 rounded-full text-[10px] md:text-[11px] font-medium backdrop-blur-xl cursor-pointer whitespace-nowrap will-change-transform ${
+                      className={`absolute overflow-hidden inline-flex items-center gap-1 px-2.5 py-0.5 md:px-3.5 md:py-1 rounded-full text-[10px] md:text-[11px] font-medium backdrop-blur-xl cursor-pointer whitespace-nowrap will-change-transform ${
                         active
-                          ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] text-white shadow-[0_6px_22px_rgba(29,78,216,0.48)] font-semibold"
+                          ? "text-white font-semibold shadow-[0_6px_22px_rgba(29,78,216,0.45)]"
                           : isDark
                           ? "bg-white/[0.08] text-zinc-300 hover:bg-white/[0.16] hover:text-white"
                           : "bg-white/85 text-[#5F6368] border border-[#DADCE0]/70 hover:bg-white hover:text-[#202124] shadow-xs"
                       }`}
                     >
+                      {/* Crossfading Active Gradient Pill */}
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] transition-opacity duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          active ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
                       <CatIcon
-                        className={`w-2.5 h-2.5 md:w-3 md:h-3 ${
+                        className={`relative z-10 w-2.5 h-2.5 md:w-3 md:h-3 transition-colors duration-300 ${
                           active
                             ? "text-white"
                             : isDark
@@ -410,7 +425,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                             : "text-[#1D4ED8]"
                         }`}
                       />
-                      <span>{cat}</span>
+                      <span className="relative z-10">{cat}</span>
                     </button>
                   );
                 })}
@@ -420,7 +435,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                 type="button"
                 onClick={() => stepCategoryWheel(1)}
                 aria-label="Next category"
-                className={`hidden sm:flex w-6 h-6 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all cursor-pointer ${
+                className={`hidden sm:flex w-6 h-6 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 cursor-pointer ${
                   isDark
                     ? "bg-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.16]"
                     : "bg-white/85 border border-[#DADCE0] text-[#5F6368] hover:text-[#202124] hover:bg-white shadow-xs"
