@@ -225,7 +225,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 panelRefs.current[4] = el;
               }}
               data-panel-index={4}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC]"
             >
               <LaunchpadPage />
             </div>

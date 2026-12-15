@@ -127,13 +127,14 @@ function CardFireAura({
         }}
       />
 
-      {/* Engulfing Multi-Tongue Animated SVG Flames Scaled by Anticipation */}
+      {/* Engulfing Multi-Tongue Animated SVG Flames Scaled by Anticipation (GPU-safe CSS blur) */}
       <svg
         viewBox="0 0 220 120"
         preserveAspectRatio="none"
         className="w-full h-full overflow-visible"
         style={{
-          opacity: 0.52 + intensity * 0.48,
+          opacity: 0.56 + intensity * 0.44,
+          filter: `blur(${flameBlur}px)`,
         }}
       >
         <defs>
@@ -147,13 +148,10 @@ function CardFireAura({
             <stop offset="65%" stopColor={cCore} stopOpacity="0.88" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <filter id={`${uid}-blur`} x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation={flameBlur} />
-          </filter>
         </defs>
 
         {/* Outer engulfing flame tongues */}
-        <g className="animate-fire-lick-a" filter={`url(#${uid}-blur)`}>
+        <g className="animate-fire-lick-a">
           <path
             d={
               intensity >= 0.78
@@ -167,7 +165,7 @@ function CardFireAura({
         </g>
 
         {/* Inner bright flickering tongues */}
-        <g className="animate-fire-lick-b" filter={`url(#${uid}-blur)`}>
+        <g className="animate-fire-lick-b">
           <path
             d={
               intensity >= 0.78
