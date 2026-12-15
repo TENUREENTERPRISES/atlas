@@ -35,8 +35,9 @@ const ORBIT_DURATION_SECONDS = 72;
 const ORBIT_TILES: OrbitAppTile[] = [
   {
     id: "notion",
-    bgClass: "bg-white",
-    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
+    bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
+    shadowClass:
+      "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
     render: () => (
       <div className="w-10 h-10 border-[2.6px] border-[#111827] rounded-[5px] flex items-center justify-center font-serif font-black text-[22px] text-[#111827]">
         N
@@ -45,8 +46,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "spotify",
-    bgClass: "bg-gradient-to-br from-[#22E568] to-[#16C653]",
-    shadowClass: "shadow-[0_16px_36px_-4px_rgba(22,198,83,0.48)]",
+    bgClass: "bg-gradient-to-br from-[#28EE6E] via-[#1ED760] to-[#12B84C]",
+    shadowClass:
+      "shadow-[0_18px_40px_-4px_rgba(29,215,96,0.58),0_4px_14px_rgba(29,215,96,0.32),inset_0_2px_3px_rgba(255,255,255,0.55)]",
     render: () => (
       <svg
         viewBox="0 0 24 24"
@@ -64,18 +66,20 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "youtube",
-    bgClass: "bg-white",
-    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
+    bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
+    shadowClass:
+      "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
     render: () => (
-      <div className="w-11 h-8 rounded-[8px] bg-[#FF0000] flex items-center justify-center">
+      <div className="w-11 h-8 rounded-[8px] bg-[#FF0000] flex items-center justify-center shadow-[0_4px_10px_rgba(255,0,0,0.35)]">
         <div className="w-0 h-0 border-y-[5.5px] border-y-transparent border-l-[10px] border-l-white ml-0.5" />
       </div>
     ),
   },
   {
     id: "discord",
-    bgClass: "bg-gradient-to-br from-[#6366F1] to-[#4F46E5]",
-    shadowClass: "shadow-[0_16px_38px_-4px_rgba(79,70,229,0.52)]",
+    bgClass: "bg-gradient-to-br from-[#6B74FF] via-[#5865F2] to-[#434CE0]",
+    shadowClass:
+      "shadow-[0_18px_42px_-4px_rgba(88,101,242,0.62),0_4px_16px_rgba(99,102,241,0.38),inset_0_2px_3px_rgba(255,255,255,0.45)]",
     render: () => (
       <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="currentColor">
         <path d="M18.9 6.6a14.4 14.4 0 0 0-3.6-1.1l-.5 1a13 13 0 0 0-5.6 0l-.5-1A14.4 14.4 0 0 0 5.1 6.6C2.8 10 2.2 13.3 2.5 16.5a14.6 14.6 0 0 0 4.4 2.2l.9-1.5a9.4 9.4 0 0 1-1.5-.7l.4-.3a10.4 10.4 0 0 0 10.6 0l.4.3a9.4 9.4 0 0 1-1.5.7l.9 1.5a14.6 14.6 0 0 0 4.4-2.2c.4-3.7-.6-7-2.6-9.9ZM9.5 14.5c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Zm5 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Z" />
@@ -84,8 +88,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "x",
-    bgClass: "bg-gradient-to-br from-[#181B22] to-[#050608]",
-    shadowClass: "shadow-[0_16px_36px_-4px_rgba(5,6,8,0.45)]",
+    bgClass: "bg-gradient-to-br from-[#232734] via-[#0B0D14] to-[#020305]",
+    shadowClass:
+      "shadow-[0_18px_40px_-4px_rgba(9,13,26,0.52),0_4px_14px_rgba(15,23,42,0.32),inset_0_2px_3px_rgba(255,255,255,0.28)]",
     render: () => (
       <span className="font-sans font-bold text-white text-[32px] leading-none">
         𝕏
@@ -94,8 +99,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "canva",
-    bgClass: "bg-gradient-to-br from-[#00C4CC] via-[#3B82F6] to-[#7C3AED]",
-    shadowClass: "shadow-[0_16px_36px_-4px_rgba(99,102,241,0.48)]",
+    bgClass: "bg-gradient-to-br from-[#00D2DA] via-[#3E7BFA] to-[#7C3AED]",
+    shadowClass:
+      "shadow-[0_18px_42px_-4px_rgba(109,40,217,0.58),0_4px_16px_rgba(59,130,246,0.40),inset_0_2px_3px_rgba(255,255,255,0.48)]",
     render: () => (
       <span className="font-serif italic font-bold text-white text-[17px] tracking-tight">
         Canva
@@ -104,8 +110,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "chatgpt",
-    bgClass: "bg-white",
-    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
+    bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
+    shadowClass:
+      "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
     render: () => (
       <svg
         viewBox="0 0 24 24"
@@ -119,8 +126,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "google",
-    bgClass: "bg-white",
-    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
+    bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
+    shadowClass:
+      "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
     render: () => (
       <svg viewBox="0 0 24 24" className="w-9 h-9">
         <path
@@ -144,8 +152,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "figma",
-    bgClass: "bg-[#1E1E1E]",
-    shadowClass: "shadow-[0_16px_36px_-4px_rgba(15,23,42,0.42)]",
+    bgClass: "bg-gradient-to-br from-[#2B2B30] to-[#141418]",
+    shadowClass:
+      "shadow-[0_18px_38px_-4px_rgba(15,23,42,0.48),inset_0_2px_3px_rgba(255,255,255,0.22)]",
     render: () => (
       <svg viewBox="0 0 38 57" className="w-7 h-10" aria-hidden="true">
         <path fill="#1ABCFE" d="M19 28.5A9.5 9.5 0 1 1 28.5 19 9.5 9.5 0 0 1 19 28.5Z" />
@@ -158,8 +167,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "github",
-    bgClass: "bg-[#0D1117]",
-    shadowClass: "shadow-[0_16px_36px_-4px_rgba(13,17,23,0.45)]",
+    bgClass: "bg-gradient-to-br from-[#1C212C] to-[#080B10]",
+    shadowClass:
+      "shadow-[0_18px_38px_-4px_rgba(13,17,23,0.52),inset_0_2px_3px_rgba(255,255,255,0.22)]",
     render: () => (
       <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="currentColor" aria-hidden="true">
         <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.11.79-.25.79-.55v-2.1c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
@@ -168,8 +178,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "duolingo",
-    bgClass: "bg-gradient-to-br from-[#6EE002] to-[#58CC02]",
-    shadowClass: "shadow-[0_16px_36px_-4px_rgba(88,204,2,0.48)]",
+    bgClass: "bg-gradient-to-br from-[#74EA00] via-[#58CC02] to-[#46A800]",
+    shadowClass:
+      "shadow-[0_18px_40px_-4px_rgba(88,204,2,0.55),inset_0_2px_3px_rgba(255,255,255,0.48)]",
     render: () => (
       <svg viewBox="0 0 36 36" className="w-11 h-11" aria-hidden="true">
         <circle cx="12.5" cy="17.5" r="5.5" fill="#FFFFFF" />
@@ -184,8 +195,9 @@ const ORBIT_TILES: OrbitAppTile[] = [
   },
   {
     id: "slack",
-    bgClass: "bg-white",
-    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
+    bgClass: "bg-gradient-to-b from-white to-[#F4F6FB]",
+    shadowClass:
+      "shadow-[0_18px_36px_-6px_rgba(51,65,135,0.28),0_4px_14px_rgba(255,255,255,0.85),inset_0_2px_3px_rgba(255,255,255,0.95)]",
     render: () => (
       <svg viewBox="0 0 24 24" className="w-9 h-9" aria-hidden="true">
         <path fill="#E01E5A" d="M6 15a2 2 0 1 1-2-2h2v2Zm1 0a2 2 0 1 1 4 0v5a2 2 0 1 1-4 0v-5Z" />
@@ -199,8 +211,8 @@ const ORBIT_TILES: OrbitAppTile[] = [
 
 export function DesktopHomeHero() {
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#F9FAFF] via-[#F0F3FF] to-[#DBE6FF] flex flex-col justify-between select-none">
-      {/* Sweeping Diagonal Periwinkle (Left) & Lavender-Violet (Right) Wave Ribbons */}
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#F8FAFF] via-[#EDF2FF] to-[#CFE0FF] flex flex-col justify-between select-none">
+      {/* Sweeping Diagonal Periwinkle (Left) & Vivid Lavender-Violet (Right) Wave Ribbons */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
@@ -208,103 +220,129 @@ export function DesktopHomeHero() {
         className="pointer-events-none absolute inset-0 w-full h-full"
       >
         <defs>
-          <linearGradient id="plz-left-ribbon" x1="0" y1="0.1" x2="0.85" y2="0.9">
-            <stop offset="0%" stopColor="#85ADFF" stopOpacity="0.72" />
-            <stop offset="45%" stopColor="#B8D0FF" stopOpacity="0.52" />
-            <stop offset="100%" stopColor="#E0E7FF" stopOpacity="0.06" />
-          </linearGradient>
-          <linearGradient id="plz-left-wash" x1="0" y1="0.5" x2="1" y2="0.5">
-            <stop offset="0%" stopColor="#BDD4FF" stopOpacity="0.62" />
-            <stop offset="60%" stopColor="#E2ECFF" stopOpacity="0.25" />
+          <linearGradient id="plz-left-ribbon" x1="0" y1="0.08" x2="0.88" y2="0.92">
+            <stop offset="0%" stopColor="#85AEFF" stopOpacity="0.92" />
+            <stop offset="38%" stopColor="#ACC8FF" stopOpacity="0.72" />
+            <stop offset="76%" stopColor="#D6E4FF" stopOpacity="0.38" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="plz-right-upper" x1="1" y1="0.35" x2="0.2" y2="0.85">
-            <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.45" />
-            <stop offset="55%" stopColor="#DDD6FE" stopOpacity="0.22" />
+          <linearGradient id="plz-left-wash" x1="0" y1="0.45" x2="0.95" y2="0.6">
+            <stop offset="0%" stopColor="#B8D2FF" stopOpacity="0.78" />
+            <stop offset="48%" stopColor="#D8E6FF" stopOpacity="0.46" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="plz-right-vivid" x1="1" y1="0.52" x2="0.32" y2="0.95">
-            <stop offset="0%" stopColor="#9333EA" stopOpacity="0.68" />
-            <stop offset="42%" stopColor="#8B5CF6" stopOpacity="0.52" />
-            <stop offset="78%" stopColor="#818CF8" stopOpacity="0.34" />
+          <linearGradient id="plz-right-upper" x1="1" y1="0.28" x2="0.25" y2="0.85">
+            <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.62" />
+            <stop offset="50%" stopColor="#DDD6FE" stopOpacity="0.34" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <radialGradient id="plz-center-halo" cx="50%" cy="80%" r="28%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-            <stop offset="55%" stopColor="#E0F2FE" stopOpacity="0.38" />
+          <linearGradient id="plz-right-vivid" x1="1" y1="0.48" x2="0.22" y2="0.98">
+            <stop offset="0%" stopColor="#A855F7" stopOpacity="0.82" />
+            <stop offset="36%" stopColor="#9C73FF" stopOpacity="0.70" />
+            <stop offset="72%" stopColor="#7EA8FF" stopOpacity="0.64" />
+            <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.28" />
+          </linearGradient>
+          <radialGradient id="plz-center-halo" cx="50%" cy="78%" r="32%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+            <stop offset="50%" stopColor="#E0F2FE" stopOpacity="0.48" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="plz-bottom-violet-bloom" cx="50%" cy="82%" r="16%">
+            <stop offset="0%" stopColor="#C084FC" stopOpacity="0.65" />
+            <stop offset="48%" stopColor="#60A5FA" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
+          <filter id="plz-edge-glow" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
-        {/* Left soft periwinkle flank wash */}
-        <path d="M0,360 L620,0 L760,900 L0,900 Z" fill="url(#plz-left-wash)" />
+        {/* Left rich periwinkle-sky flank wash */}
+        <path d="M0,340 L640,0 L760,900 L0,900 Z" fill="url(#plz-left-wash)" />
 
-        {/* Radiant center sky halo behind Plazza tile */}
+        {/* Radiant center sky halo */}
         <rect x="0" y="0" width="1440" height="900" fill="url(#plz-center-halo)" />
 
         {/* Left white top-corner glass wedge */}
-        <path d="M0,375 C165,260 285,130 392,0 L0,0 Z" fill="rgba(255,255,255,0.88)" />
+        <path d="M0,382 C168,262 288,132 396,0 L0,0 Z" fill="rgba(255,255,255,0.92)" />
 
         {/* Left luminous periwinkle curved band beneath wedge */}
         <path
-          d="M0,375 C165,260 285,130 392,0 L455,0 C310,195 160,400 0,660 Z"
+          d="M0,382 C168,262 288,132 396,0 L520,0 C340,215 170,445 0,740 Z"
           fill="url(#plz-left-ribbon)"
         />
         <path
-          d="M0,375 C165,260 285,130 392,0"
+          d="M0,382 C168,262 288,132 396,0"
           fill="none"
-          stroke="rgba(255,255,255,0.96)"
+          stroke="rgba(255,255,255,0.98)"
           strokeWidth="3.5"
+          filter="url(#plz-edge-glow)"
         />
 
-        {/* Right upper translucent violet fold */}
+        {/* Right upper translucent lavender glass fold */}
         <path
-          d="M1440,335 C1285,455 1140,595 990,745 L1440,900 Z"
+          d="M1440,330 C1285,452 1140,595 985,748 L1440,900 Z"
           fill="url(#plz-right-upper)"
         />
         <path
-          d="M1440,335 C1285,455 1140,595 990,745"
-          fill="none"
-          stroke="rgba(255,255,255,0.94)"
-          strokeWidth="2.8"
-        />
-
-        {/* Right lower vivid lavender-violet sweeping ribbon */}
-        <path
-          d="M1440,492 C1295,565 1155,655 1015,768 L1440,900 Z"
-          fill="url(#plz-right-vivid)"
-        />
-        <path
-          d="M1440,492 C1295,565 1155,655 1015,768"
+          d="M1440,330 C1285,452 1140,595 985,748"
           fill="none"
           stroke="rgba(255,255,255,0.96)"
           strokeWidth="3"
+          filter="url(#plz-edge-glow)"
         />
+
+        {/* Right lower vivid orchid-violet to periwinkle sweeping wing */}
+        <path
+          d="M1440,492 C1292,568 1152,658 1005,772 L1440,900 Z"
+          fill="url(#plz-right-vivid)"
+        />
+        <path
+          d="M1440,492 C1292,568 1152,658 1005,772"
+          fill="none"
+          stroke="rgba(255,255,255,0.98)"
+          strokeWidth="3.2"
+          filter="url(#plz-edge-glow)"
+        />
+
+        {/* Magenta-cyan atmospheric bloom reflected right beneath Plazza center tile */}
+        <rect x="0" y="0" width="1440" height="900" fill="url(#plz-bottom-violet-bloom)" />
       </svg>
 
-      {/* Curved Earth Horizon Dome at Bottom (Unclipped Smooth Atmospheric Glow) */}
+      {/* Curved Earth Horizon Dome at Bottom (Vibrant Sapphire-Blue Earth & Glowing Cyan-White Rim) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[38vh] overflow-hidden"
       >
         <div
-          className="absolute -left-[18%] w-[136%] top-[20vh] h-[95vh] rounded-t-[100%] overflow-hidden border-t-[2px] border-white/90"
+          className="absolute -left-[18%] w-[136%] top-[20vh] h-[95vh] rounded-t-[100%] overflow-hidden border-t-[2.5px] border-white"
           style={{
             boxShadow:
-              "0 -4px 26px rgba(56, 189, 248, 0.90), 0 -2px 10px rgba(255, 255, 255, 0.98), 0 -14px 52px rgba(59, 130, 246, 0.45)",
+              "0 -3px 16px rgba(255, 255, 255, 0.98), 0 -6px 34px rgba(56, 189, 248, 0.95), 0 -16px 68px rgba(37, 99, 235, 0.52)",
           }}
         >
           <img
             src="/earth-horizon.jpg"
             alt="Earth horizon from orbit"
-            className="w-full h-[38vh] object-cover object-bottom -mt-[17vh] scale-[1.04]"
+            className="w-full h-[38vh] object-cover object-bottom -mt-[17vh] scale-[1.04] saturate-[1.35] brightness-[1.08] contrast-[1.08]"
           />
-          {/* Crisp white-cyan atmospheric horizon arc highlight */}
+          {/* Rich sapphire atmospheric tint on Earth edges + crisp white-cyan horizon arc */}
           <div
-            className="absolute inset-x-0 top-0 h-[28px] rounded-t-[100%]"
+            className="absolute inset-x-0 top-0 h-[42px] rounded-t-[100%]"
             style={{
               background:
-                "linear-gradient(to bottom, rgba(255,255,255,0.92) 0%, rgba(125,211,252,0.58) 38%, rgba(37,99,235,0.12) 78%, transparent 100%)",
+                "linear-gradient(to bottom, rgba(255,255,255,0.96) 0%, rgba(125,211,252,0.72) 28%, rgba(37,99,235,0.28) 68%, transparent 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-x-0 top-0 h-[24vh]"
+            style={{
+              background:
+                "radial-gradient(ellipse 38% 70% at 50% 100%, transparent 45%, rgba(29,78,216,0.34) 100%)",
             }}
           />
         </div>
@@ -351,7 +389,7 @@ export function DesktopHomeHero() {
         <h1 className="text-[56px] xl:text-[68px] font-bold tracking-[-0.035em] text-[#0B0F19] leading-[1.06]">
           <span className="block whitespace-nowrap">
             The{" "}
-            <span className="bg-gradient-to-r from-[#0284C7] via-[#2563EB] to-[#7C3AED] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#00A3FF] via-[#2563EB] to-[#8B1EFF] bg-clip-text text-transparent">
               Plazza
             </span>{" "}
             of the
@@ -371,14 +409,14 @@ export function DesktopHomeHero() {
         <div className="mt-7 flex items-center justify-center gap-4">
           <Link
             href="/theatre"
-            className="group inline-flex items-center justify-center gap-2.5 min-w-[235px] px-8 py-4 rounded-full bg-[#090F1E] hover:bg-[#1E293B] text-white text-[15px] font-medium shadow-[0_14px_34px_-6px_rgba(9,15,30,0.48)] transition-colors"
+            className="group inline-flex items-center justify-center gap-2.5 min-w-[235px] px-8 py-4 rounded-full bg-gradient-to-b from-[#1B2338] via-[#0B1020] to-[#050811] hover:from-[#232D46] hover:to-[#0C1222] border border-white/15 text-white text-[15px] font-medium shadow-[0_18px_38px_-6px_rgba(9,15,30,0.58),inset_0_1px_1px_rgba(255,255,255,0.28)] transition-all"
           >
             <span>Explore Plazza</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
           <Link
             href="/submit"
-            className="inline-flex items-center justify-center min-w-[235px] px-8 py-4 rounded-full bg-white/85 hover:bg-white border border-[#CBD5E1]/65 text-[#0F172A] text-[15px] font-medium shadow-[0_10px_28px_-8px_rgba(15,23,42,0.12)] transition-colors"
+            className="inline-flex items-center justify-center min-w-[235px] px-8 py-4 rounded-full bg-white/75 backdrop-blur-md hover:bg-white border border-white text-[#0F172A] text-[15px] font-medium shadow-[0_12px_30px_-8px_rgba(99,102,241,0.18),inset_0_1px_2px_rgba(255,255,255,1)] transition-all"
           >
             Advertise with Plazza
           </Link>
@@ -407,7 +445,7 @@ export function DesktopHomeHero() {
 
       {/* Stationary Glowing Plazza Center Card (Apps Flow Through/Behind It) */}
       <div className="pointer-events-none absolute inset-0 z-30">
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-[19.2%] w-[118px] h-[118px] rounded-[28px] bg-white shadow-[0_14px_48px_rgba(124,58,237,0.44),0_0_38px_rgba(56,189,248,0.50),0_0_22px_rgba(255,255,255,0.98)] flex items-center justify-center border border-white/95">
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-[19.2%] w-[118px] h-[118px] rounded-[28px] bg-gradient-to-b from-white to-[#F7F9FF] shadow-[0_0_28px_rgba(255,255,255,1),0_12px_48px_rgba(168,85,247,0.56),0_18px_64px_rgba(56,189,248,0.48),inset_0_2px_4px_rgba(255,255,255,1)] flex items-center justify-center border border-white">
           <PlazzaMark size="xl" />
         </div>
       </div>
