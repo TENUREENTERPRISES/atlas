@@ -100,24 +100,26 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const categoryRailRef = useRef<HTMLDivElement | null>(null);
-  const categoryBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const wheelTouchStartX = useRef<number | null>(null);
 
-  const scrollCategoryRail = (dir: "left" | "right") => {
-    categoryRailRef.current?.scrollBy({
-      left: dir === "left" ? -240 : 240,
-      behavior: "smooth",
-    });
+  const activeCategoryIndex = CATEGORIES.indexOf(activeCategory);
+
+  const stepCategoryWheel = (delta: -1 | 1) => {
+    const nextIdx = (activeCategoryIndex + delta + CATEGORIES.length) % CATEGORIES.length;
+    setActiveCategory(CATEGORIES[nextIdx]);
   };
 
   const handleSelectCategory = (cat: Category) => {
     setActiveCategory(cat);
-    categoryBtnRefs.current[cat]?.scrollIntoView({
-      behavior: "smooth",
-      inline: "center",
-      block: "nearest",
-    });
   };
+
+  const visibleWheelSlots = useMemo(() => {
+    const len = CATEGORIES.length;
+    return [-2, -1, 0, 1, 2].map((offset) => {
+      const idx = (activeCategoryIndex + offset + len) % len;
+      return { cat: CATEGORIES[idx], offset };
+    });
+  }, [activeCategoryIndex]);
 
   const approvedProductsMap = useMemo(() => {
     return new Map(
@@ -347,16 +349,33 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               </div>
             </div>
 
-            {/* Futuristic Horizontal Kinetic Category Scroller */}
+            {/* Apple Scroll Wheel 5-Item Category Carousel */}
             <div
               data-no-page-swipe="true"
-              className="relative flex items-center gap-1.5 max-w-3xl mx-auto w-full"
+              onWheel={(e) => {
+                const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+                if (Math.abs(delta) > 12) {
+                  stepCategoryWheel(delta > 0 ? 1 : -1);
+                }
+              }}
+              onTouchStart={(e) => {
+                wheelTouchStartX.current = e.touches[0].clientX;
+              }}
+              onTouchEnd={(e) => {
+                if (wheelTouchStartX.current === null) return;
+                const dx = e.changedTouches[0].clientX - wheelTouchStartX.current;
+                wheelTouchStartX.current = null;
+                if (Math.abs(dx) > 28) {
+                  stepCategoryWheel(dx < 0 ? 1 : -1);
+                }
+              }}
+              className="relative flex items-center justify-center gap-1.5 max-w-3xl mx-auto w-full select-none"
             >
               <button
                 type="button"
-                onClick={() => scrollCategoryRail("left")}
-                aria-label="Scroll categories left"
-                className={`hidden sm:flex w-7 h-7 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all ${
+                onClick={() => stepCategoryWheel(-1)}
+                aria-label="Previous category"
+                className={`hidden sm:flex w-7 h-7 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all cursor-pointer ${
                   isDark
                     ? "bg-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.16]"
                     : "bg-white/85 border border-[#DADCE0] text-[#5F6368] hover:text-[#202124] hover:bg-white shadow-xs"
@@ -366,24 +385,35 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               </button>
 
               <div
-                ref={categoryRailRef}
-                className="flex-1 flex items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 md:py-1 px-2 md:px-4 [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
+                style={{ perspective: "760px" }}
+                className="flex-1 flex items-center justify-center gap-1 md:gap-2 py-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
               >
-                {CATEGORIES.map((cat) => {
-                  const active = activeCategory === cat;
+                {visibleWheelSlots.map(({ cat, offset }) => {
+                  const active = offset === 0;
+                  const absOffset = Math.abs(offset);
                   const CatIcon = CATEGORY_ICONS[cat];
+                  const wheelTransform =
+                    offset === 0
+                      ? "translateZ(20px) scale(1.08) rotateY(0deg)"
+                      : absOffset === 1
+                      ? `translateZ(-8px) scale(0.91) rotateY(${offset * -18}deg)`
+                      : `translateZ(-28px) scale(0.76) rotateY(${offset * -32}deg)`;
+
                   return (
                     <button
-                      key={cat}
-                      ref={(el) => {
-                        categoryBtnRefs.current[cat] = el;
-                      }}
+                      key={`${cat}-${offset}`}
+                      type="button"
                       onClick={() => handleSelectCategory(cat)}
-                      className={`snap-center shrink-0 inline-flex items-center gap-1.5 px-3 py-1 md:px-3.5 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium transition-all duration-300 backdrop-blur-xl ${
+                      style={{
+                        transform: wheelTransform,
+                        zIndex: 30 - absOffset * 10,
+                        opacity: active ? 1 : absOffset === 1 ? 0.78 : 0.45,
+                      }}
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1 md:px-4 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium transition-all duration-300 ease-out backdrop-blur-xl cursor-pointer whitespace-nowrap ${
                         active
-                          ? "bg-[#1D4ED8] text-white scale-[1.03] shadow-[0_4px_16px_rgba(29,78,216,0.45)] font-semibold"
+                          ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] text-white shadow-[0_6px_22px_rgba(29,78,216,0.48)] font-semibold"
                           : isDark
-                          ? "bg-white/[0.08] text-zinc-300 hover:bg-white/[0.15] hover:text-white"
+                          ? "bg-white/[0.08] text-zinc-300 hover:bg-white/[0.16] hover:text-white"
                           : "bg-white/85 text-[#5F6368] border border-[#DADCE0]/70 hover:bg-white hover:text-[#202124] shadow-xs"
                       }`}
                     >
@@ -404,9 +434,9 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
 
               <button
                 type="button"
-                onClick={() => scrollCategoryRail("right")}
-                aria-label="Scroll categories right"
-                className={`hidden sm:flex w-7 h-7 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all ${
+                onClick={() => stepCategoryWheel(1)}
+                aria-label="Next category"
+                className={`hidden sm:flex w-7 h-7 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all cursor-pointer ${
                   isDark
                     ? "bg-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.16]"
                     : "bg-white/85 border border-[#DADCE0] text-[#5F6368] hover:text-[#202124] hover:bg-white shadow-xs"
