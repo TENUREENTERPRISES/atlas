@@ -55,19 +55,6 @@ const CATEGORY_ICONS: Record<Category, React.ComponentType<{ className?: string 
   "Developer Tools": Code2,
 };
 
-const LIVE_MEDIA_POSTS: { app: string; color: string; time: string }[] = [
-  { app: "Notion", color: "#E2E8F0", time: "just now" },
-  { app: "Figma", color: "#A259FF", time: "12s ago" },
-  { app: "Duolingo", color: "#58CC02", time: "28s ago" },
-  { app: "ChatGPT", color: "#10A37F", time: "45s ago" },
-  { app: "Spotify", color: "#1ED760", time: "1m ago" },
-  { app: "Canva", color: "#00C4CC", time: "2m ago" },
-  { app: "Cursor", color: "#6366F1", time: "3m ago" },
-  { app: "Linear", color: "#5E6AD2", time: "4m ago" },
-  { app: "CapCut", color: "#38BDF8", time: "5m ago" },
-  { app: "Raycast", color: "#FF6363", time: "6m ago" },
-];
-
 function formatCount(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
@@ -216,44 +203,6 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
             : undefined,
         }}
       />
-
-      {/* DESKTOP ONLY: Left-Edge Full-Height Portrait Bar with Sideways Scrolling Feed ("<App> posted media!") */}
-      <aside
-        aria-label="Live app media activity"
-        className={`hidden lg:flex fixed left-0 inset-y-0 z-30 w-11 h-[100dvh] border-r flex-col items-center py-4 pointer-events-none select-none overflow-hidden backdrop-blur-xl ${
-          isDark
-            ? "bg-white/[0.04] border-white/10 text-zinc-200"
-            : "bg-white/85 border-[#DADCE0] text-[#0F172A] shadow-sm"
-        }`}
-      >
-        <span
-          className="w-2 h-2 rounded-full bg-[#34A853] animate-pulse shrink-0 mb-2"
-          aria-hidden="true"
-        />
-
-        <div className="flex-1 w-full overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_90%,transparent_100%)]">
-          <div className="flex flex-col items-center animate-theatre-ticker">
-            {[...LIVE_MEDIA_POSTS, ...LIVE_MEDIA_POSTS].map((entry, i) => (
-              <div
-                key={`${entry.app}-${i}`}
-                style={{ writingMode: "vertical-rl" }}
-                className="rotate-180 flex items-center gap-2.5 py-6 whitespace-nowrap text-[13px] tracking-wide"
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: entry.color }}
-                />
-                <span>
-                  <strong className="font-semibold">{entry.app}</strong>{" "}
-                  <span className={isDark ? "text-zinc-400" : "text-[#475569]"}>
-                    posted media!
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </aside>
 
       {/* Futuristic Frosted Glass Top HUD Header */}
       <header className="absolute top-0 inset-x-0 z-40 pointer-events-none [transform:translate3d(0,0,2px)]">
