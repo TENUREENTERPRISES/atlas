@@ -336,7 +336,11 @@ export default function RankingsPage() {
                 GLOBAL RANKINGS
               </div>
               <h1 className="text-3xl sm:text-[46px] font-extrabold tracking-tight leading-none text-[#0F172A]">
-                Top <span className="text-[#1D4ED8]">100</span>
+                The{" "}
+                <span className="font-plazza font-extrabold bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] bg-clip-text text-transparent">
+                  PLAZZA
+                </span>{" "}
+                <span className="text-[#1D4ED8]">100</span>
               </h1>
               <p className="mt-2 text-xs sm:text-sm text-[#475569] max-w-md leading-snug">
                 The world&apos;s top apps and websites, ranked by real users,
