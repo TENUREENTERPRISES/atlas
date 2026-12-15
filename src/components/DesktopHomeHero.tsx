@@ -210,6 +210,7 @@ const ORBIT_TILES: OrbitAppTile[] = [
 ];
 
 export function DesktopHomeHero() {
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#F8FAFF] via-[#EDF2FF] to-[#CFE0FF] flex flex-col justify-between select-none">
       {/* Sweeping Diagonal Periwinkle (Left) & Vivid Lavender-Violet (Right) Wave Ribbons */}
@@ -220,39 +221,39 @@ export function DesktopHomeHero() {
         className="pointer-events-none absolute inset-0 w-full h-full"
       >
         <defs>
-          <linearGradient id="plz-left-ribbon" x1="0" y1="0.08" x2="0.88" y2="0.92">
-            <stop offset="0%" stopColor="#85AEFF" stopOpacity="0.92" />
-            <stop offset="38%" stopColor="#ACC8FF" stopOpacity="0.72" />
-            <stop offset="76%" stopColor="#D6E4FF" stopOpacity="0.38" />
+          <linearGradient id={`${uid}-left-ribbon`} x1="0" y1="0.08" x2="0.88" y2="0.92">
+            <stop offset="0%" stopColor="#85AEFF" stopOpacity="0.88" />
+            <stop offset="38%" stopColor="#ACC8FF" stopOpacity="0.68" />
+            <stop offset="76%" stopColor="#D6E4FF" stopOpacity="0.34" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="plz-left-wash" x1="0" y1="0.45" x2="0.95" y2="0.6">
-            <stop offset="0%" stopColor="#B8D2FF" stopOpacity="0.78" />
-            <stop offset="48%" stopColor="#D8E6FF" stopOpacity="0.46" />
+          <linearGradient id={`${uid}-left-wash`} x1="0" y1="0.45" x2="0.95" y2="0.6">
+            <stop offset="0%" stopColor="#B8D2FF" stopOpacity="0.72" />
+            <stop offset="48%" stopColor="#D8E6FF" stopOpacity="0.42" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="plz-right-upper" x1="1" y1="0.28" x2="0.25" y2="0.85">
-            <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.62" />
-            <stop offset="50%" stopColor="#DDD6FE" stopOpacity="0.34" />
+          <linearGradient id={`${uid}-right-upper`} x1="1" y1="0.28" x2="0.25" y2="0.85">
+            <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.58" />
+            <stop offset="50%" stopColor="#DDD6FE" stopOpacity="0.30" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="plz-right-vivid" x1="1" y1="0.48" x2="0.22" y2="0.98">
-            <stop offset="0%" stopColor="#A855F7" stopOpacity="0.82" />
-            <stop offset="36%" stopColor="#9C73FF" stopOpacity="0.70" />
-            <stop offset="72%" stopColor="#7EA8FF" stopOpacity="0.64" />
-            <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.28" />
+          <linearGradient id={`${uid}-right-vivid`} x1="1" y1="0.48" x2="0.22" y2="0.98">
+            <stop offset="0%" stopColor="#A855F7" stopOpacity="0.78" />
+            <stop offset="36%" stopColor="#9C73FF" stopOpacity="0.66" />
+            <stop offset="72%" stopColor="#7EA8FF" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.24" />
           </linearGradient>
-          <radialGradient id="plz-center-halo" cx="50%" cy="78%" r="32%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-            <stop offset="50%" stopColor="#E0F2FE" stopOpacity="0.48" />
+          <radialGradient id={`${uid}-center-halo`} cx="50%" cy="78%" r="32%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#E0F2FE" stopOpacity="0.44" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="plz-bottom-violet-bloom" cx="50%" cy="82%" r="16%">
-            <stop offset="0%" stopColor="#C084FC" stopOpacity="0.65" />
-            <stop offset="48%" stopColor="#60A5FA" stopOpacity="0.35" />
+          <radialGradient id={`${uid}-bottom-violet-bloom`} cx="50%" cy="82%" r="16%">
+            <stop offset="0%" stopColor="#C084FC" stopOpacity="0.62" />
+            <stop offset="48%" stopColor="#60A5FA" stopOpacity="0.32" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </radialGradient>
-          <filter id="plz-edge-glow" x="-10%" y="-10%" width="120%" height="120%">
+          <filter id={`${uid}-edge-glow`} x="-10%" y="-10%" width="120%" height="120%">
             <feGaussianBlur stdDeviation="3" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
@@ -262,10 +263,10 @@ export function DesktopHomeHero() {
         </defs>
 
         {/* Left rich periwinkle-sky flank wash */}
-        <path d="M0,340 L640,0 L760,900 L0,900 Z" fill="url(#plz-left-wash)" />
+        <path d="M0,340 L640,0 L760,900 L0,900 Z" fill={`url(#${uid}-left-wash)`} />
 
         {/* Radiant center sky halo */}
-        <rect x="0" y="0" width="1440" height="900" fill="url(#plz-center-halo)" />
+        <rect x="0" y="0" width="1440" height="900" fill={`url(#${uid}-center-halo)`} />
 
         {/* Left white top-corner glass wedge */}
         <path d="M0,382 C168,262 288,132 396,0 L0,0 Z" fill="rgba(255,255,255,0.92)" />
@@ -273,44 +274,44 @@ export function DesktopHomeHero() {
         {/* Left luminous periwinkle curved band beneath wedge */}
         <path
           d="M0,382 C168,262 288,132 396,0 L520,0 C340,215 170,445 0,740 Z"
-          fill="url(#plz-left-ribbon)"
+          fill={`url(#${uid}-left-ribbon)`}
         />
         <path
           d="M0,382 C168,262 288,132 396,0"
           fill="none"
           stroke="rgba(255,255,255,0.98)"
           strokeWidth="3.5"
-          filter="url(#plz-edge-glow)"
+          filter={`url(#${uid}-edge-glow)`}
         />
 
         {/* Right upper translucent lavender glass fold */}
         <path
           d="M1440,330 C1285,452 1140,595 985,748 L1440,900 Z"
-          fill="url(#plz-right-upper)"
+          fill={`url(#${uid}-right-upper)`}
         />
         <path
           d="M1440,330 C1285,452 1140,595 985,748"
           fill="none"
           stroke="rgba(255,255,255,0.96)"
           strokeWidth="3"
-          filter="url(#plz-edge-glow)"
+          filter={`url(#${uid}-edge-glow)`}
         />
 
         {/* Right lower vivid orchid-violet to periwinkle sweeping wing */}
         <path
           d="M1440,492 C1292,568 1152,658 1005,772 L1440,900 Z"
-          fill="url(#plz-right-vivid)"
+          fill={`url(#${uid}-right-vivid)`}
         />
         <path
           d="M1440,492 C1292,568 1152,658 1005,772"
           fill="none"
           stroke="rgba(255,255,255,0.98)"
           strokeWidth="3.2"
-          filter="url(#plz-edge-glow)"
+          filter={`url(#${uid}-edge-glow)`}
         />
 
         {/* Magenta-cyan atmospheric bloom reflected right beneath Plazza center tile */}
-        <rect x="0" y="0" width="1440" height="900" fill="url(#plz-bottom-violet-bloom)" />
+        <rect x="0" y="0" width="1440" height="900" fill={`url(#${uid}-bottom-violet-bloom)`} />
       </svg>
 
       {/* Curved Earth Horizon Dome at Bottom (Vibrant Sapphire-Blue Earth & Glowing Cyan-White Rim) */}
