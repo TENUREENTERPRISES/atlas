@@ -207,19 +207,19 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
       {/* Futuristic Frosted Glass Top HUD Header */}
       <header className="absolute top-0 inset-x-0 z-40 pointer-events-none [transform:translate3d(0,0,2px)]">
         <div
-          className={`pt-[calc(env(safe-area-inset-top)+6px)] pb-1 px-2 md:pt-4 md:pb-7 md:px-8 pointer-events-auto transition-colors duration-300 ${
+          className={`pt-[calc(env(safe-area-inset-top)+6px)] pb-1 px-2 md:pt-3 md:pb-5 md:px-5 lg:px-6 pointer-events-auto transition-colors duration-300 ${
             isDark
               ? "bg-transparent md:bg-gradient-to-b md:from-black/75 md:via-black/30 md:to-transparent"
               : "bg-gradient-to-b from-[#F8F9FA]/90 via-[#F8F9FA]/55 to-transparent"
           }`}
         >
-          <div className="max-w-5xl mx-auto flex flex-col gap-1 md:gap-2.5">
-            {/* Top Telemetry Row */}
-            <div className="flex items-center justify-between gap-2">
+          <div className="max-w-[1360px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-4">
+            {/* Top Telemetry Row (Mobile: Left+Right; Desktop: Contents flatten into single bar) */}
+            <div className="flex items-center justify-between gap-2 md:contents">
               {/* Brand Wordmark + Live Pulse */}
               <Link
                 href="/"
-                className={`flex items-center gap-2 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full backdrop-blur-xl shadow-xs group transition-colors ${
+                className={`md:order-1 shrink-0 flex items-center gap-2 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full backdrop-blur-xl shadow-xs group transition-colors ${
                   isDark
                     ? "bg-white/[0.08] hover:bg-white/[0.14]"
                     : "bg-white/85 hover:bg-white border border-[#DADCE0]/70"
@@ -246,8 +246,8 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                 </span>
               </Link>
 
-              {/* Right Controls: Theme Toggle + Top 100 */}
-              <div className="flex items-center gap-2">
+              {/* Right Controls: Magazines + Theme Toggle + Top 100 */}
+              <div className="md:order-3 shrink-0 flex items-center gap-2">
                 <Link
                   href="/magazines"
                   aria-label="Open PLAZZA Magazines"
@@ -298,7 +298,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               </div>
             </div>
 
-            {/* Apple Scroll Wheel 5-Item Category Carousel */}
+            {/* Compact Apple Scroll Wheel Category Carousel (Inline with top controls on desktop) */}
             <div
               data-no-page-swipe="true"
               onWheel={(e) => {
@@ -318,24 +318,24 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   stepCategoryWheel(dx < 0 ? 1 : -1);
                 }
               }}
-              className="relative flex items-center justify-center gap-1.5 max-w-3xl mx-auto w-full select-none"
+              className="md:order-2 md:flex-1 relative flex items-center justify-center gap-1 max-w-full md:max-w-lg lg:max-w-xl mx-auto w-full select-none"
             >
               <button
                 type="button"
                 onClick={() => stepCategoryWheel(-1)}
                 aria-label="Previous category"
-                className={`hidden sm:flex w-7 h-7 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all cursor-pointer ${
+                className={`hidden sm:flex w-6 h-6 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all cursor-pointer ${
                   isDark
                     ? "bg-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.16]"
                     : "bg-white/85 border border-[#DADCE0] text-[#5F6368] hover:text-[#202124] hover:bg-white shadow-xs"
                 }`}
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="w-3 h-3" />
               </button>
 
               <div
                 style={{ perspective: "820px" }}
-                className="relative flex-1 h-10 md:h-11 overflow-hidden [--wheel-step:92px] sm:[--wheel-step:116px] md:[--wheel-step:132px] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+                className="relative flex-1 h-8 md:h-9 overflow-hidden [--wheel-step:84px] sm:[--wheel-step:100px] md:[--wheel-step:108px] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
               >
                 {CATEGORIES.map((cat, idx) => {
                   const offset = getWheelOffset(idx);
@@ -358,12 +358,12 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       : -60;
                   const scale =
                     offset === 0
-                      ? 1.08
+                      ? 1.04
                       : absOffset === 1
-                      ? 0.91
+                      ? 0.88
                       : absOffset === 2
-                      ? 0.76
-                      : 0.62;
+                      ? 0.74
+                      : 0.6;
                   const rotY = offset * -18;
                   const opacity =
                     offset === 0
@@ -393,7 +393,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                           ? "none"
                           : "transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms ease",
                       }}
-                      className={`absolute inline-flex items-center gap-1.5 px-3 py-1 md:px-4 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium backdrop-blur-xl cursor-pointer whitespace-nowrap will-change-transform ${
+                      className={`absolute inline-flex items-center gap-1 px-2.5 py-0.5 md:px-3 md:py-1 rounded-full text-[10px] md:text-[11px] font-medium backdrop-blur-xl cursor-pointer whitespace-nowrap will-change-transform ${
                         active
                           ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] text-white shadow-[0_6px_22px_rgba(29,78,216,0.48)] font-semibold"
                           : isDark
@@ -402,7 +402,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       }`}
                     >
                       <CatIcon
-                        className={`w-3 h-3 md:w-3.5 md:h-3.5 ${
+                        className={`w-2.5 h-2.5 md:w-3 md:h-3 ${
                           active
                             ? "text-white"
                             : isDark
@@ -420,13 +420,13 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                 type="button"
                 onClick={() => stepCategoryWheel(1)}
                 aria-label="Next category"
-                className={`hidden sm:flex w-7 h-7 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all cursor-pointer ${
+                className={`hidden sm:flex w-6 h-6 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all cursor-pointer ${
                   isDark
                     ? "bg-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.16]"
                     : "bg-white/85 border border-[#DADCE0] text-[#5F6368] hover:text-[#202124] hover:bg-white shadow-xs"
                 }`}
               >
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-3 h-3" />
               </button>
             </div>
           </div>
@@ -479,7 +479,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                 className="relative h-full md:h-[100dvh] w-full snap-start snap-always flex items-center justify-center px-0 md:px-6"
               >
                 {/* Centered Cinema Wrapper */}
-                <div className="relative w-full h-full md:w-auto md:h-auto flex items-center justify-center md:mt-8">
+                <div className="relative w-full h-full md:w-auto md:h-auto flex items-center justify-center md:-mt-4">
                   {/* Borderless Cinema Video Frame on Desktop with Dynamic Video-Matched Shadow */}
                   <div
                     style={
@@ -488,7 +488,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         "--video-glow-soft": `${product.accentColor}38`,
                       } as React.CSSProperties
                     }
-                    className={`relative isolate w-full h-full md:w-[420px] lg:w-[440px] md:h-[calc(100dvh-204px)] md:rounded-[28px] overflow-hidden border-0 md:shadow-[0_0_52px_-8px_var(--video-glow),0_22px_68px_-14px_var(--video-glow-soft)] bg-[#090A0E] md:transition-[transform,opacity] md:duration-300 md:ease-out ${
+                    className={`relative isolate w-full h-full md:w-[440px] lg:w-[460px] md:h-[calc(100dvh-146px)] md:rounded-[28px] overflow-hidden border-0 md:shadow-[0_0_52px_-8px_var(--video-glow),0_22px_68px_-14px_var(--video-glow-soft)] bg-[#090A0E] md:transition-[transform,opacity] md:duration-300 md:ease-out ${
                       isCurrent ? "opacity-100 md:scale-100" : "opacity-65 md:scale-[0.98]"
                     }`}
                   >
