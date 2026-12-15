@@ -23,19 +23,18 @@ function PlazzaMark({ size = "md" }: { size?: "sm" | "md" | "lg" | "xl" }) {
   );
 }
 
-interface ArcTile {
+interface OrbitAppTile {
   id: string;
-  posClass: string;
   bgClass: string;
   shadowClass: string;
-  isCenter?: boolean;
   render: () => React.ReactNode;
 }
 
-const ARC_TILES: ArcTile[] = [
+const ORBIT_DURATION_SECONDS = 54;
+
+const ORBIT_TILES: OrbitAppTile[] = [
   {
     id: "notion",
-    posClass: "left-[5.8%] bottom-[13.8%] -rotate-[10deg]",
     bgClass: "bg-white",
     shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
     render: () => (
@@ -46,7 +45,6 @@ const ARC_TILES: ArcTile[] = [
   },
   {
     id: "spotify",
-    posClass: "left-[15.8%] bottom-[18.2%] -rotate-[6deg]",
     bgClass: "bg-gradient-to-br from-[#22E568] to-[#16C653]",
     shadowClass: "shadow-[0_16px_36px_-4px_rgba(22,198,83,0.48)]",
     render: () => (
@@ -66,7 +64,6 @@ const ARC_TILES: ArcTile[] = [
   },
   {
     id: "youtube",
-    posClass: "left-[26.0%] bottom-[20.4%] -rotate-[4deg]",
     bgClass: "bg-white",
     shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
     render: () => (
@@ -77,7 +74,6 @@ const ARC_TILES: ArcTile[] = [
   },
   {
     id: "discord",
-    posClass: "left-[35.8%] bottom-[21.0%] -rotate-[2deg]",
     bgClass: "bg-gradient-to-br from-[#6366F1] to-[#4F46E5]",
     shadowClass: "shadow-[0_16px_38px_-4px_rgba(79,70,229,0.52)]",
     render: () => (
@@ -87,17 +83,7 @@ const ARC_TILES: ArcTile[] = [
     ),
   },
   {
-    id: "plazza-center",
-    posClass: "left-1/2 -translate-x-1/2 bottom-[19.2%]",
-    bgClass: "bg-white",
-    shadowClass:
-      "shadow-[0_14px_48px_rgba(124,58,237,0.42),0_0_36px_rgba(56,189,248,0.48),0_0_20px_rgba(255,255,255,0.98)]",
-    isCenter: true,
-    render: () => <PlazzaMark size="xl" />,
-  },
-  {
     id: "x",
-    posClass: "right-[35.8%] bottom-[21.0%] rotate-[2deg]",
     bgClass: "bg-gradient-to-br from-[#181B22] to-[#050608]",
     shadowClass: "shadow-[0_16px_36px_-4px_rgba(5,6,8,0.45)]",
     render: () => (
@@ -108,7 +94,6 @@ const ARC_TILES: ArcTile[] = [
   },
   {
     id: "canva",
-    posClass: "right-[26.0%] bottom-[20.4%] rotate-[4deg]",
     bgClass: "bg-gradient-to-br from-[#00C4CC] via-[#3B82F6] to-[#7C3AED]",
     shadowClass: "shadow-[0_16px_36px_-4px_rgba(99,102,241,0.48)]",
     render: () => (
@@ -119,7 +104,6 @@ const ARC_TILES: ArcTile[] = [
   },
   {
     id: "chatgpt",
-    posClass: "right-[15.8%] bottom-[18.2%] rotate-[6deg]",
     bgClass: "bg-white",
     shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
     render: () => (
@@ -135,7 +119,6 @@ const ARC_TILES: ArcTile[] = [
   },
   {
     id: "google",
-    posClass: "right-[5.8%] bottom-[13.8%] rotate-[10deg]",
     bgClass: "bg-white",
     shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
     render: () => (
@@ -156,6 +139,59 @@ const ARC_TILES: ArcTile[] = [
           fill="#34A853"
           d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"
         />
+      </svg>
+    ),
+  },
+  {
+    id: "figma",
+    bgClass: "bg-[#1E1E1E]",
+    shadowClass: "shadow-[0_16px_36px_-4px_rgba(15,23,42,0.42)]",
+    render: () => (
+      <svg viewBox="0 0 38 57" className="w-7 h-10" aria-hidden="true">
+        <path fill="#1ABCFE" d="M19 28.5A9.5 9.5 0 1 1 28.5 19 9.5 9.5 0 0 1 19 28.5Z" />
+        <path fill="#0ACF83" d="M9.5 47.5A9.5 9.5 0 0 1 19 38v9.5a9.5 9.5 0 0 1-9.5 0Z" />
+        <path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19Z" />
+        <path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5Z" />
+        <path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5Z" />
+      </svg>
+    ),
+  },
+  {
+    id: "github",
+    bgClass: "bg-[#0D1117]",
+    shadowClass: "shadow-[0_16px_36px_-4px_rgba(13,17,23,0.45)]",
+    render: () => (
+      <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="currentColor" aria-hidden="true">
+        <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.11.79-.25.79-.55v-2.1c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+      </svg>
+    ),
+  },
+  {
+    id: "duolingo",
+    bgClass: "bg-gradient-to-br from-[#6EE002] to-[#58CC02]",
+    shadowClass: "shadow-[0_16px_36px_-4px_rgba(88,204,2,0.48)]",
+    render: () => (
+      <svg viewBox="0 0 36 36" className="w-11 h-11" aria-hidden="true">
+        <circle cx="12.5" cy="17.5" r="5.5" fill="#FFFFFF" />
+        <circle cx="23.5" cy="17.5" r="5.5" fill="#FFFFFF" />
+        <circle cx="13.5" cy="17.5" r="2.6" fill="#1F2937" />
+        <circle cx="22.5" cy="17.5" r="2.6" fill="#1F2937" />
+        <circle cx="14.3" cy="16.5" r="0.9" fill="#FFFFFF" />
+        <circle cx="23.3" cy="16.5" r="0.9" fill="#FFFFFF" />
+        <path d="M15.5 22.2c1.2 2.4 3.8 2.4 5 0-1.5-.8-3.5-.8-5 0Z" fill="#FFC800" />
+      </svg>
+    ),
+  },
+  {
+    id: "slack",
+    bgClass: "bg-white",
+    shadowClass: "shadow-[0_16px_34px_-6px_rgba(15,23,42,0.22)]",
+    render: () => (
+      <svg viewBox="0 0 24 24" className="w-9 h-9" aria-hidden="true">
+        <path fill="#E01E5A" d="M6 15a2 2 0 1 1-2-2h2v2Zm1 0a2 2 0 1 1 4 0v5a2 2 0 1 1-4 0v-5Z" />
+        <path fill="#36C5F0" d="M9 6a2 2 0 1 1 2-2v2H9Zm0 1a2 2 0 1 1 0 4H4a2 2 0 1 1 0-4h5Z" />
+        <path fill="#2EB67D" d="M18 9a2 2 0 1 1 2 2h-2V9Zm-1 0a2 2 0 1 1-4 0V4a2 2 0 1 1 4 0v5Z" />
+        <path fill="#ECB22E" d="M15 18a2 2 0 1 1-2 2v-2h2Zm0-1a2 2 0 1 1 0-4h5a2 2 0 1 1 0 4h-5Z" />
       </svg>
     ),
   },
@@ -275,7 +311,7 @@ export function DesktopHomeHero() {
       </div>
 
       {/* Top Navigation Bar */}
-      <header className="relative z-20 w-full max-w-[1400px] mx-auto px-10 pt-6 flex items-center justify-between">
+      <header className="relative z-40 w-full max-w-[1400px] mx-auto px-10 pt-6 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
           <PlazzaMark size="sm" />
           <span className="text-[23px] font-bold tracking-[-0.03em] text-[#0B0F19]">
@@ -325,7 +361,7 @@ export function DesktopHomeHero() {
       </header>
 
       {/* Center Hero Content */}
-      <div className="relative z-20 px-6 text-center flex flex-col items-center max-w-5xl mx-auto -mt-12">
+      <div className="relative z-40 px-6 text-center flex flex-col items-center max-w-5xl mx-auto -mt-12">
         <div className="mb-4">
           <PlazzaMark size="lg" />
         </div>
@@ -370,20 +406,28 @@ export function DesktopHomeHero() {
       {/* Bottom Spacer for Earth + Arc */}
       <div className="h-[26vh]" />
 
-      {/* Curved Arc of 9 Floating App Tiles */}
-      <div className="pointer-events-none absolute inset-0 z-10">
-        {ARC_TILES.map((tile) => (
-          <div
-            key={tile.id}
-            className={`absolute ${tile.posClass} ${
-              tile.isCenter
-                ? "w-[118px] h-[118px] rounded-[28px]"
-                : "w-[74px] h-[74px] rounded-[20px]"
-            } ${tile.bgClass} ${tile.shadowClass} flex items-center justify-center border border-white/85`}
-          >
-            {tile.render()}
-          </div>
-        ))}
+      {/* Slow Flowing Orbital Carousel of App Tiles Around Outside of Earth */}
+      <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        {ORBIT_TILES.map((tile, index) => {
+          const delaySeconds =
+            -(ORBIT_DURATION_SECONDS / ORBIT_TILES.length) * index;
+          return (
+            <div
+              key={tile.id}
+              style={{ animationDelay: `${delaySeconds}s` }}
+              className={`animate-plazza-earth-orbit absolute left-1/2 -ml-[37px] bottom-[21.4%] w-[74px] h-[74px] rounded-[20px] ${tile.bgClass} ${tile.shadowClass} flex items-center justify-center border border-white/85`}
+            >
+              {tile.render()}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Stationary Glowing Plazza Center Card (Apps Flow Through/Behind It) */}
+      <div className="pointer-events-none absolute inset-0 z-30">
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-[19.2%] w-[118px] h-[118px] rounded-[28px] bg-white shadow-[0_14px_48px_rgba(124,58,237,0.44),0_0_38px_rgba(56,189,248,0.50),0_0_22px_rgba(255,255,255,0.98)] flex items-center justify-center border border-white/95">
+          <PlazzaMark size="xl" />
+        </div>
       </div>
     </div>
   );

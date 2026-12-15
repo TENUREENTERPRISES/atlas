@@ -209,3 +209,63 @@ body {
   animation: theatre-vertical-ticker 48s linear infinite;
   will-change: transform;
 }
+
+@keyframes plazza-earth-orbit {
+  0% {
+    transform: translate3d(-58vw, 12.8vh, 0) rotate(-13.5deg);
+    opacity: 0;
+  }
+  5% {
+    transform: translate3d(-52.2vw, 10.37vh, 0) rotate(-12.15deg);
+    opacity: 1;
+  }
+  10% {
+    transform: translate3d(-46.4vw, 8.19vh, 0) rotate(-10.8deg);
+    opacity: 1;
+  }
+  20% {
+    transform: translate3d(-34.8vw, 4.61vh, 0) rotate(-8.1deg);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(-23.2vw, 2.05vh, 0) rotate(-5.4deg);
+    opacity: 1;
+  }
+  40% {
+    transform: translate3d(-11.6vw, 0.51vh, 0) rotate(-2.7deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(0vw, 0vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  60% {
+    transform: translate3d(11.6vw, 0.51vh, 0) rotate(2.7deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(23.2vw, 2.05vh, 0) rotate(5.4deg);
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(34.8vw, 4.61vh, 0) rotate(8.1deg);
+    opacity: 1;
+  }
+  90% {
+    transform: translate3d(46.4vw, 8.19vh, 0) rotate(10.8deg);
+    opacity: 1;
+  }
+  95% {
+    transform: translate3d(52.2vw, 10.37vh, 0) rotate(12.15deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(58vw, 12.8vh, 0) rotate(13.5deg);
+    opacity: 0;
+  }
+}
+
+.animate-plazza-earth-orbit {
+  animation: plazza-earth-orbit 54s linear infinite;
+  will-change: transform, opacity;
+}
