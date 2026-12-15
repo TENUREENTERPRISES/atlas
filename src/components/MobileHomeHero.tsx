@@ -22,20 +22,13 @@ export function MobileHomeHero() {
 
       {/* Centered Hero Content */}
       <div className="relative z-10 w-full max-w-[350px] text-center flex flex-col items-center">
-        {/* Sharp Geometric ATLAS Chevron Logo + Spaced Wordmark */}
-        <div className="flex items-center gap-3 mb-4">
-          <svg
-            viewBox="0 0 36 32"
-            className="w-7 h-6 text-[#111827]"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M18 1 2 30h6.2L18 11.8 27.8 30H34L18 1Z" />
-            <path d="M18 17.5 14.3 24l3.7 4.2 3.7-4.2-3.7-6.5Z" />
-          </svg>
-          <span className="text-[17px] font-semibold tracking-[0.4em] text-[#111827]">
-            PLAZZA
-          </span>
+        {/* PLAZZA Logo */}
+        <div className="flex items-center justify-center mb-4">
+          <img
+            src="/plazza-logo.png"
+            alt="PLAZZA"
+            className="h-8 w-auto object-contain select-none"
+          />
         </div>
 
         {/* Eyebrow */}

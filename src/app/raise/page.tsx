@@ -142,19 +142,12 @@ export default function RaisePage() {
         {/* Top Desktop/Mobile Navigation Header */}
         <header className="flex items-center justify-between gap-4 pb-5">
           <div className="flex items-center gap-7">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0">
-              <svg
-                viewBox="0 0 36 32"
-                className="w-6 h-5 text-[#0F172A]"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M18 1 2 30h6.2L18 11.8 27.8 30H34L18 1Z" />
-                <path d="M18 17.5 14.3 24l3.7 4.2 3.7-4.2-3.7-6.5Z" />
-              </svg>
-              <span className="font-semibold tracking-[0.34em] text-sm text-[#0F172A]">
-                PLAZZA
-              </span>
+            <Link href="/" className="flex items-center shrink-0">
+              <img
+                src="/plazza-logo.png"
+                alt="PLAZZA"
+                className="h-7 w-auto object-contain select-none"
+              />
             </Link>
 
             <nav className="hidden md:flex items-center gap-1.5 text-[13px] font-medium text-[#475569]">

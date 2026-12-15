@@ -187,20 +187,13 @@ export function DesktopHomeHero() {
 
       {/* Top Center Hero Content */}
       <div className="relative z-20 pt-10 lg:pt-12 px-6 text-center flex flex-col items-center max-w-3xl mx-auto">
-        {/* Sharp Geometric ATLAS Chevron Logo + Spaced Wordmark */}
-        <div className="flex items-center gap-3.5 mb-5">
-          <svg
-            viewBox="0 0 36 32"
-            className="w-8 h-7 text-[#111827]"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M18 1 2 30h6.2L18 11.8 27.8 30H34L18 1Z" />
-            <path d="M18 17.5 14.3 24l3.7 4.2 3.7-4.2-3.7-6.5Z" />
-          </svg>
-          <span className="text-lg font-semibold tracking-[0.42em] text-[#111827]">
-            PLAZZA
-          </span>
+        {/* PLAZZA Logo */}
+        <div className="flex items-center justify-center mb-5">
+          <img
+            src="/plazza-logo.png"
+            alt="PLAZZA"
+            className="h-10 sm:h-11 w-auto object-contain select-none"
+          />
         </div>
 
         {/* Eyebrow */}
