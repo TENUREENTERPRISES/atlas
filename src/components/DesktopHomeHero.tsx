@@ -319,24 +319,6 @@ export function DesktopHomeHero() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-9 text-[14.5px] font-medium text-[#111827]">
-          <Link href="/theatre" className="hover:text-[#0A66FF] transition-colors">
-            Discover
-          </Link>
-          <Link href="/rankings" className="hover:text-[#0A66FF] transition-colors">
-            Apps
-          </Link>
-          <Link href="/rankings" className="hover:text-[#0A66FF] transition-colors">
-            Websites
-          </Link>
-          <Link href="/magazines" className="hover:text-[#0A66FF] transition-colors">
-            Developers
-          </Link>
-          <Link href="/raise" className="hover:text-[#0A66FF] transition-colors">
-            Business
-          </Link>
-        </nav>
-
         <div className="flex items-center gap-3.5">
           <Link
             href="/rankings"
