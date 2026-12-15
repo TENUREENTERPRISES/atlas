@@ -7,26 +7,17 @@ import { ArrowRight, Search } from "lucide-react";
 function PlazzaMark({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const dims =
     size === "lg"
-      ? { box: "w-14 h-14", sq: "w-7 h-7 rounded-[9px]" }
+      ? "w-16 h-16"
       : size === "sm"
-      ? { box: "w-8 h-8", sq: "w-4 h-4 rounded-[5px]" }
-      : { box: "w-12 h-12", sq: "w-6 h-6 rounded-[8px]" };
+      ? "w-8 h-8"
+      : "w-12 h-12";
 
   return (
-    <div className={`relative ${dims.box} shrink-0`} aria-hidden="true">
-      {/* Bottom-left violet square */}
-      <span
-        className={`absolute left-0.5 bottom-0.5 ${dims.sq} bg-gradient-to-tr from-[#9333EA] via-[#7C3AED] to-[#6366F1] shadow-[0_6px_16px_rgba(147,51,234,0.45)]`}
-      />
-      {/* Middle indigo-blue square */}
-      <span
-        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${dims.sq} bg-gradient-to-tr from-[#4F46E5] via-[#2563EB] to-[#3B82F6] opacity-95 shadow-[0_6px_16px_rgba(37,99,235,0.4)]`}
-      />
-      {/* Top-right bright cyan square */}
-      <span
-        className={`absolute right-0.5 top-0.5 ${dims.sq} bg-gradient-to-tr from-[#0284C7] via-[#0EA5E9] to-[#22D3EE] opacity-95 shadow-[0_6px_16px_rgba(34,211,238,0.45)]`}
-      />
-    </div>
+    <img
+      src="/plazza-icon.png"
+      alt="Plazza"
+      className={`${dims} object-contain shrink-0 select-none`}
+    />
   );
 }
 
