@@ -12,8 +12,8 @@ export function LaunchpadAppIcon({
 }) {
   const box =
     size === "lg"
-      ? "w-14 h-14 rounded-[16px]"
-      : "w-9 h-9 rounded-[10px]";
+      ? "w-9 h-9 sm:w-14 sm:h-14 rounded-[11px] sm:rounded-[16px]"
+      : "w-7 h-7 sm:w-9 sm:h-9 rounded-[8px] sm:rounded-[10px]";
 
   switch (iconKey) {
     case "flowspace":
