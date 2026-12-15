@@ -173,35 +173,38 @@ export function DesktopHomeHero() {
       >
         <defs>
           <linearGradient id="plz-left-ribbon" x1="0" y1="0.1" x2="0.85" y2="0.9">
-            <stop offset="0%" stopColor="#93B4FF" stopOpacity="0.62" />
-            <stop offset="45%" stopColor="#BFD4FF" stopOpacity="0.46" />
-            <stop offset="100%" stopColor="#E0E7FF" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="#85ADFF" stopOpacity="0.72" />
+            <stop offset="45%" stopColor="#B8D0FF" stopOpacity="0.52" />
+            <stop offset="100%" stopColor="#E0E7FF" stopOpacity="0.06" />
           </linearGradient>
           <linearGradient id="plz-left-wash" x1="0" y1="0.5" x2="1" y2="0.5">
-            <stop offset="0%" stopColor="#C4D7FF" stopOpacity="0.55" />
-            <stop offset="60%" stopColor="#E2ECFF" stopOpacity="0.22" />
+            <stop offset="0%" stopColor="#BDD4FF" stopOpacity="0.62" />
+            <stop offset="60%" stopColor="#E2ECFF" stopOpacity="0.25" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="plz-right-upper" x1="1" y1="0.35" x2="0.2" y2="0.85">
-            <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.38" />
-            <stop offset="55%" stopColor="#DDD6FE" stopOpacity="0.20" />
+            <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.45" />
+            <stop offset="55%" stopColor="#DDD6FE" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="plz-right-vivid" x1="1" y1="0.55" x2="0.35" y2="0.95">
-            <stop offset="0%" stopColor="#A855F7" stopOpacity="0.56" />
-            <stop offset="45%" stopColor="#9368FF" stopOpacity="0.42" />
-            <stop offset="80%" stopColor="#93C5FD" stopOpacity="0.30" />
+          <linearGradient id="plz-right-vivid" x1="1" y1="0.52" x2="0.32" y2="0.95">
+            <stop offset="0%" stopColor="#9333EA" stopOpacity="0.68" />
+            <stop offset="42%" stopColor="#8B5CF6" stopOpacity="0.52" />
+            <stop offset="78%" stopColor="#818CF8" stopOpacity="0.34" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
-          <radialGradient id="plz-center-halo" cx="50%" cy="78%" r="42%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-            <stop offset="45%" stopColor="#E0F2FE" stopOpacity="0.45" />
+          <radialGradient id="plz-center-halo" cx="50%" cy="80%" r="28%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#E0F2FE" stopOpacity="0.38" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </radialGradient>
         </defs>
 
         {/* Left soft periwinkle flank wash */}
         <path d="M0,360 L620,0 L760,900 L0,900 Z" fill="url(#plz-left-wash)" />
+
+        {/* Radiant center sky halo behind Plazza tile */}
+        <rect x="0" y="0" width="1440" height="900" fill="url(#plz-center-halo)" />
 
         {/* Left white top-corner glass wedge */}
         <path d="M0,375 C165,260 285,130 392,0 L0,0 Z" fill="rgba(255,255,255,0.88)" />
@@ -226,7 +229,7 @@ export function DesktopHomeHero() {
         <path
           d="M1440,335 C1285,455 1140,595 990,745"
           fill="none"
-          stroke="rgba(255,255,255,0.92)"
+          stroke="rgba(255,255,255,0.94)"
           strokeWidth="2.8"
         />
 
@@ -238,24 +241,21 @@ export function DesktopHomeHero() {
         <path
           d="M1440,492 C1295,565 1155,655 1015,768"
           fill="none"
-          stroke="rgba(255,255,255,0.94)"
+          stroke="rgba(255,255,255,0.96)"
           strokeWidth="3"
         />
-
-        {/* Radiant center sky halo behind Plazza tile */}
-        <rect x="0" y="0" width="1440" height="900" fill="url(#plz-center-halo)" />
       </svg>
 
-      {/* Curved Earth Horizon Dome at Bottom (Clean Curved Rim, No Flat Edge) */}
+      {/* Curved Earth Horizon Dome at Bottom (Unclipped Smooth Atmospheric Glow) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[18.5vh] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[30vh] overflow-hidden"
       >
         <div
-          className="absolute -left-[18%] w-[136%] top-[6px] h-[95vh] rounded-t-[100%] overflow-hidden"
+          className="absolute -left-[18%] w-[136%] top-[12vh] h-[95vh] rounded-t-[100%] overflow-hidden"
           style={{
             boxShadow:
-              "0 -4px 28px rgba(56, 189, 248, 0.85), 0 -2px 12px rgba(255, 255, 255, 0.98), 0 -14px 54px rgba(59, 130, 246, 0.42)",
+              "0 -4px 26px rgba(56, 189, 248, 0.90), 0 -2px 10px rgba(255, 255, 255, 0.98), 0 -14px 52px rgba(59, 130, 246, 0.45)",
           }}
         >
           <img
