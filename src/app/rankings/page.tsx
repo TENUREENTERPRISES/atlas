@@ -739,11 +739,11 @@ export default function RankingsPage() {
         >
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-full">
             <span className="text-base font-extrabold text-[#0F172A] mr-1 shrink-0">
-              Top 100
+              The PLAZZA 100
             </span>
             {(
               [
-                { id: "top-100", label: "Top 100", icon: Trophy },
+                { id: "top-100", label: "The PLAZZA 100", icon: Trophy },
                 { id: "trending", label: "Trending", icon: TrendingUp },
                 { id: "fastest", label: "Fastest Growing", icon: BarChart3 },
                 { id: "most-rated", label: "Most Rated", icon: Star },
