@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -227,9 +227,68 @@ export default function LaunchpadPage() {
   const [activeFilter, setActiveFilter] = useState<LaunchFilter>("All");
   const [joinedIds, setJoinedIds] = useState<Record<string, boolean>>({});
   const [upvotedIds, setUpvotedIds] = useState<Record<string, boolean>>({});
+  const [flashingLikeIds, setFlashingLikeIds] = useState<Record<string, boolean>>({});
+  const [communityBonus, setCommunityBonus] = useState<Record<string, number>>({});
   const [selectedLaunch, setSelectedLaunch] = useState<LaunchItem | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const flashTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const channelRef = useRef<BroadcastChannel | null>(null);
+
+  const triggerLikeFlash = (id: string) => {
+    if (flashTimersRef.current[id]) {
+      clearTimeout(flashTimersRef.current[id]);
+    }
+    setFlashingLikeIds((prev) => ({ ...prev, [id]: true }));
+    flashTimersRef.current[id] = setTimeout(() => {
+      setFlashingLikeIds((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }, 750);
+  };
+
+  useEffect(() => {
+    const allIds = [
+      ...TOP_3_ANTICIPATED,
+      ...LAUNCHING_TODAY,
+      ...LAUNCHING_THIS_WEEK,
+      ...LAUNCHING_RISING,
+    ].map((i) => i.id);
+
+    if (typeof BroadcastChannel !== "undefined") {
+      const ch = new BroadcastChannel("plazza_launchpad_likes");
+      channelRef.current = ch;
+      ch.onmessage = (event) => {
+        const { id, delta } = (event.data || {}) as { id?: string; delta?: number };
+        if (!id) return;
+        if (delta && delta > 0) {
+          setCommunityBonus((prev) => ({
+            ...prev,
+            [id]: (prev[id] || 0) + delta,
+          }));
+          triggerLikeFlash(id);
+        }
+      };
+    }
+
+    const pulseTimer = setInterval(() => {
+      const randomId = allIds[Math.floor(Math.random() * allIds.length)];
+      if (!randomId) return;
+      setCommunityBonus((prev) => ({
+        ...prev,
+        [randomId]: (prev[randomId] || 0) + 0.1,
+      }));
+      triggerLikeFlash(randomId);
+    }, 4200);
+
+    return () => {
+      clearInterval(pulseTimer);
+      channelRef.current?.close();
+      Object.values(flashTimersRef.current).forEach(clearTimeout);
+    };
+  }, []);
 
   const toggleJoin = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -238,11 +297,19 @@ export default function LaunchpadPage() {
 
   const toggleUpvote = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    setUpvotedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    const willLike = !upvotedIds[id];
+    setUpvotedIds((prev) => ({ ...prev, [id]: willLike }));
+    if (willLike) {
+      triggerLikeFlash(id);
+      channelRef.current?.postMessage({ id, delta: 0.1 });
+    }
   };
 
   const getAnticipatedLabel = (item: LaunchItem) => {
-    const bonus = (joinedIds[item.id] ? 0.1 : 0) + (upvotedIds[item.id] ? 0.1 : 0);
+    const bonus =
+      (joinedIds[item.id] ? 0.1 : 0) +
+      (upvotedIds[item.id] ? 0.1 : 0) +
+      (communityBonus[item.id] || 0);
     return `${(item.anticipatedK + bonus).toFixed(1)}k`;
   };
 
@@ -305,6 +372,7 @@ export default function LaunchpadPage() {
   const renderLaunchCard = (item: LaunchItem, variant: "standard" | "rising") => {
     const isJoined = Boolean(joinedIds[item.id]);
     const isUpvoted = Boolean(upvotedIds[item.id]);
+    const isFlashing = Boolean(flashingLikeIds[item.id]);
     const fireTier = getFireTier(item.anticipatedK);
 
     return (
@@ -319,21 +387,26 @@ export default function LaunchpadPage() {
             setSelectedLaunch(item);
           }
         }}
-        className="group relative transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform"
+        className={`group relative transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform ${
+          isFlashing ? "animate-launchpad-like-bounce z-20" : ""
+        }`}
       >
         <CardFireAura
           tier={fireTier}
           anticipatedK={
             item.anticipatedK +
             (joinedIds[item.id] ? 0.1 : 0) +
-            (upvotedIds[item.id] ? 0.1 : 0)
+            (upvotedIds[item.id] ? 0.1 : 0) +
+            (communityBonus[item.id] || 0)
           }
           size="card"
         />
 
         <div
-          className={`relative z-10 h-full rounded-[12px] sm:rounded-[15px] border p-2 sm:p-3 flex flex-col justify-between gap-2 sm:gap-2.5 transition-colors duration-300 ${
-            fireTier === "ultra"
+          className={`relative z-10 h-full rounded-[12px] sm:rounded-[15px] border p-2 sm:p-3 flex flex-col justify-between gap-2 sm:gap-2.5 transition-all duration-300 ${
+            isFlashing
+              ? "bg-gradient-to-b from-[#ECFDF5] via-[#D1FAE5] to-[#A7F3D0] border-[#10B981] ring-2 ring-[#34D399]/65 shadow-[0_14px_36px_-8px_rgba(16,185,129,0.55)]"
+              : fireTier === "ultra"
               ? "bg-gradient-to-b from-white via-[#F6FEF9] to-[#ECFDF5] border-[#6EE7B7] group-hover:border-[#10B981]"
               : fireTier === "high"
               ? "bg-gradient-to-b from-white via-[#FFFDF9] to-[#FFF7ED] border-[#FDBA74] group-hover:border-[#F97316]"
@@ -460,27 +533,34 @@ export default function LaunchpadPage() {
   return (
     <div className="min-h-screen bg-[#F7F8FC] text-[#111827] pb-24 md:pb-28">
       <main className="max-w-[1380px] mx-auto px-3 sm:px-4 md:px-7 pt-5 sm:pt-6 space-y-4 sm:space-y-5">
-        {/* Search Bar */}
-        <div className="max-w-md">
-          <div className="relative w-full">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search launches..."
-              className="w-full pl-9 pr-9 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-xs text-[#111827] placeholder:text-[#9CA3AF] shadow-xs focus:outline-none focus:border-[#6D28D9]"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#111827] cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+        {/* Search Bar + Live Activity Indicator */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="w-full max-w-md">
+            <div className="relative w-full">
+              <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search launches..."
+                className="w-full pl-9 pr-9 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-xs text-[#111827] placeholder:text-[#9CA3AF] shadow-xs focus:outline-none focus:border-[#6D28D9]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-xs font-semibold text-[#15803D] shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+            <span>Live Launchpad</span>
           </div>
         </div>
 
@@ -562,6 +642,7 @@ export default function LaunchpadPage() {
 
                 const isJoined = Boolean(joinedIds[item.id]);
                 const isUpvoted = Boolean(upvotedIds[item.id]);
+                const isFlashing = Boolean(flashingLikeIds[item.id]);
                 const podiumFireTier = getFireTier(item.anticipatedK);
 
                 return (
@@ -576,21 +657,34 @@ export default function LaunchpadPage() {
                         setSelectedLaunch(item);
                       }
                     }}
-                    style={{ animationDelay: `${((rank ?? 1) - 1) * 0.6}s` }}
-                    className="animate-launchpad-float group relative hover:-translate-y-2.5 hover:scale-[1.03] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform"
+                    style={
+                      isFlashing
+                        ? undefined
+                        : { animationDelay: `${((rank ?? 1) - 1) * 0.6}s` }
+                    }
+                    className={`${
+                      isFlashing
+                        ? "animate-launchpad-like-bounce z-20"
+                        : "animate-launchpad-float"
+                    } group relative hover:-translate-y-2.5 hover:scale-[1.03] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform`}
                   >
                     <CardFireAura
                       tier={podiumFireTier}
                       anticipatedK={
                         item.anticipatedK +
                         (joinedIds[item.id] ? 0.1 : 0) +
-                        (upvotedIds[item.id] ? 0.1 : 0)
+                        (upvotedIds[item.id] ? 0.1 : 0) +
+                        (communityBonus[item.id] || 0)
                       }
                       size="podium"
                     />
 
                     <div
-                      className={`relative z-10 h-full rounded-[12px] sm:rounded-[16px] border px-1.5 py-2.5 sm:p-4 flex flex-col items-center text-center shadow-[0_10px_28px_-8px_rgba(15,23,42,0.32)] ${cardStyle}`}
+                      className={`relative z-10 h-full rounded-[12px] sm:rounded-[16px] border px-1.5 py-2.5 sm:p-4 flex flex-col items-center text-center shadow-[0_10px_28px_-8px_rgba(15,23,42,0.32)] transition-all duration-300 ${
+                        isFlashing
+                          ? "bg-gradient-to-b from-[#ECFDF5] via-[#D1FAE5] to-[#A7F3D0] border-[#10B981] ring-2 ring-[#34D399]/70 shadow-[0_14px_36px_-8px_rgba(16,185,129,0.6)]"
+                          : cardStyle
+                      }`}
                     >
                       {/* Rank Badge */}
                       <span

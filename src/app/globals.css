@@ -381,10 +381,34 @@ body {
   will-change: transform, opacity;
 }
 
+@keyframes launchpad-like-bounce {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    transform: translate3d(0, -10px, 0) scale(1.045);
+  }
+  55% {
+    transform: translate3d(0, 2px, 0) scale(0.99);
+  }
+  75% {
+    transform: translate3d(0, -4px, 0) scale(1.015);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-launchpad-like-bounce {
+  animation: launchpad-like-bounce 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fire-lick-a,
   .animate-fire-lick-b,
-  .animate-fire-ember {
+  .animate-fire-ember,
+  .animate-launchpad-like-bounce {
     animation: none;
   }
 }
