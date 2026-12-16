@@ -244,13 +244,30 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         createdAt: new Date().toISOString(),
       };
-      setInstantNotifications((prev) => [entry, ...prev].slice(0, 30));
+      setInstantNotifications((prev) => {
+        const next = [entry, ...prev].slice(0, 30);
+        try {
+          localStorage.setItem("plazza_instant_notifs_v1", JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
     },
     []
   );
 
   const markNotificationRead = useCallback((id: string) => {
-    setReadNotificationIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setReadNotificationIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try {
+        localStorage.setItem("plazza_read_notifs_v1", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
   }, []);
 
   const notifications = useMemo<AppNotification[]>(() => {
@@ -323,7 +340,13 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
   );
 
   const markAllNotificationsRead = useCallback(() => {
-    setReadNotificationIds(notifications.map((n) => n.id));
+    const allIds = notifications.map((n) => n.id);
+    setReadNotificationIds(allIds);
+    try {
+      localStorage.setItem("plazza_read_notifs_v1", JSON.stringify(allIds));
+    } catch {
+      // ignore
+    }
   }, [notifications]);
 
   const toggleTheatreTheme = useCallback(() => {
@@ -408,6 +431,16 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       if (a11yRaw) {
         const parsedA11y = JSON.parse(a11yRaw);
         setAccessibility({ ...DEFAULT_ACCESSIBILITY, ...parsedA11y });
+      }
+      const instantNotifRaw = localStorage.getItem("plazza_instant_notifs_v1");
+      if (instantNotifRaw) {
+        const parsedNotifs = JSON.parse(instantNotifRaw);
+        if (Array.isArray(parsedNotifs)) setInstantNotifications(parsedNotifs);
+      }
+      const readNotifRaw = localStorage.getItem("plazza_read_notifs_v1");
+      if (readNotifRaw) {
+        const parsedRead = JSON.parse(readNotifRaw);
+        if (Array.isArray(parsedRead)) setReadNotificationIds(parsedRead);
       }
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
