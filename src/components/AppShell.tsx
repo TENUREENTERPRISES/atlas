@@ -502,16 +502,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
 
                 <Link
-                  href="/launchpad"
+                  href="/profile?tab=Projects"
                   onClick={() => setIslandExpanded(false)}
                   className="flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-[#F5F3FF] hover:bg-[#EDE9FE] text-xs font-semibold text-[#6D28D9] text-center transition-colors"
                 >
                   <Rocket className="w-3.5 h-3.5" />
-                  <span>Plazza Launchpad</span>
+                  <span>Project</span>
                 </Link>
 
                 <Link
-                  href="/auth"
+                  href="/profile?tab=Settings"
                   onClick={() => setIslandExpanded(false)}
                   className="block w-full py-2 px-3 rounded-xl bg-[#EEF2FF] hover:bg-[#D2E3FC] text-xs font-semibold text-[#1D4ED8] text-center transition-colors"
                 >

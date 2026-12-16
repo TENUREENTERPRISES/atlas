@@ -248,6 +248,21 @@ export default function ProfilePage() {
   }, [subSpendInput]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const tabParam = new URLSearchParams(window.location.search).get("tab");
+    if (
+      tabParam === "Overview" ||
+      tabParam === "Projects" ||
+      tabParam === "Activity" ||
+      tabParam === "Saved" ||
+      tabParam === "Analytics" ||
+      tabParam === "Settings"
+    ) {
+      setActiveTab(tabParam);
+    }
+  }, []);
+
+  useEffect(() => {
     if (currentUser) {
       setDisplayName(currentUser.displayName);
       setHandle(`@${currentUser.username}`);
