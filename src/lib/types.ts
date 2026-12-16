@@ -35,6 +35,8 @@ export interface Profile {
   followersCount: number;
   followingCount: number;
   location?: string;
+  previousJobs?: { appName: string; role: string; summary: string }[];
+  savedGames?: { name: string; genre: string; platform: string }[];
 }
 
 export interface Product {
