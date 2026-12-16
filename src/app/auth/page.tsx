@@ -17,6 +17,12 @@ export default function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const getNextPath = (fallback: string) => {
+    if (typeof window === "undefined") return fallback;
+    const next = new URLSearchParams(window.location.search).get("next");
+    return next && next.startsWith("/") ? next : fallback;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -24,11 +30,11 @@ export default function AuthPage() {
     if (mode === "signin") {
       const res = await signInWithEmail(email, password);
       if (res.error) setError(res.error);
-      else router.push("/profile");
+      else router.push(getNextPath("/profile"));
     } else {
       const res = await signUpWithEmail(email, password, displayName, username);
       if (res.error) setError(res.error);
-      else router.push("/profile");
+      else router.push(getNextPath("/profile"));
     }
     setLoading(false);
   };
@@ -156,7 +162,7 @@ export default function AuthPage() {
                 type="button"
                 onClick={() => {
                   signInDemo("user");
-                  router.push("/profile");
+                  router.push(getNextPath("/profile"));
                 }}
                 className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-xs font-semibold text-[#202124]"
               >

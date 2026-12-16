@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Video,
   Trophy,
@@ -36,8 +36,18 @@ const ISLAND_NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { currentUser, toastMessage, isSupabaseLive, theatreTheme } = useAtlas();
+  const router = useRouter();
+  const { currentUser, isHydrated, toastMessage, isSupabaseLive, theatreTheme } = useAtlas();
   const [islandExpanded, setIslandExpanded] = useState(false);
+
+  const isPublicRoute =
+    pathname === "/" || pathname === "/auth" || pathname.startsWith("/auth/");
+
+  useEffect(() => {
+    if (isHydrated && !currentUser && !isPublicRoute) {
+      router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [isHydrated, currentUser, isPublicRoute, pathname, router]);
 
   const routeTabIndex = ISLAND_NAV.findIndex((item) => item.href === pathname);
   const isMainTabRoute = routeTabIndex !== -1;
@@ -147,6 +157,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       body.style.overscrollBehavior = prevBodyOverscroll;
     };
   }, [pathname, isFeed]);
+
+  if (!isPublicRoute && (!isHydrated || !currentUser)) {
+    return (
+      <div className="min-h-screen bg-[#F8F9FA] text-[#202124] flex items-center justify-center px-4">
+        <div className="w-full max-w-sm rounded-3xl bg-white border border-[#E6E8EE] p-7 text-center space-y-4 shadow-sm">
+          <AtlasLogo size="md" className="mx-auto" />
+          <div className="space-y-1">
+            <h1 className="text-lg font-bold text-[#111827]">
+              Sign in to continue
+            </h1>
+            <p className="text-xs text-[#6B7280]">
+              Create an account or sign in to explore PLAZZA beyond the home page.
+            </p>
+          </div>
+          <Link
+            href={`/auth?next=${encodeURIComponent(pathname)}`}
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors"
+          >
+            <LogIn className="w-4 h-4" />
+            <span>Sign In / Create Account</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

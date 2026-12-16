@@ -64,6 +64,7 @@ export interface AppNotification {
 interface AtlasContextValue {
   currentUser: Profile | null;
   currentEmail: string | null;
+  isHydrated: boolean;
   isSupabaseLive: boolean;
   products: Product[];
   videos: VideoShowcase[];
@@ -242,8 +243,9 @@ const SEED_VIDEO_IDS = new Set(SEED_VIDEOS.map((v) => v.id));
 const SEED_REVIEW_IDS = new Set(SEED_REVIEWS.map((r) => r.id));
 
 export function AtlasProvider({ children }: { children: React.ReactNode }) {
-  const [currentUser, setCurrentUser] = useState<Profile | null>(SEED_PROFILES[6]); // Elena Vance default demo user
+  const [currentUser, setCurrentUser] = useState<Profile | null>(null);
   const [currentEmail, setCurrentEmail] = useState<string | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
   const [videos, setVideos] = useState<VideoShowcase[]>(SEED_VIDEOS);
   const [profiles, setProfiles] = useState<Profile[]>(SEED_PROFILES);
@@ -518,6 +520,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      setIsHydrated(true);
     }
   }, []);
 
@@ -1417,6 +1421,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       value={{
         currentUser,
         currentEmail,
+        isHydrated,
         isSupabaseLive,
         products,
         videos,
