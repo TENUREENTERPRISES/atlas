@@ -10,8 +10,7 @@ import {
   Globe,
   Sparkles,
   CheckCircle2,
-  Lock,
-  Unlock,
+  Trophy,
   Rocket,
   Play,
   ArrowUpRight,
@@ -26,51 +25,33 @@ import { Category } from "@/lib/types";
 type AdFormat = "video" | "magazine" | "combined";
 type PricingModel = "Free app" | "Freemium" | "Paid" | "Subscription";
 
-interface SpendTier {
-  id: string;
-  minSpend: number;
-  name: string;
-  tagline: string;
-  perks: string[];
-}
+const QUICK_AMOUNTS = [0, 250, 1000, 5000, 10000, 25000];
 
-const SPEND_TIERS: SpendTier[] = [
-  {
-    id: "basic",
-    minSpend: 250,
-    name: "Basic Listing",
-    tagline: "Essential visibility across PLAZZA discovery feeds.",
-    perks: ["Standard Theatre rotation", "Category directory card"],
-  },
-  {
-    id: "boosted",
-    minSpend: 1000,
-    name: "Boosted Placement",
-    tagline: "Higher feed frequency and regional targeting.",
-    perks: ["Priority feed rotation", "Audience category boost"],
-  },
-  {
-    id: "featured",
-    minSpend: 5000,
-    name: "Featured Badge & Priority",
-    tagline: "Official Featured badge with top-of-feed priority.",
-    perks: ["Featured badge on all cards", "Top 3 feed slot priority"],
-  },
-  {
-    id: "premium",
-    minSpend: 10000,
-    name: "Premium Homepage Exposure",
-    tagline: "Homepage spotlight and PLAZZA Magazines feature spread.",
-    perks: ["Homepage hero pin", "Full-bleed Magazine spread"],
-  },
-  {
-    id: "elite",
-    minSpend: 25000,
-    name: "Elite Category Takeover",
-    tagline: "Total category dominance across Theatre, Rankings & Magazines.",
-    perks: ["100% category takeover", "Global launch blast & concierge"],
-  },
-];
+function getLeaderboardPlacement(spend: number) {
+  if (spend <= 0) {
+    return {
+      categoryRank: null as number | null,
+      worldRank: null as number | null,
+      categoryLabel: "Standard Directory",
+      worldLabel: "Unranked",
+    };
+  }
+  const categoryRank =
+    spend >= 10000
+      ? 1
+      : Math.max(1, Math.round(45 * Math.exp(-spend / 2600)));
+  const worldRank =
+    spend >= 25000
+      ? 1
+      : Math.max(1, Math.round(100 * Math.exp(-spend / 6200)));
+
+  return {
+    categoryRank,
+    worldRank,
+    categoryLabel: `#${categoryRank}`,
+    worldLabel: `#${worldRank}`,
+  };
+}
 
 const PRICING_OPTIONS: PricingModel[] = [
   "Free app",
@@ -180,15 +161,11 @@ export default function CampaignCreatorPage() {
     setMediaFileName(null);
   };
 
-  const activeTier = useMemo(() => {
-    let current: SpendTier | null = null;
-    for (const tier of SPEND_TIERS) {
-      if (monthlySpend >= tier.minSpend) current = tier;
-    }
-    return current;
-  }, [monthlySpend]);
+  const placement = useMemo(
+    () => getLeaderboardPlacement(monthlySpend),
+    [monthlySpend]
+  );
 
-  const activeTierLabel = activeTier ? activeTier.name : "Free Listing";
   const sliderValue = Math.min(25000, Math.max(0, monthlySpend));
   const sliderPct = (sliderValue / 25000) * 100;
 
@@ -232,26 +209,34 @@ export default function CampaignCreatorPage() {
                   : adFormat === "video"
                   ? "PLAZZA Theatre"
                   : "PLAZZA Magazines"}
-              </span>{" "}
-              under the <strong>{activeTierLabel}</strong> tier.
+              </span>
+              .
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-left rounded-2xl bg-[#F4F8FF] border border-[#DCE7FB] p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left rounded-2xl bg-[#F4F8FF] border border-[#DCE7FB] p-4">
             <div>
               <div className="text-xs font-medium text-[#64748B]">
                 Monthly Subscription
               </div>
-              <div className="text-lg font-bold text-[#0B1426]">
+              <div className="text-base font-bold text-[#0B1426]">
                 £{monthlySpend.toLocaleString()} / mo
               </div>
             </div>
             <div>
               <div className="text-xs font-medium text-[#64748B]">
-                Selected Tier
+                In {category}
               </div>
-              <div className="text-base font-bold text-[#1D4ED8] truncate">
-                {activeTierLabel}
+              <div className="text-base font-bold text-[#1D4ED8]">
+                {placement.categoryLabel}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-medium text-[#64748B]">
+                In the World
+              </div>
+              <div className="text-base font-bold text-[#9333EA]">
+                {placement.worldLabel}
               </div>
             </div>
           </div>
@@ -1008,9 +993,17 @@ export default function CampaignCreatorPage() {
                     / month
                   </span>
                 </div>
-                <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-bold">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Unlocked: {activeTierLabel}</span>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-bold">
+                    <Trophy className="w-3.5 h-3.5" />
+                    <span>
+                      {category}: {placement.categoryLabel}
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3E8FF] text-[#7E22CE] text-xs font-bold">
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>World: {placement.worldLabel}</span>
+                  </span>
                 </div>
               </div>
 
@@ -1059,107 +1052,79 @@ export default function CampaignCreatorPage() {
                 />
               </div>
 
-              {/* Quick-Select Tier Jump Buttons */}
+              {/* Quick-Select Amount Buttons */}
               <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-1">
-                {SPEND_TIERS.map((tier) => {
-                  const unlocked = monthlySpend >= tier.minSpend;
-                  const isCurrent = activeTier?.id === tier.id;
+                {QUICK_AMOUNTS.map((amt) => {
+                  const isCurrent = monthlySpend === amt;
                   return (
                     <button
-                      key={tier.id}
+                      key={amt}
                       type="button"
-                      onClick={() => setMonthlySpend(tier.minSpend)}
+                      onClick={() => setMonthlySpend(amt)}
                       className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                         isCurrent
                           ? "bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-sm"
-                          : unlocked
-                          ? "bg-[#EEF2FF] text-[#1D4ED8] border-[#1D4ED8]/25"
-                          : "bg-[#F8FAFD] text-[#64748B] border-[#E2E8F0] hover:text-[#0B1426]"
+                          : "bg-[#F8FAFD] text-[#475569] border-[#E2E8F0] hover:border-[#1D4ED8]/40 hover:text-[#0B1426]"
                       }`}
                     >
-                      £{tier.minSpend.toLocaleString()}/mo
+                      £{amt.toLocaleString()}/mo
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Progressive Unlockable Tier Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {SPEND_TIERS.map((tier) => {
-                const unlocked = monthlySpend >= tier.minSpend;
-                const isCurrent = activeTier?.id === tier.id;
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    onClick={() => setMonthlySpend(tier.minSpend)}
-                    className={`text-left rounded-2xl p-4 border transition-[transform,background-color,border-color,opacity] duration-200 will-change-transform cursor-pointer ${
-                      isCurrent
-                        ? "bg-gradient-to-br from-[#0B1426] to-[#13294B] text-white border-[#1D4ED8] shadow-[0_14px_32px_-10px_rgba(29,78,216,0.4)] -translate-y-0.5"
-                        : unlocked
-                        ? "bg-[#F4F8FF] text-[#0B1426] border-[#1D4ED8]/35"
-                        : "bg-[#F8FAFD] text-[#64748B] border-[#E2E8F0] opacity-80 hover:opacity-100"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span
-                        className={`text-xs font-bold ${
-                          isCurrent
-                            ? "text-[#38BDF8]"
-                            : unlocked
-                            ? "text-[#1D4ED8]"
-                            : "text-[#64748B]"
-                        }`}
-                      >
-                        £{tier.minSpend.toLocaleString()}/mo
-                      </span>
-                      {unlocked ? (
-                        <Unlock
-                          className={`w-4 h-4 ${
-                            isCurrent ? "text-[#4ADE80]" : "text-[#1D4ED8]"
-                          }`}
-                        />
-                      ) : (
-                        <Lock className="w-4 h-4 text-[#94A3B8]" />
-                      )}
-                    </div>
+            {/* Live Leaderboard Placement Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-2xl p-5 bg-[#F4F8FF] border border-[#DCE7FB] flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8]">
+                    <Trophy className="w-4 h-4" />
+                    <span>Category Leaderboard</span>
+                  </div>
+                  <div className="text-sm font-semibold text-[#0B1426]">
+                    Your rank in {category}
+                  </div>
+                  <p className="text-xs text-[#475569]">
+                    {placement.categoryRank
+                      ? `Places ${productName || "your app"} at #${placement.categoryRank} in ${category}.`
+                      : `Listed in the standard ${category} directory.`}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-[#1D4ED8]">
+                    {placement.categoryRank ? `#${placement.categoryRank}` : "—"}
+                  </div>
+                  <div className="text-xs font-semibold text-[#64748B]">
+                    {placement.categoryRank ? `in ${category}` : "Standard"}
+                  </div>
+                </div>
+              </div>
 
-                    <div className="text-sm font-bold leading-snug">
-                      {tier.name}
-                    </div>
-                    <p
-                      className={`text-xs mt-1 leading-snug ${
-                        isCurrent ? "text-slate-300" : "text-[#64748B]"
-                      }`}
-                    >
-                      {tier.tagline}
-                    </p>
-
-                    <ul className="mt-3 space-y-1.5">
-                      {tier.perks.map((perk) => (
-                        <li
-                          key={perk}
-                          className={`flex items-center gap-1.5 text-xs ${
-                            isCurrent ? "text-slate-200" : "text-[#475569]"
-                          }`}
-                        >
-                          <CheckCircle2
-                            className={`w-3.5 h-3.5 shrink-0 ${
-                              isCurrent
-                                ? "text-[#4ADE80]"
-                                : unlocked
-                                ? "text-[#1D4ED8]"
-                                : "text-[#CBD5E1]"
-                            }`}
-                          />
-                          <span>{perk}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </button>
-                );
-              })}
+              <div className="rounded-2xl p-5 bg-gradient-to-br from-[#0B1426] to-[#13294B] text-white border border-[#1D4ED8]/40 flex items-center justify-between gap-4 shadow-[0_14px_32px_-10px_rgba(29,78,216,0.35)]">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#38BDF8]">
+                    <Globe className="w-4 h-4" />
+                    <span>World Leaderboard · The PLAZZA 100</span>
+                  </div>
+                  <div className="text-sm font-semibold text-white">
+                    Your rank in the World
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    {placement.worldRank
+                      ? `Places ${productName || "your app"} at #${placement.worldRank} worldwide.`
+                      : "Increase above £0/mo to enter The PLAZZA 100."}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-[#00D4FF]">
+                    {placement.worldRank ? `#${placement.worldRank}` : "—"}
+                  </div>
+                  <div className="text-xs font-semibold text-slate-300">
+                    {placement.worldRank ? "in the World" : "Unranked"}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1208,12 +1173,12 @@ export default function CampaignCreatorPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
                   <div className="rounded-2xl bg-white/8 border border-white/12 p-4">
                     <div className="text-xs text-slate-300">
                       Monthly Subscription
                     </div>
-                    <div className="text-2xl font-extrabold mt-0.5">
+                    <div className="text-xl font-extrabold mt-0.5">
                       £{monthlySpend.toLocaleString()}
                       <span className="text-xs font-normal text-slate-300">
                         {" "}
@@ -1223,9 +1188,16 @@ export default function CampaignCreatorPage() {
                   </div>
 
                   <div className="rounded-2xl bg-white/8 border border-white/12 p-4">
-                    <div className="text-xs text-slate-300">Selected Tier</div>
-                    <div className="text-base font-bold text-[#38BDF8] mt-1 truncate">
-                      {activeTierLabel}
+                    <div className="text-xs text-slate-300">In {category}</div>
+                    <div className="text-xl font-extrabold text-[#38BDF8] mt-0.5 truncate">
+                      {placement.categoryLabel}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl bg-white/8 border border-white/12 p-4">
+                    <div className="text-xs text-slate-300">In the World</div>
+                    <div className="text-xl font-extrabold text-[#00D4FF] mt-0.5 truncate">
+                      {placement.worldLabel}
                     </div>
                   </div>
                 </div>
