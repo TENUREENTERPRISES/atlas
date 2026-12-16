@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Video,
@@ -118,6 +118,39 @@ export default function CampaignCreatorPage() {
 
   // Stage 3: Launch State
   const [launchedId, setLaunchedId] = useState<string | null>(null);
+  const [activeStage, setActiveStage] = useState<1 | 2 | 3>(1);
+  const stage1Ref = useRef<HTMLElement | null>(null);
+  const stage2Ref = useRef<HTMLElement | null>(null);
+  const stage3Ref = useRef<HTMLElement | null>(null);
+
+  const scrollToStage = (stage: 1 | 2 | 3) => {
+    setActiveStage(stage);
+    const el =
+      stage === 1
+        ? stage1Ref.current
+        : stage === 2
+        ? stage2Ref.current
+        : stage3Ref.current;
+    if (!el) return;
+    let parent = el.parentElement;
+    while (parent) {
+      const style = window.getComputedStyle(parent);
+      const canScroll =
+        (style.overflowY === "auto" || style.overflowY === "scroll") &&
+        parent.scrollHeight > parent.clientHeight;
+      if (canScroll) {
+        const top =
+          el.getBoundingClientRect().top -
+          parent.getBoundingClientRect().top +
+          parent.scrollTop -
+          24;
+        parent.scrollTo({ top, behavior: "smooth" });
+        return;
+      }
+      parent = parent.parentElement;
+    }
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   useEffect(() => {
     if (adFormat === "video") setPreviewTab("theatre");
@@ -271,63 +304,36 @@ export default function CampaignCreatorPage() {
             <div className="flex items-center gap-2 text-xs font-semibold overflow-x-auto no-scrollbar pb-1">
               {(
                 [
-                  { id: "stage-1", num: 1, label: "App Details", primary: true },
-                  { id: "stage-2", num: 2, label: "Subscription", primary: false },
-                  { id: "stage-3", num: 3, label: "Launch", primary: false },
+                  { id: "stage-1", num: 1, label: "App Details" },
+                  { id: "stage-2", num: 2, label: "Subscription" },
+                  { id: "stage-3", num: 3, label: "Launch" },
                 ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    const el = document.getElementById(tab.id);
-                    if (!el) return;
-                    let parent = el.parentElement;
-                    while (parent) {
-                      const style = window.getComputedStyle(parent);
-                      const canScroll =
-                        (style.overflowY === "auto" ||
-                          style.overflowY === "scroll") &&
-                        parent.scrollHeight > parent.clientHeight;
-                      if (canScroll) {
-                        const top =
-                          el.getBoundingClientRect().top -
-                          parent.getBoundingClientRect().top +
-                          parent.scrollTop -
-                          24;
-                        parent.scrollTo({ top, behavior: "smooth" });
-                        return;
-                      }
-                      parent = parent.parentElement;
-                    }
-                    const scroller =
-                      document.scrollingElement || document.documentElement;
-                    const top =
-                      el.getBoundingClientRect().top +
-                      (scroller.scrollTop || window.scrollY) -
-                      24;
-                    scroller.scrollTo({ top, behavior: "smooth" });
-                    document.body.scrollTo({ top, behavior: "smooth" });
-                    window.scrollTo({ top, behavior: "smooth" });
-                  }}
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
-                    tab.primary
-                      ? "bg-[#0B1426] text-white hover:bg-[#13294B]"
-                      : "bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#1D4ED8]/40 hover:bg-[#F8FAFF]"
-                  }`}
-                >
-                  <span
-                    className={`w-5 h-5 rounded-full text-xs flex items-center justify-center ${
-                      tab.primary
-                        ? "bg-[#1D4ED8] text-white"
-                        : "bg-[#EEF2FF] text-[#1D4ED8]"
+              ).map((tab) => {
+                const isActive = activeStage === tab.num;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => scrollToStage(tab.num)}
+                    className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-[#0B1426] text-white hover:bg-[#13294B]"
+                        : "bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#1D4ED8]/40 hover:bg-[#F8FAFF]"
                     }`}
                   >
-                    {tab.num}
-                  </span>
-                  <span>{tab.label}</span>
-                </button>
-              ))}
+                    <span
+                      className={`w-5 h-5 rounded-full text-xs flex items-center justify-center ${
+                        isActive
+                          ? "bg-[#1D4ED8] text-white"
+                          : "bg-[#EEF2FF] text-[#1D4ED8]"
+                      }`}
+                    >
+                      {tab.num}
+                    </span>
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -340,7 +346,7 @@ export default function CampaignCreatorPage() {
         {/* ============================================================
             STAGE 1: APP / WEBSITE DETAILS & MEDIA
            ============================================================ */}
-        <section id="stage-1" className="scroll-mt-6 space-y-5">
+        <section ref={stage1Ref} id="stage-1" className="scroll-mt-6 space-y-5">
           <div className="flex items-center gap-3">
             <span className="w-7 h-7 rounded-full bg-[#0B1426] text-white text-xs font-bold flex items-center justify-center">
               1
@@ -971,7 +977,7 @@ export default function CampaignCreatorPage() {
         {/* ============================================================
             STAGE 2: MONTHLY SUBSCRIPTION BUDGET (NO UPPER LIMIT, NO DURATION, NO EST NUMBERS)
            ============================================================ */}
-        <section id="stage-2" className="scroll-mt-6 space-y-5">
+        <section ref={stage2Ref} id="stage-2" className="scroll-mt-6 space-y-5">
           <div className="flex items-center gap-3">
             <span className="w-7 h-7 rounded-full bg-[#0B1426] text-white text-xs font-bold flex items-center justify-center">
               2
@@ -1160,7 +1166,7 @@ export default function CampaignCreatorPage() {
         {/* ============================================================
             STAGE 3: LAUNCH CAMPAIGN
            ============================================================ */}
-        <section id="stage-3" className="scroll-mt-6 space-y-5">
+        <section ref={stage3Ref} id="stage-3" className="scroll-mt-6 space-y-5">
           <div className="flex items-center gap-3">
             <span className="w-7 h-7 rounded-full bg-[#0B1426] text-white text-xs font-bold flex items-center justify-center">
               3
