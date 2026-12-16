@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BarChart2,
-  Bell,
   Calendar,
   Check,
   CheckCircle2,
@@ -23,7 +22,6 @@ import {
   Zap,
   ExternalLink,
 } from "lucide-react";
-import { AtlasLogo } from "@/components/AtlasLogo";
 import { LaunchpadAppIcon } from "@/components/LaunchpadIcons";
 import {
   LAUNCHING_RISING,
@@ -231,7 +229,6 @@ export default function LaunchpadPage() {
   const [upvotedIds, setUpvotedIds] = useState<Record<string, boolean>>({});
   const [selectedLaunch, setSelectedLaunch] = useState<LaunchItem | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const toggleJoin = (id: string, e?: React.MouseEvent) => {
@@ -462,96 +459,31 @@ export default function LaunchpadPage() {
 
   return (
     <div className="min-h-screen bg-[#F7F8FC] text-[#111827] pb-24 md:pb-28">
-      {/* Top Plazza Navigation Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#ECEEF4]">
-        <div className="max-w-[1380px] mx-auto px-4 md:px-7 h-14 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <AtlasLogo size="sm" />
-            <span className="text-[19px] font-bold tracking-[-0.03em] text-[#111827]">
-              Plazza
-            </span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-6 text-[13.5px] font-medium text-[#4B5563]">
-            <Link href="/theatre" className="hover:text-[#111827] transition-colors">
-              Discover
-            </Link>
-            <Link href="/magazines" className="hover:text-[#111827] transition-colors">
-              Showcase
-            </Link>
-            <Link href="/rankings" className="hover:text-[#111827] transition-colors">
-              Rankings
-            </Link>
-            <Link
-              href="/launchpad"
-              className="px-3.5 py-1.5 rounded-full bg-[#EFEAFF] text-[#6D28D9] font-semibold"
-            >
-              Launchpad
-            </Link>
-            <Link href="/advertise" className="hover:text-[#111827] transition-colors">
-              Advertise
-            </Link>
-            <Link href="/submit" className="hover:text-[#111827] transition-colors">
-              Developers
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            {searchOpen ? (
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F4F6] border border-[#E5E7EB]">
-                <Search className="w-3.5 h-3.5 text-[#6B7280]" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search launches..."
-                  autoFocus
-                  className="w-32 sm:w-44 bg-transparent text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSearchOpen(false);
-                  }}
-                  aria-label="Close search"
-                  className="text-[#6B7280] hover:text-[#111827] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
+      <main className="max-w-[1380px] mx-auto px-3 sm:px-4 md:px-7 pt-5 sm:pt-6 space-y-4 sm:space-y-5">
+        {/* Search Bar */}
+        <div className="max-w-md">
+          <div className="relative w-full">
+            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search launches..."
+              className="w-full pl-9 pr-9 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-xs text-[#111827] placeholder:text-[#9CA3AF] shadow-xs focus:outline-none focus:border-[#6D28D9]"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchOpen(true)}
-                aria-label="Search launches"
-                className="w-8 h-8 rounded-full flex items-center justify-center text-[#4B5563] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#111827] cursor-pointer"
               >
-                <Search className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => setCalendarOpen(true)}
-              aria-label="Upcoming launch alerts"
-              className="relative w-8 h-8 rounded-full flex items-center justify-center text-[#4B5563] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#6D28D9] ring-2 ring-white" />
-            </button>
-
-            <Link
-              href="/profile"
-              className="w-8 h-8 rounded-full bg-[#0F172A] text-white text-[11px] font-bold flex items-center justify-center shadow-xs hover:bg-[#1E293B] transition-colors"
-            >
-              OL
-            </Link>
           </div>
         </div>
-      </header>
 
-      <main className="max-w-[1380px] mx-auto px-3 sm:px-4 md:px-7 pt-3 sm:pt-4 space-y-4 sm:space-y-5">
         {/* Top 3 Most Anticipated Banner */}
         <section
           aria-label="Top 3 Most Anticipated"
