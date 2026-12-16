@@ -1046,9 +1046,9 @@ export default function CampaignCreatorPage() {
                   onChange={(e) => setMonthlySpend(Number(e.target.value))}
                   aria-label="Monthly subscription slider"
                   style={{
-                    background: `linear-gradient(to right, #9333EA 0%, #1D4ED8 ${sliderPct}%, #E2E8F0 ${sliderPct}%, #E2E8F0 100%)`,
+                    background: `linear-gradient(to right, #0B1426 0%, #13294B ${sliderPct}%, #E2E8F0 ${sliderPct}%, #E2E8F0 100%)`,
                   }}
-                  className="w-full h-3 rounded-full appearance-none cursor-pointer accent-[#1D4ED8]"
+                  className="w-full h-3 rounded-full appearance-none cursor-pointer accent-[#0B1426]"
                 />
               </div>
 
