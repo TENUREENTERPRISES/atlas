@@ -113,8 +113,8 @@ export default function CampaignCreatorPage() {
   const [mediaFileName, setMediaFileName] = useState<string | null>(null);
   const [previewTab, setPreviewTab] = useState<"theatre" | "magazine">("theatre");
 
-  // Stage 2: Monthly Subscription Amount (no upper limit)
-  const [monthlySpend, setMonthlySpend] = useState<number>(5000);
+  // Stage 2: Monthly Subscription Amount (starts at £250, can go to £0, no upper limit)
+  const [monthlySpend, setMonthlySpend] = useState<number>(250);
 
   // Stage 3: Launch State
   const [launchedId, setLaunchedId] = useState<string | null>(null);
@@ -181,15 +181,16 @@ export default function CampaignCreatorPage() {
   };
 
   const activeTier = useMemo(() => {
-    let current = SPEND_TIERS[0];
+    let current: SpendTier | null = null;
     for (const tier of SPEND_TIERS) {
       if (monthlySpend >= tier.minSpend) current = tier;
     }
     return current;
   }, [monthlySpend]);
 
-  const sliderValue = Math.min(25000, Math.max(250, monthlySpend));
-  const sliderPct = ((sliderValue - 250) / (25000 - 250)) * 100;
+  const activeTierLabel = activeTier ? activeTier.name : "Free Listing";
+  const sliderValue = Math.min(25000, Math.max(0, monthlySpend));
+  const sliderPct = (sliderValue / 25000) * 100;
 
   const displayUrl = (websiteUrl || iosStoreUrl || "https://appfinder.com").replace(
     /^https?:\/\//,
@@ -232,7 +233,7 @@ export default function CampaignCreatorPage() {
                   ? "PLAZZA Theatre"
                   : "PLAZZA Magazines"}
               </span>{" "}
-              under the <strong>{activeTier.name}</strong> tier.
+              under the <strong>{activeTierLabel}</strong> tier.
             </p>
           </div>
 
@@ -250,7 +251,7 @@ export default function CampaignCreatorPage() {
                 Selected Tier
               </div>
               <div className="text-base font-bold text-[#1D4ED8] truncate">
-                {activeTier.name}
+                {activeTierLabel}
               </div>
             </div>
           </div>
@@ -1009,7 +1010,7 @@ export default function CampaignCreatorPage() {
                 </div>
                 <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-bold">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Unlocked: {activeTier.name}</span>
+                  <span>Unlocked: {activeTierLabel}</span>
                 </div>
               </div>
 
@@ -1027,7 +1028,7 @@ export default function CampaignCreatorPage() {
                   <input
                     id="custom-subscription-amount"
                     type="number"
-                    min={1}
+                    min={0}
                     step="any"
                     value={monthlySpend}
                     onChange={(e) => {
@@ -1045,9 +1046,9 @@ export default function CampaignCreatorPage() {
               <div className="relative py-2">
                 <input
                   type="range"
-                  min={250}
+                  min={0}
                   max={25000}
-                  step={250}
+                  step={50}
                   value={sliderValue}
                   onChange={(e) => setMonthlySpend(Number(e.target.value))}
                   aria-label="Monthly subscription slider"
@@ -1062,7 +1063,7 @@ export default function CampaignCreatorPage() {
               <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-1">
                 {SPEND_TIERS.map((tier) => {
                   const unlocked = monthlySpend >= tier.minSpend;
-                  const isCurrent = activeTier.id === tier.id;
+                  const isCurrent = activeTier?.id === tier.id;
                   return (
                     <button
                       key={tier.id}
@@ -1087,7 +1088,7 @@ export default function CampaignCreatorPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {SPEND_TIERS.map((tier) => {
                 const unlocked = monthlySpend >= tier.minSpend;
-                const isCurrent = activeTier.id === tier.id;
+                const isCurrent = activeTier?.id === tier.id;
                 return (
                   <button
                     key={tier.id}
@@ -1224,7 +1225,7 @@ export default function CampaignCreatorPage() {
                   <div className="rounded-2xl bg-white/8 border border-white/12 p-4">
                     <div className="text-xs text-slate-300">Selected Tier</div>
                     <div className="text-base font-bold text-[#38BDF8] mt-1 truncate">
-                      {activeTier.name}
+                      {activeTierLabel}
                     </div>
                   </div>
                 </div>
