@@ -54,7 +54,7 @@ export default function RootLayout({
       lang="en"
       className={`h-full antialiased ${geist.variable} ${geistMono.variable} ${montserrat.variable}`}
     >
-      <body className="min-h-full bg-[#060608] md:bg-[#F8F9FA] text-[#202124] font-sans selection:bg-[#1D4ED8]/20 selection:text-[#202124]">
+      <body className="min-h-full bg-[#060608] md:bg-[#F8F9FA] text-[#202124] font-sans font-semibold selection:bg-[#1D4ED8]/20 selection:text-[#202124]">
         <AtlasProvider>
           <AppShell>{children}</AppShell>
         </AtlasProvider>

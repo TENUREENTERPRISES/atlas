@@ -216,7 +216,7 @@ export default function CampaignCreatorPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left rounded-2xl bg-[#F4F8FF] border border-[#DCE7FB] p-4">
             <div>
-              <div className="text-xs font-medium text-[#64748B]">
+              <div className="text-xs font-semibold text-[#64748B]">
                 Monthly Subscription
               </div>
               <div className="text-base font-bold text-[#0B1426]">
@@ -224,7 +224,7 @@ export default function CampaignCreatorPage() {
               </div>
             </div>
             <div>
-              <div className="text-xs font-medium text-[#64748B]">
+              <div className="text-xs font-semibold text-[#64748B]">
                 In {category}
               </div>
               <div className="text-base font-bold text-[#1D4ED8]">
@@ -232,7 +232,7 @@ export default function CampaignCreatorPage() {
               </div>
             </div>
             <div>
-              <div className="text-xs font-medium text-[#64748B]">
+              <div className="text-xs font-semibold text-[#64748B]">
                 In the World
               </div>
               <div className="text-base font-bold text-[#9333EA]">
@@ -301,14 +301,14 @@ export default function CampaignCreatorPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => scrollToStage(tab.num)}
-                    className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
+                    className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:scale-[0.97] will-change-transform cursor-pointer ${
                       isActive
-                        ? "bg-[#0B1426] text-white hover:bg-[#13294B]"
+                        ? "bg-[#0B1426] text-white hover:bg-[#13294B] shadow-sm"
                         : "bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#1D4ED8]/40 hover:bg-[#F8FAFF]"
                     }`}
                   >
                     <span
-                      className={`w-5 h-5 rounded-full text-xs flex items-center justify-center ${
+                      className={`w-5 h-5 rounded-full text-xs flex items-center justify-center transition-colors duration-300 ${
                         isActive
                           ? "bg-[#1D4ED8] text-white"
                           : "bg-[#EEF2FF] text-[#1D4ED8]"
@@ -387,7 +387,7 @@ export default function CampaignCreatorPage() {
                         key={opt.id}
                         type="button"
                         onClick={() => setAdFormat(opt.id)}
-                        className={`relative text-left p-3.5 rounded-2xl border transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer ${
+                        className={`relative text-left p-3.5 rounded-2xl border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:scale-[0.98] will-change-transform cursor-pointer ${
                           active
                             ? "bg-[#0B1426] text-white border-[#0B1426] shadow-[0_10px_24px_-8px_rgba(11,20,38,0.45)]"
                             : "bg-[#F8FAFD] text-[#0B1426] border-[#E2E8F0] hover:bg-white hover:border-[#1D4ED8]/40"
@@ -989,7 +989,7 @@ export default function CampaignCreatorPage() {
                   <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0B1426]">
                     £{monthlySpend.toLocaleString()}
                   </span>
-                  <span className="text-sm font-medium text-[#64748B]">
+                  <span className="text-sm font-semibold text-[#64748B]">
                     / month
                   </span>
                 </div>
@@ -1061,7 +1061,7 @@ export default function CampaignCreatorPage() {
                       key={amt}
                       type="button"
                       onClick={() => setMonthlySpend(amt)}
-                      className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                      className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:scale-[0.97] will-change-transform cursor-pointer ${
                         isCurrent
                           ? "bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-sm"
                           : "bg-[#F8FAFD] text-[#475569] border-[#E2E8F0] hover:border-[#1D4ED8]/40 hover:text-[#0B1426]"
@@ -1076,7 +1076,7 @@ export default function CampaignCreatorPage() {
 
             {/* Live Leaderboard Placement Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-2xl p-5 bg-[#F4F8FF] border border-[#DCE7FB] flex items-center justify-between gap-4">
+              <div className="rounded-2xl p-5 bg-[#F4F8FF] border border-[#DCE7FB] flex items-center justify-between gap-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(29,78,216,0.2)] will-change-transform">
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8]">
                     <Trophy className="w-4 h-4" />
@@ -1092,7 +1092,7 @@ export default function CampaignCreatorPage() {
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-[#1D4ED8]">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-[#1D4ED8] transition-all duration-300">
                     {placement.categoryRank ? `#${placement.categoryRank}` : "—"}
                   </div>
                   <div className="text-xs font-semibold text-[#64748B]">
@@ -1101,7 +1101,7 @@ export default function CampaignCreatorPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl p-5 bg-gradient-to-br from-[#0B1426] to-[#13294B] text-white border border-[#1D4ED8]/40 flex items-center justify-between gap-4 shadow-[0_14px_32px_-10px_rgba(29,78,216,0.35)]">
+              <div className="rounded-2xl p-5 bg-gradient-to-br from-[#0B1426] to-[#13294B] text-white border border-[#1D4ED8]/40 flex items-center justify-between gap-4 shadow-[0_14px_32px_-10px_rgba(29,78,216,0.35)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-10px_rgba(29,78,216,0.5)] will-change-transform">
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#38BDF8]">
                     <Globe className="w-4 h-4" />
@@ -1117,7 +1117,7 @@ export default function CampaignCreatorPage() {
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-[#00D4FF]">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-[#00D4FF] transition-all duration-300">
                     {placement.worldRank ? `#${placement.worldRank}` : "—"}
                   </div>
                   <div className="text-xs font-semibold text-slate-300">
@@ -1180,7 +1180,7 @@ export default function CampaignCreatorPage() {
                     </div>
                     <div className="text-xl font-extrabold mt-0.5">
                       £{monthlySpend.toLocaleString()}
-                      <span className="text-xs font-normal text-slate-300">
+                      <span className="text-xs font-semibold text-slate-300">
                         {" "}
                         / mo
                       </span>
@@ -1214,7 +1214,7 @@ export default function CampaignCreatorPage() {
 
                 <button
                   type="submit"
-                  className="w-full py-4 px-6 rounded-full bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] hover:opacity-95 active:scale-[0.98] text-white font-bold text-base shadow-[0_14px_34px_-6px_rgba(29,78,216,0.65)] transition-[transform,opacity] duration-150 inline-flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="w-full py-4 px-6 rounded-full bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.98] text-white font-bold text-base shadow-[0_14px_34px_-6px_rgba(29,78,216,0.65)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform inline-flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <Rocket className="w-5 h-5" />
                   <span>Launch on PLAZZA</span>

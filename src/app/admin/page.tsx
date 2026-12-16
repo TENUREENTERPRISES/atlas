@@ -49,7 +49,7 @@ export default function AdminDashboardPage() {
           </div>
           <Link
             href="/rankings"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#DADCE0] text-xs font-medium text-[#202124] hover:bg-[#F1F3F4]"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#DADCE0] text-xs font-semibold text-[#202124] hover:bg-[#F1F3F4]"
           >
             <span>View Live Rankings</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -155,7 +155,7 @@ export default function AdminDashboardPage() {
                         <span className="text-xs uppercase px-2 py-0.5 rounded bg-[#F1F3F4] text-[#5F6368]">
                           {product.type}
                         </span>
-                        <span className="text-xs uppercase px-2 py-0.5 rounded bg-[#EEF2FF] text-[#1D4ED8] font-medium">
+                        <span className="text-xs uppercase px-2 py-0.5 rounded bg-[#EEF2FF] text-[#1D4ED8] font-semibold">
                           {product.category}
                         </span>
                       </div>
@@ -212,7 +212,7 @@ export default function AdminDashboardPage() {
                 {campaigns.map((camp) => (
                   <tr key={camp.id} className="hover:bg-[#F8F9FA]">
                     <td className="py-3.5 px-5">
-                      <div className="font-medium text-[#202124]">
+                      <div className="font-semibold text-[#202124]">
                         {camp.productName}
                       </div>
                       <div className="text-xs text-[#5F6368]">
@@ -255,7 +255,7 @@ export default function AdminDashboardPage() {
                       ) : (
                         <button
                           onClick={() => updateCampaignStatus(camp.id, "paused")}
-                          className="px-3.5 py-1.5 rounded-full bg-[#F1F3F4] text-[#5F6368] text-xs font-medium hover:text-[#202124]"
+                          className="px-3.5 py-1.5 rounded-full bg-[#F1F3F4] text-[#5F6368] text-xs font-semibold hover:text-[#202124]"
                         >
                           Pause
                         </button>

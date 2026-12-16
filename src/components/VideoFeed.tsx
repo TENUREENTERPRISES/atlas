@@ -738,7 +738,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       </a>
                       <Link
                         href={`/product/${product.slug}`}
-                        className="px-3 md:px-4 py-2 md:py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md text-xs sm:text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0"
+                        className="px-3 md:px-4 py-2 md:py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md text-xs sm:text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0"
                       >
                         Reviews ({formatCount(product.reviewCount)})
                       </Link>

@@ -29,6 +29,7 @@ html,
 body {
   background-color: #f8f9fa;
   color: #202124;
+  font-weight: 600;
   overflow-x: clip;
   overscroll-behavior-x: none;
   -webkit-font-smoothing: antialiased;

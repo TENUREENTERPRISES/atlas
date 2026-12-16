@@ -150,7 +150,7 @@ export default function RaisePage() {
               />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-1.5 text-[13px] font-medium text-[#475569]">
+            <nav className="hidden md:flex items-center gap-1.5 text-[13px] font-semibold text-[#475569]">
               <Link
                 href="/theatre"
                 className="px-3.5 py-1.5 rounded-full hover:text-[#0F172A] hover:bg-white/70 transition-colors"

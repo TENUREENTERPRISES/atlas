@@ -106,7 +106,7 @@ export function CommentDrawer({
           <button
             type="submit"
             disabled={!draft.trim()}
-            className="p-2.5 rounded-full bg-[#1D4ED8] text-white font-medium disabled:opacity-40 hover:bg-[#1E40AF] transition-colors"
+            className="p-2.5 rounded-full bg-[#1D4ED8] text-white font-semibold disabled:opacity-40 hover:bg-[#1E40AF] transition-colors"
             aria-label="Send comment"
           >
             <Send className="w-4 h-4" />

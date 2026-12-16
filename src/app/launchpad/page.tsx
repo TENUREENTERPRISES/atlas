@@ -368,7 +368,7 @@ export default function LaunchpadPage() {
                   <span>+{item.growthPct}%</span>
                 </span>
               ) : (
-                <span className="hidden sm:inline-flex items-center gap-0.5 text-xs font-medium text-[#6B7280] leading-none">
+                <span className="hidden sm:inline-flex items-center gap-0.5 text-xs font-semibold text-[#6B7280] leading-none">
                   <Calendar className="w-2.5 h-2.5 text-[#9CA3AF]" />
                   <span>{item.scheduleLabel}</span>
                 </span>

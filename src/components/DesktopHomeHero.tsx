@@ -386,13 +386,13 @@ export function DesktopHomeHero() {
           </Link>
           <Link
             href="/auth"
-            className="px-5 py-2 rounded-full bg-white/90 border border-[#CBD5E1]/75 text-[13.5px] font-medium text-[#0B0F19] hover:bg-white hover:-translate-y-0.5 hover:border-[#93C5FD]/85 hover:shadow-[0_10px_24px_-6px_rgba(37,99,235,0.22)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-xs"
+            className="px-5 py-2 rounded-full bg-white/90 border border-[#CBD5E1]/75 text-[13.5px] font-semibold text-[#0B0F19] hover:bg-white hover:-translate-y-0.5 hover:border-[#93C5FD]/85 hover:shadow-[0_10px_24px_-6px_rgba(37,99,235,0.22)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-xs"
           >
             Sign In
           </Link>
           <Link
             href="/theatre"
-            className="group relative overflow-hidden px-6 py-2 rounded-full bg-[#080B12] hover:bg-[#131926] text-[13.5px] font-medium text-white hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-6px_rgba(15,23,42,0.48)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-sm"
+            className="group relative overflow-hidden px-6 py-2 rounded-full bg-[#080B12] hover:bg-[#131926] text-[13.5px] font-semibold text-white hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-6px_rgba(15,23,42,0.48)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-sm"
           >
             <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[320%]" />
             <span className="relative">Get Started</span>
@@ -433,7 +433,7 @@ export function DesktopHomeHero() {
         <div className="mt-7 flex items-center justify-center gap-4">
           <Link
             href="/theatre"
-            className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 min-w-[235px] px-8 py-4 rounded-full bg-gradient-to-b from-[#1B2338] via-[#0B1020] to-[#050811] hover:from-[#222D48] hover:via-[#0F172E] hover:to-[#070B18] border border-white/15 text-white text-[15px] font-medium shadow-[0_18px_38px_-6px_rgba(9,15,30,0.58),inset_0_1px_1px_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:scale-[1.025] hover:shadow-[0_24px_48px_-8px_rgba(37,99,235,0.52),0_0_24px_rgba(124,58,237,0.32),inset_0_1px_2px_rgba(255,255,255,0.42)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 min-w-[235px] px-8 py-4 rounded-full bg-gradient-to-b from-[#1B2338] via-[#0B1020] to-[#050811] hover:from-[#222D48] hover:via-[#0F172E] hover:to-[#070B18] border border-white/15 text-white text-[15px] font-semibold shadow-[0_18px_38px_-6px_rgba(9,15,30,0.58),inset_0_1px_1px_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:scale-[1.025] hover:shadow-[0_24px_48px_-8px_rgba(37,99,235,0.52),0_0_24px_rgba(124,58,237,0.32),inset_0_1px_2px_rgba(255,255,255,0.42)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           >
             <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[340%]" />
             <span className="relative">Explore Plazza</span>
@@ -441,7 +441,7 @@ export function DesktopHomeHero() {
           </Link>
           <Link
             href="/submit"
-            className="group relative overflow-hidden inline-flex items-center justify-center min-w-[235px] px-8 py-4 rounded-full bg-white/75 backdrop-blur-md hover:bg-white border border-white hover:border-[#A5B4FC]/80 text-[#0F172A] text-[15px] font-medium shadow-[0_12px_30px_-8px_rgba(99,102,241,0.18),inset_0_1px_2px_rgba(255,255,255,1)] hover:-translate-y-1 hover:scale-[1.025] hover:shadow-[0_20px_42px_-8px_rgba(99,102,241,0.34),0_0_22px_rgba(255,255,255,0.95)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="group relative overflow-hidden inline-flex items-center justify-center min-w-[235px] px-8 py-4 rounded-full bg-white/75 backdrop-blur-md hover:bg-white border border-white hover:border-[#A5B4FC]/80 text-[#0F172A] text-[15px] font-semibold shadow-[0_12px_30px_-8px_rgba(99,102,241,0.18),inset_0_1px_2px_rgba(255,255,255,1)] hover:-translate-y-1 hover:scale-[1.025] hover:shadow-[0_20px_42px_-8px_rgba(99,102,241,0.34),0_0_22px_rgba(255,255,255,0.95)] active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           >
             <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#93C5FD]/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[340%]" />
             <span className="relative">Advertise with Plazza</span>

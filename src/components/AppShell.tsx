@@ -355,7 +355,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 type="button"
                 onClick={() => switchMobileTab(idx)}
-                className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-colors duration-200 ${
+                className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-colors duration-200 ${
                   isFeedDark
                     ? active
                       ? "text-white font-semibold"
@@ -379,7 +379,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-all duration-300 ${
+              className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-all duration-300 ${
                 active ? "text-[#1D4ED8] font-semibold" : "text-[#5F6368]"
               }`}
             >
@@ -395,7 +395,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <Link
           href={currentUser ? "/profile" : "/auth"}
-          className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-all duration-300 ${
+          className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-all duration-300 ${
             isFeedDark
               ? pathname.startsWith("/profile") || pathname.startsWith("/auth")
                 ? "text-white font-semibold"
@@ -523,7 +523,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={targetHref}
                   href={targetHref}
-                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
                     active
                       ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#0EA5E9] text-white font-semibold shadow-[0_4px_14px_rgba(29,78,216,0.38)]"
                       : "text-[#5F6368] hover:text-[#202124] hover:bg-black/[0.05]"
@@ -560,7 +560,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={targetHref}
                   href={targetHref}
-                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
                     active
                       ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#0EA5E9] text-white font-semibold shadow-[0_4px_14px_rgba(29,78,216,0.38)]"
                       : "text-[#5F6368] hover:text-[#202124] hover:bg-black/[0.05]"

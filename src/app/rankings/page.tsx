@@ -537,7 +537,7 @@ export default function RankingsPage() {
                         {item.name}
                       </h2>
                       <span
-                        className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                           isFirst
                             ? "bg-white/20 text-white"
                             : "bg-[#F1F5F9] text-[#475569]"
@@ -609,7 +609,7 @@ export default function RankingsPage() {
                     <h2 className="text-lg font-bold text-[#0F172A] truncate">
                       {podium2.name}
                     </h2>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-medium">
+                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-semibold">
                       {podium2.category}
                     </span>
                     <div className="mt-2.5 flex items-center gap-2 text-xs">
@@ -717,7 +717,7 @@ export default function RankingsPage() {
                     <h2 className="text-lg font-bold text-[#0F172A] truncate">
                       {podium3.name}
                     </h2>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-medium">
+                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-semibold">
                       {podium3.category}
                     </span>
                     <div className="mt-2.5 flex items-center gap-2 text-xs">
@@ -777,7 +777,7 @@ export default function RankingsPage() {
           </div>
 
           <div className="flex items-center gap-2.5 ml-auto">
-            <span className="text-xs text-[#64748B] font-medium">
+            <span className="text-xs text-[#64748B] font-semibold">
               Showing {gridItems.length > 0 ? 4 + safePage * pageSize : 0} –{" "}
               {Math.min(filteredList.length, 3 + (safePage + 1) * pageSize)} of{" "}
               {filteredList.length}

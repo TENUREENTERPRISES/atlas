@@ -32,7 +32,7 @@ export function MobileHomeHero() {
         </div>
 
         {/* Eyebrow */}
-        <div className="text-xs font-medium tracking-[0.22em] text-[#374151] uppercase mb-3">
+        <div className="text-xs font-semibold tracking-[0.22em] text-[#374151] uppercase mb-3">
           APPS &nbsp;•&nbsp; WEBSITES &nbsp;•&nbsp; DIGITAL PRODUCTS
         </div>
 

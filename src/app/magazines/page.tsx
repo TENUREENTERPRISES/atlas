@@ -251,7 +251,7 @@ export default function MagazinesPage() {
                         )}
                         <span>{spread.badgeLabel}</span>
                       </span>
-                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-white/90">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/90">
                         {spread.category}
                       </span>
                     </div>
@@ -324,7 +324,7 @@ export default function MagazinesPage() {
                       {spread.features.map((feat, idx) => (
                         <span
                           key={feat}
-                          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 border border-white/15 text-xs sm:text-xs font-medium text-white/95 ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 border border-white/15 text-xs sm:text-xs font-semibold text-white/95 ${
                             idx >= 3 ? "hidden sm:inline-flex" : ""
                           }`}
                         >

@@ -181,7 +181,7 @@ export default function ProfilePage() {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-[13.5px] font-medium text-[#4B5563]">
+          <nav className="hidden md:flex items-center gap-6 text-[13.5px] font-semibold text-[#4B5563]">
             <Link href="/theatre" className="hover:text-[#111827] transition-colors">
               Discover
             </Link>
@@ -281,7 +281,7 @@ export default function ProfilePage() {
                   <PurpleVerifiedBadge />
                 </div>
 
-                <div className="text-[12.5px] text-[#CBD5E1] font-medium">
+                <div className="text-[12.5px] text-[#CBD5E1] font-semibold">
                   {handle}
                 </div>
 
@@ -485,7 +485,7 @@ export default function ProfilePage() {
                             <span>{likesText}k</span>
                           </button>
 
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7280]">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B7280]">
                             <Eye className="w-3.5 h-3.5 text-[#9CA3AF]" />
                             <span>{proj.views}</span>
                           </span>
@@ -692,7 +692,7 @@ export default function ProfilePage() {
                   href="https://tenure.global"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between py-1 text-[12.5px] font-medium text-[#111827] hover:text-[#6D28D9] transition-colors"
+                  className="flex items-center justify-between py-1 text-[12.5px] font-semibold text-[#111827] hover:text-[#6D28D9] transition-colors"
                 >
                   <span className="inline-flex items-center gap-2">
                     <Link2 className="w-3.5 h-3.5 text-[#6B7280]" />
@@ -705,7 +705,7 @@ export default function ProfilePage() {
                   href="https://github.com/olilodge"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between py-1 text-[12.5px] font-medium text-[#111827] hover:text-[#6D28D9] transition-colors"
+                  className="flex items-center justify-between py-1 text-[12.5px] font-semibold text-[#111827] hover:text-[#6D28D9] transition-colors"
                 >
                   <span className="inline-flex items-center gap-2">
                     <Code2 className="w-3.5 h-3.5 text-[#6B7280]" />
@@ -718,7 +718,7 @@ export default function ProfilePage() {
                   href="https://linkedin.com/in/olilodge"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between py-1 text-[12.5px] font-medium text-[#111827] hover:text-[#6D28D9] transition-colors"
+                  className="flex items-center justify-between py-1 text-[12.5px] font-semibold text-[#111827] hover:text-[#6D28D9] transition-colors"
                 >
                   <span className="inline-flex items-center gap-2">
                     <span className="w-3.5 h-3.5 rounded-[3px] bg-[#111827] text-white text-xs font-extrabold flex items-center justify-center">

@@ -135,7 +135,7 @@ export default function ProductProfilePage() {
               </a>
               <button
                 onClick={() => toggleSave(product.id)}
-                className={`inline-flex items-center gap-2 px-5 py-3 rounded-full border text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 px-5 py-3 rounded-full border text-sm font-semibold transition-colors ${
                   isSaved
                     ? "bg-[#EEF2FF] border-[#1D4ED8]/40 text-[#1D4ED8]"
                     : "bg-white border-[#DADCE0] text-[#202124] hover:bg-[#F1F3F4]"
@@ -199,7 +199,7 @@ export default function ProductProfilePage() {
               <div className="pt-4 border-t border-[#E8EAED] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
                   <span className="text-[#5F6368] block mb-1">Pricing Model</span>
-                  <span className="text-[#202124] font-medium">{product.pricing}</span>
+                  <span className="text-[#202124] font-semibold">{product.pricing}</span>
                 </div>
                 <div>
                   <span className="text-[#5F6368] block mb-1">Supported Platforms</span>
@@ -282,7 +282,7 @@ export default function ProductProfilePage() {
                   <div className="text-xs font-mono uppercase tracking-wider text-[#38BDF8]">
                     Featured Showcase
                   </div>
-                  <div className="text-xs font-medium text-white mt-0.5">
+                  <div className="text-xs font-semibold text-white mt-0.5">
                     {video.title}
                   </div>
                 </div>
@@ -305,7 +305,7 @@ export default function ProductProfilePage() {
               className="p-5 rounded-2xl google-card space-y-4"
             >
               <div>
-                <label className="text-xs font-medium text-[#5F6368] block mb-2">
+                <label className="text-xs font-semibold text-[#5F6368] block mb-2">
                   Rating
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -329,7 +329,7 @@ export default function ProductProfilePage() {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-medium text-[#5F6368] block mb-1.5">
+                <label className="text-xs font-semibold text-[#5F6368] block mb-1.5">
                   Headline
                 </label>
                 <input
@@ -342,7 +342,7 @@ export default function ProductProfilePage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#5F6368] block mb-1.5">
+                <label className="text-xs font-semibold text-[#5F6368] block mb-1.5">
                   Detailed Review
                 </label>
                 <textarea
