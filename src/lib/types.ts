@@ -69,7 +69,16 @@ export interface Product {
   platforms: string[];
   accentColor: string;
   ctaText?: string;
+  subscription?: ProductSubscription;
   createdAt: string;
+}
+
+export interface ProductSubscription {
+  monthlySpend: number;
+  nextBillingDate: string;
+  pendingMonthlySpend?: number;
+  pendingBillingDate?: string;
+  lastBilledDate?: string;
 }
 
 export interface VideoShowcase {

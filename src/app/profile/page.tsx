@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -9,15 +9,20 @@ import {
   BarChart3,
   Bell,
   Bookmark,
+  Calendar,
   Check,
   Code2,
+  CreditCard,
   Crown,
   ExternalLink,
   Eye,
   Flame,
+  Globe,
   Info,
   Layers,
   Link2,
+  LogIn,
+  LogOut,
   MapPin,
   Pencil,
   Rocket,
@@ -33,6 +38,7 @@ import { AtlasLogo } from "@/components/AtlasLogo";
 import { LaunchpadAppIcon } from "@/components/LaunchpadIcons";
 import { useAtlas } from "@/components/AtlasProvider";
 import { LaunchIconKey } from "@/lib/launchpad-data";
+import { Product } from "@/lib/types";
 
 type ProfileTab =
   | "Overview"
@@ -132,19 +138,75 @@ function PurpleVerifiedBadge() {
 }
 
 export default function ProfilePage() {
-  const { products, savedProductIds, toggleSave } = useAtlas();
+  const {
+    currentUser,
+    products,
+    savedProductIds,
+    toggleSave,
+    signOut,
+    updateProfile,
+    updateProductSubscription,
+  } = useAtlas();
   const [activeTab, setActiveTab] = useState<ProfileTab>("Overview");
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
   const [editOpen, setEditOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  const [displayName, setDisplayName] = useState("Oli Lodge");
-  const [handle, setHandle] = useState("@olilodge");
-  const [role, setRole] = useState("Founder, Developer & Builder");
-  const [location, setLocation] = useState("Essex, UK");
-  const [bio, setBio] = useState(
-    "Builder, founder and product creator. I launch products, explore new ideas and share them on Plazza."
+  const [displayName, setDisplayName] = useState(
+    currentUser?.displayName || "Guest Member"
   );
+  const [handle, setHandle] = useState(
+    currentUser ? `@${currentUser.username}` : "@guest"
+  );
+  const [role, setRole] = useState("Founder, Developer & Builder");
+  const [location, setLocation] = useState(
+    currentUser?.location || "United Kingdom"
+  );
+  const [bio, setBio] = useState(
+    currentUser?.bio ||
+      "Builder, founder and product creator. I launch products, explore new ideas and share them on Plazza."
+  );
+
+  const [editingSubProduct, setEditingSubProduct] = useState<Product | null>(
+    null
+  );
+  const [subSpendInput, setSubSpendInput] = useState<number>(250);
+  const [subDateInput, setSubDateInput] = useState<string>("");
+
+  useEffect(() => {
+    if (currentUser) {
+      setDisplayName(currentUser.displayName);
+      setHandle(`@${currentUser.username}`);
+      if (currentUser.location) setLocation(currentUser.location);
+      if (currentUser.bio) setBio(currentUser.bio);
+    }
+  }, [currentUser]);
+
+  const ownedProducts = currentUser
+    ? products.filter(
+        (p) =>
+          p.developerId === currentUser.id ||
+          p.developerUsername === currentUser.username
+      )
+    : [];
+
+  const openSubscriptionEditor = (prod: Product) => {
+    const defaultDate = new Date();
+    defaultDate.setDate(defaultDate.getDate() + 30);
+    const fallbackDate = defaultDate.toISOString().slice(0, 10);
+    const currentSub = prod.subscription;
+    setEditingSubProduct(prod);
+    setSubSpendInput(
+      currentSub?.pendingMonthlySpend ??
+        currentSub?.monthlySpend ??
+        (prod.isSponsored ? 250 : 0)
+    );
+    setSubDateInput(
+      currentSub?.pendingBillingDate ??
+        currentSub?.nextBillingDate ??
+        fallbackDate
+    );
+  };
 
   const savedProducts = products.filter((p) => savedProductIds.includes(p.id));
 
@@ -219,10 +281,10 @@ export default function ProfilePage() {
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#7C3AED] ring-2 ring-white" />
             </Link>
             <Link
-              href="/profile"
+              href={currentUser ? "/profile" : "/auth"}
               className="w-8 h-8 rounded-full bg-[#0F172A] text-white text-xs font-bold flex items-center justify-center shadow-xs ring-2 ring-[#EDE9FE]"
             >
-              OL
+              {currentUser?.avatarInitials || "PL"}
             </Link>
           </div>
         </div>
@@ -264,12 +326,12 @@ export default function ProfilePage() {
           </svg>
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-            {/* Left: Glowing OL Avatar + Identity + Stats */}
+            {/* Left: Glowing Avatar + Identity + Stats */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-6">
-              {/* Glowing Circular OL Avatar */}
+              {/* Glowing Circular Avatar */}
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#090B18] border-[2.5px] border-[#C4B5FD] shadow-[0_0_28px_rgba(167,139,250,0.75),inset_0_0_18px_rgba(139,92,246,0.4)] flex items-center justify-center shrink-0">
                 <span className="text-2xl sm:text-[30px] font-bold tracking-tight text-white">
-                  OL
+                  {currentUser?.avatarInitials || "PL"}
                 </span>
               </div>
 
@@ -297,28 +359,30 @@ export default function ProfilePage() {
                 <div className="pt-2 flex flex-wrap items-center gap-5 sm:gap-7">
                   <div>
                     <div className="text-[15px] font-extrabold text-white leading-tight">
-                      24
+                      {ownedProducts.length}
                     </div>
-                    <div className="text-xs text-[#CBD5E1]">Launches</div>
+                    <div className="text-xs text-[#CBD5E1]">My Apps</div>
                   </div>
                   <div className="h-6 w-px bg-white/15" />
                   <div>
                     <div className="text-[15px] font-extrabold text-white leading-tight">
-                      168.4k
+                      {ownedProducts
+                        .reduce((acc, p) => acc + p.viewsCount, 0)
+                        .toLocaleString()}
                     </div>
-                    <div className="text-xs text-[#CBD5E1]">Total Views</div>
+                    <div className="text-xs text-[#CBD5E1]">App Views</div>
                   </div>
                   <div className="h-6 w-px bg-white/15" />
                   <div>
                     <div className="text-[15px] font-extrabold text-white leading-tight">
-                      12.9k
+                      {(currentUser?.followersCount ?? 0).toLocaleString()}
                     </div>
                     <div className="text-xs text-[#CBD5E1]">Followers</div>
                   </div>
                   <div className="h-6 w-px bg-white/15" />
                   <div>
                     <div className="text-[15px] font-extrabold text-white leading-tight">
-                      427
+                      {(currentUser?.followingCount ?? 0).toLocaleString()}
                     </div>
                     <div className="text-xs text-[#CBD5E1]">Following</div>
                   </div>
@@ -326,16 +390,36 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Right: Edit Profile + Share */}
-            <div className="flex items-center gap-2.5 self-start md:self-center">
-              <button
-                type="button"
-                onClick={() => setEditOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/20 text-white text-[12.5px] font-semibold backdrop-blur-sm transition-colors cursor-pointer"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                <span>Edit Profile</span>
-              </button>
+            {/* Right: Edit Profile + Sign In/Out + Share */}
+            <div className="flex flex-wrap items-center gap-2.5 self-start md:self-center">
+              {currentUser ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setEditOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/20 text-white text-[12.5px] font-semibold backdrop-blur-sm transition-colors cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Edit Profile</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => signOut()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.1] hover:bg-rose-500/30 border border-white/20 text-white text-[12.5px] font-semibold backdrop-blur-sm transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href="/auth"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[12.5px] font-semibold shadow-sm transition-colors"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Sign In / Create Account</span>
+                </Link>
+              )}
 
               <button
                 type="button"
@@ -380,6 +464,219 @@ export default function ProfilePage() {
                 );
               })}
             </div>
+
+            {/* My Apps & Subscriptions (All Data for User's Own Apps) */}
+            {(activeTab === "Overview" || activeTab === "Projects") && (
+              <section className="bg-white rounded-[18px] border border-[#E6E8EE] shadow-[0_1px_3px_rgba(16,24,40,0.03)] p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-full bg-[#EFEAFF] text-[#6D28D9] flex items-center justify-center shrink-0">
+                      <Rocket className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h2 className="text-[16px] font-bold tracking-[-0.02em] text-[#111827]">
+                        My Apps &amp; Subscriptions ({ownedProducts.length})
+                      </h2>
+                      <p className="text-xs text-[#6B7280]">
+                        All data for your apps, plus subscription &amp; billing date controls.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/advertise"
+                    className="px-3.5 py-1.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold transition-colors"
+                  >
+                    + Add App
+                  </Link>
+                </div>
+
+                {!currentUser ? (
+                  <div className="p-6 rounded-xl bg-[#FAFBFD] border border-[#ECEEF4] text-center space-y-2">
+                    <p className="text-sm font-semibold text-[#111827]">
+                      Sign in to view your apps and subscriptions
+                    </p>
+                    <p className="text-xs text-[#6B7280]">
+                      Your apps, reviews, and billing schedules are saved to your account.
+                    </p>
+                    <Link
+                      href="/auth"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#7C3AED] text-white text-xs font-semibold"
+                    >
+                      Sign In
+                    </Link>
+                  </div>
+                ) : ownedProducts.length === 0 ? (
+                  <div className="p-6 rounded-xl bg-[#FAFBFD] border border-[#ECEEF4] text-center space-y-2">
+                    <p className="text-sm font-semibold text-[#111827]">
+                      No apps launched under this account yet
+                    </p>
+                    <p className="text-xs text-[#6B7280]">
+                      Launch an app on Advertise to track its views, likes, reviews, and custom billing schedule here.
+                    </p>
+                    <Link
+                      href="/advertise"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#7C3AED] text-white text-xs font-semibold"
+                    >
+                      Launch an App
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-3.5">
+                    {ownedProducts.map((prod) => {
+                      const sub = prod.subscription || {
+                        monthlySpend: prod.isSponsored ? 250 : 0,
+                        nextBillingDate: (() => {
+                          const d = new Date();
+                          d.setDate(d.getDate() + 30);
+                          return d.toISOString().slice(0, 10);
+                        })(),
+                      };
+                      const activeSpend = sub.monthlySpend;
+                      const scheduledSpend = sub.pendingMonthlySpend;
+                      const scheduledDate = sub.pendingBillingDate || sub.nextBillingDate;
+
+                      return (
+                        <div
+                          key={prod.id}
+                          className="rounded-2xl border border-[#E6E8EE] bg-[#FAFBFD] p-4 space-y-3"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div className="flex items-start gap-3 min-w-0">
+                              {prod.iconUrl ? (
+                                <img
+                                  src={prod.iconUrl}
+                                  alt={prod.name}
+                                  className="w-12 h-12 rounded-xl object-cover border border-[#E6E8EE] shrink-0"
+                                />
+                              ) : (
+                                <div
+                                  className={`w-12 h-12 rounded-xl ${prod.logoBg} text-white font-bold text-sm flex items-center justify-center shrink-0`}
+                                >
+                                  {prod.logoText}
+                                </div>
+                              )}
+                              <div className="min-w-0 space-y-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <Link
+                                    href={`/product/${prod.slug}`}
+                                    className="text-sm font-bold text-[#111827] hover:text-[#6D28D9]"
+                                  >
+                                    {prod.name}
+                                  </Link>
+                                  <span className="px-2 py-0.5 rounded-full bg-[#EFEAFF] text-[#6D28D9] text-xs font-semibold">
+                                    {prod.category}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#15803D] text-xs font-semibold uppercase">
+                                    {prod.status}
+                                  </span>
+                                </div>
+                                <p className="text-xs font-semibold text-[#4B5563]">
+                                  {prod.tagline}
+                                </p>
+                                <p className="text-xs text-[#6B7280] line-clamp-2">
+                                  {prod.description}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B7280] pt-0.5">
+                                  <span className="inline-flex items-center gap-1">
+                                    <Globe className="w-3.5 h-3.5" />
+                                    {prod.websiteUrl}
+                                  </span>
+                                  <span>Pricing: {prod.pricing}</span>
+                                  <span>Platforms: {prod.platforms.join(", ")}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <Link
+                                href={`/product/${prod.slug}`}
+                                className="px-3 py-1.5 rounded-full bg-white border border-[#E5E7EB] hover:bg-[#F3F4F6] text-xs font-semibold text-[#111827]"
+                              >
+                                App Page
+                              </Link>
+                              <Link
+                                href="/theatre"
+                                className="px-3 py-1.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold"
+                              >
+                                Theatre
+                              </Link>
+                            </div>
+                          </div>
+
+                          {/* App Metrics Grid */}
+                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div className="rounded-xl bg-white border border-[#ECEEF4] p-2.5">
+                              <div className="text-xs text-[#6B7280]">World Rank</div>
+                              <div className="text-sm font-bold text-[#111827]">
+                                #{prod.rankPosition}
+                              </div>
+                            </div>
+                            <div className="rounded-xl bg-white border border-[#ECEEF4] p-2.5">
+                              <div className="text-xs text-[#6B7280]">Rating</div>
+                              <div className="text-sm font-bold text-[#111827]">
+                                {prod.ratingAvg.toFixed(1)} ★ ({prod.reviewCount})
+                              </div>
+                            </div>
+                            <div className="rounded-xl bg-white border border-[#ECEEF4] p-2.5">
+                              <div className="text-xs text-[#6B7280]">Views</div>
+                              <div className="text-sm font-bold text-[#111827]">
+                                {prod.viewsCount.toLocaleString()}
+                              </div>
+                            </div>
+                            <div className="rounded-xl bg-white border border-[#ECEEF4] p-2.5">
+                              <div className="text-xs text-[#6B7280]">Likes</div>
+                              <div className="text-sm font-bold text-[#111827]">
+                                {prod.likesCount.toLocaleString()}
+                              </div>
+                            </div>
+                            <div className="rounded-xl bg-white border border-[#ECEEF4] p-2.5">
+                              <div className="text-xs text-[#6B7280]">Saves</div>
+                              <div className="text-sm font-bold text-[#111827]">
+                                {prod.savesCount.toLocaleString()}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Subscription & Billing Date Customizer */}
+                          <div className="rounded-xl bg-white border border-[#E6E8EE] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="space-y-1">
+                              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#111827]">
+                                <CreditCard className="w-3.5 h-3.5 text-[#6D28D9]" />
+                                <span>
+                                  Current Plan: £{activeSpend.toLocaleString()}/mo
+                                </span>
+                                <span className="text-[#6B7280]">·</span>
+                                <span className="inline-flex items-center gap-1 text-[#4B5563]">
+                                  <Calendar className="w-3.5 h-3.5 text-[#6D28D9]" />
+                                  Next Billing Date: {sub.nextBillingDate}
+                                </span>
+                              </div>
+                              {scheduledSpend !== undefined ? (
+                                <p className="text-xs font-semibold text-[#15803D]">
+                                  Scheduled update: £{scheduledSpend.toLocaleString()}/mo will be charged on {scheduledDate}.
+                                </p>
+                              ) : (
+                                <p className="text-xs text-[#6B7280]">
+                                  You can move your billing date and change pricing for the next cycle — it will only be charged on the new date.
+                                </p>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => openSubscriptionEditor(prod)}
+                              className="px-3.5 py-2 rounded-full bg-[#EFEAFF] hover:bg-[#DDD6FE] text-[#6D28D9] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                            >
+                              Customise Subscription
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
 
             {/* Overview / Projects Tab: Featured Projects */}
             {(activeTab === "Overview" || activeTab === "Projects") && (
@@ -920,10 +1217,116 @@ export default function ProfilePage() {
             <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => setEditOpen(false)}
+                onClick={() => {
+                  updateProfile({
+                    displayName: displayName.trim() || "Member",
+                    username: handle.trim().replace(/^@/, "") || "member",
+                    location: location.trim(),
+                    bio: bio.trim(),
+                  });
+                  setEditOpen(false);
+                }}
                 className="px-4 py-2 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold cursor-pointer"
               >
                 Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Customise Subscription & Billing Date Modal */}
+      {editingSubProduct && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setEditingSubProduct(null)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-[#111827]">
+                  Customise Subscription
+                </h3>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  {editingSubProduct.name} — applies after your current billing cycle
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingSubProduct(null)}
+                aria-label="Close subscription editor"
+                className="w-8 h-8 rounded-full hover:bg-[#F3F4F6] flex items-center justify-center text-[#6B7280] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                  New Billing Date
+                </label>
+                <input
+                  type="date"
+                  value={subDateInput}
+                  onChange={(e) => setSubDateInput(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                  New Monthly Pricing (£ / month)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={subSpendInput}
+                  onChange={(e) =>
+                    setSubSpendInput(Math.max(0, Number(e.target.value) || 0))
+                  }
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                />
+              </div>
+
+              <div className="rounded-xl bg-[#EFEAFF]/60 border border-[#7C3AED]/20 p-3 text-xs text-[#4B5563] leading-relaxed">
+                Your updated pricing of{" "}
+                <strong className="text-[#111827]">
+                  £{subSpendInput.toLocaleString()}/mo
+                </strong>{" "}
+                will only be charged on{" "}
+                <strong className="text-[#111827]">
+                  {subDateInput || "your new billing date"}
+                </strong>
+                . Nothing is charged today.
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditingSubProduct(null)}
+                className="px-4 py-2 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#374151] text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!subDateInput) return;
+                  updateProductSubscription(editingSubProduct.id, {
+                    nextBillingDate: subDateInput,
+                    monthlySpend: subSpendInput,
+                  });
+                  setEditingSubProduct(null);
+                }}
+                className="px-4 py-2 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold cursor-pointer"
+              >
+                Save Schedule
               </button>
             </div>
           </div>

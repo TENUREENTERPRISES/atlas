@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import {
   Product,
+  ProductSubscription,
   Profile,
   RaiseIdea,
   Review,
@@ -48,6 +49,7 @@ interface AtlasContextValue {
     username: string
   ) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
+  updateProfile: (updates: Partial<Pick<Profile, "displayName" | "username" | "bio" | "location">>) => void;
   toggleLike: (videoId: string) => void;
   toggleSave: (productId: string) => void;
   toggleFollow: (profileId: string) => void;
@@ -75,7 +77,13 @@ interface AtlasContextValue {
     accentColor?: string;
     ctaText?: string;
     rankPosition?: number;
+    monthlySpend?: number;
+    nextBillingDate?: string;
   }) => Product;
+  updateProductSubscription: (
+    productId: string,
+    updates: { nextBillingDate: string; monthlySpend: number }
+  ) => void;
   moderateProduct: (productId: string, status: "approved" | "rejected") => void;
   createCampaign: (data: {
     productName: string;
@@ -102,9 +110,52 @@ interface AtlasContextValue {
 const AtlasContext = createContext<AtlasContextValue | null>(null);
 
 const STORAGE_KEY = "atlas_platform_state_v1";
+const ACCOUNTS_STORAGE_KEY = "plazza_accounts_v1";
+
+interface StoredAccount {
+  email: string;
+  password: string;
+  profile: Profile;
+  customProducts?: Product[];
+  customVideos?: VideoShowcase[];
+  customReviews?: Review[];
+  subscriptionOverrides?: Record<string, ProductSubscription>;
+  likedVideoIds?: string[];
+  savedProductIds?: string[];
+  followedProfileIds?: string[];
+  reviewVotes?: Record<string, "helpful" | "not_helpful">;
+}
+
+function getDefaultNextBillingDate(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 30);
+  return d.toISOString().slice(0, 10);
+}
+
+function readAccounts(): Record<string, StoredAccount> {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, StoredAccount>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeAccounts(accounts: Record<string, StoredAccount>) {
+  try {
+    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+  } catch {
+    // ignore
+  }
+}
+
+const SEED_PRODUCT_IDS = new Set(SEED_PRODUCTS.map((p) => p.id));
+const SEED_VIDEO_IDS = new Set(SEED_VIDEOS.map((v) => v.id));
+const SEED_REVIEW_IDS = new Set(SEED_REVIEWS.map((r) => r.id));
 
 export function AtlasProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<Profile | null>(SEED_PROFILES[6]); // Elena Vance default demo user
+  const [currentEmail, setCurrentEmail] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
   const [videos, setVideos] = useState<VideoShowcase[]>(SEED_VIDEOS);
   const [profiles, setProfiles] = useState<Profile[]>(SEED_PROFILES);
@@ -121,6 +172,9 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
   ]);
   const [reviewVotes, setReviewVotes] = useState<
     Record<string, "helpful" | "not_helpful">
+  >({});
+  const [subscriptionOverrides, setSubscriptionOverrides] = useState<
+    Record<string, ProductSubscription>
   >({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [theatreTheme, setTheatreTheme] = useState<"dark" | "light">("dark");
@@ -145,7 +199,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     }, 3000);
   }, []);
 
-  // Hydrate persisted local engagement state
+  // Hydrate persisted local engagement & account state
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -156,6 +210,26 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         if (parsed.followedProfileIds) setFollowedProfileIds(parsed.followedProfileIds);
         if (parsed.reviewVotes) setReviewVotes(parsed.reviewVotes);
         if (parsed.currentUser !== undefined) setCurrentUser(parsed.currentUser);
+        if (parsed.currentEmail !== undefined) setCurrentEmail(parsed.currentEmail);
+        const subOverrides: Record<string, ProductSubscription> =
+          parsed.subscriptionOverrides || {};
+        setSubscriptionOverrides(subOverrides);
+
+        if (Array.isArray(parsed.customProducts) || Object.keys(subOverrides).length > 0) {
+          const customProds: Product[] = Array.isArray(parsed.customProducts)
+            ? parsed.customProducts
+            : [];
+          const merged = [...customProds, ...SEED_PRODUCTS].map((p) =>
+            subOverrides[p.id] ? { ...p, subscription: subOverrides[p.id] } : p
+          );
+          setProducts(merged);
+        }
+        if (Array.isArray(parsed.customVideos) && parsed.customVideos.length > 0) {
+          setVideos([...parsed.customVideos, ...SEED_VIDEOS]);
+        }
+        if (Array.isArray(parsed.customReviews) && parsed.customReviews.length > 0) {
+          setReviews([...parsed.customReviews, ...SEED_REVIEWS]);
+        }
       }
       const savedTheme = localStorage.getItem("atlas_theatre_theme");
       if (savedTheme === "light" || savedTheme === "dark") {
@@ -199,25 +273,126 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       followedProfileIds?: string[];
       reviewVotes?: Record<string, "helpful" | "not_helpful">;
       currentUser?: Profile | null;
+      currentEmail?: string | null;
+      customProducts?: Product[];
+      customVideos?: VideoShowcase[];
+      customReviews?: Review[];
+      subscriptionOverrides?: Record<string, ProductSubscription>;
     }) => {
       try {
-        const current = {
-          likedVideoIds,
-          savedProductIds,
-          followedProfileIds,
-          reviewVotes,
-          currentUser,
-          ...next,
+        const curCustomProducts =
+          next.customProducts ?? products.filter((p) => !SEED_PRODUCT_IDS.has(p.id));
+        const curCustomVideos =
+          next.customVideos ?? videos.filter((v) => !SEED_VIDEO_IDS.has(v.id));
+        const curCustomReviews =
+          next.customReviews ?? reviews.filter((r) => !SEED_REVIEW_IDS.has(r.id));
+        const curSubOverrides = next.subscriptionOverrides ?? subscriptionOverrides;
+        const curLiked = next.likedVideoIds ?? likedVideoIds;
+        const curSaved = next.savedProductIds ?? savedProductIds;
+        const curFollowed = next.followedProfileIds ?? followedProfileIds;
+        const curVotes = next.reviewVotes ?? reviewVotes;
+        const curUser = next.currentUser !== undefined ? next.currentUser : currentUser;
+        const curEmail =
+          next.currentEmail !== undefined ? next.currentEmail : currentEmail;
+
+        const payload = {
+          likedVideoIds: curLiked,
+          savedProductIds: curSaved,
+          followedProfileIds: curFollowed,
+          reviewVotes: curVotes,
+          currentUser: curUser,
+          currentEmail: curEmail,
+          customProducts: curCustomProducts,
+          customVideos: curCustomVideos,
+          customReviews: curCustomReviews,
+          subscriptionOverrides: curSubOverrides,
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+        if (curEmail && curUser) {
+          const accounts = readAccounts();
+          const existing = accounts[curEmail];
+          if (existing) {
+            accounts[curEmail] = {
+              ...existing,
+              profile: curUser,
+              customProducts: curCustomProducts,
+              customVideos: curCustomVideos,
+              customReviews: curCustomReviews,
+              subscriptionOverrides: curSubOverrides,
+              likedVideoIds: curLiked,
+              savedProductIds: curSaved,
+              followedProfileIds: curFollowed,
+              reviewVotes: curVotes,
+            };
+            writeAccounts(accounts);
+          }
+        }
       } catch {
         // ignore
       }
     },
-    [likedVideoIds, savedProductIds, followedProfileIds, reviewVotes, currentUser]
+    [
+      likedVideoIds,
+      savedProductIds,
+      followedProfileIds,
+      reviewVotes,
+      currentUser,
+      currentEmail,
+      products,
+      videos,
+      reviews,
+      subscriptionOverrides,
+    ]
   );
 
+  const restoreAccount = (account: StoredAccount) => {
+    const subOverrides = account.subscriptionOverrides || {};
+    const customProds = account.customProducts || [];
+    const customVids = account.customVideos || [];
+    const customRevs = account.customReviews || [];
+    const nextLiked = account.likedVideoIds || ["vid-1"];
+    const nextSaved = account.savedProductIds || [];
+    const nextFollowed = account.followedProfileIds || [];
+    const nextVotes = account.reviewVotes || {};
+
+    setCurrentUser(account.profile);
+    setCurrentEmail(account.email);
+    setSubscriptionOverrides(subOverrides);
+    setProducts(
+      [...customProds, ...SEED_PRODUCTS].map((p) =>
+        subOverrides[p.id] ? { ...p, subscription: subOverrides[p.id] } : p
+      )
+    );
+    setVideos([...customVids, ...SEED_VIDEOS]);
+    setReviews([...customRevs, ...SEED_REVIEWS]);
+    setLikedVideoIds(nextLiked);
+    setSavedProductIds(nextSaved);
+    setFollowedProfileIds(nextFollowed);
+    setReviewVotes(nextVotes);
+
+    persist({
+      currentUser: account.profile,
+      currentEmail: account.email,
+      customProducts: customProds,
+      customVideos: customVids,
+      customReviews: customRevs,
+      subscriptionOverrides: subOverrides,
+      likedVideoIds: nextLiked,
+      savedProductIds: nextSaved,
+      followedProfileIds: nextFollowed,
+      reviewVotes: nextVotes,
+    });
+  };
+
   const signInDemo = (role: "user" | "developer" | "admin" = "user") => {
+    const demoEmail = `demo_${role}@plazza.app`;
+    const accounts = readAccounts();
+    if (accounts[demoEmail]) {
+      restoreAccount(accounts[demoEmail]);
+      showToast(`Signed in as ${accounts[demoEmail].profile.displayName}`);
+      return;
+    }
     const demo: Profile = {
       id: role === "admin" ? "prof-admin" : "prof-demo",
       username: role === "admin" ? "atlas_editor" : "elena_vance",
@@ -236,15 +411,43 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       followingCount: followedProfileIds.length,
       location: "New York, NY",
     };
+    accounts[demoEmail] = {
+      email: demoEmail,
+      password: "",
+      profile: demo,
+      customProducts: products.filter((p) => !SEED_PRODUCT_IDS.has(p.id)),
+      customVideos: videos.filter((v) => !SEED_VIDEO_IDS.has(v.id)),
+      customReviews: reviews.filter((r) => !SEED_REVIEW_IDS.has(r.id)),
+      subscriptionOverrides,
+      likedVideoIds,
+      savedProductIds,
+      followedProfileIds,
+      reviewVotes,
+    };
+    writeAccounts(accounts);
     setCurrentUser(demo);
-    persist({ currentUser: demo });
+    setCurrentEmail(demoEmail);
+    persist({ currentUser: demo, currentEmail: demoEmail });
     showToast(`Signed in as ${demo.displayName}`);
   };
 
   const signInWithEmail = async (email: string, password: string) => {
     const supabase = createClient();
     if (!supabase) {
-      signInDemo("user");
+      const normalized = email.trim().toLowerCase();
+      const accounts = readAccounts();
+      const existing = accounts[normalized];
+      if (!existing) {
+        return {
+          error:
+            "No account found for that email. Please switch to Create Account first.",
+        };
+      }
+      if (existing.password && existing.password !== password) {
+        return { error: "Incorrect password. Please try again." };
+      }
+      restoreAccount(existing);
+      showToast(`Welcome back, ${existing.profile.displayName}`);
       return {};
     }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -261,21 +464,40 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
   ) => {
     const supabase = createClient();
     if (!supabase) {
+      const normalized = email.trim().toLowerCase();
+      const accounts = readAccounts();
+      if (accounts[normalized]) {
+        return { error: "An account with this email already exists. Please sign in." };
+      }
       const created: Profile = {
         id: `prof-${Date.now()}`,
-        username,
-        displayName,
+        username: username.trim().replace(/^@/, ""),
+        displayName: displayName.trim(),
         avatarColor: "from-amber-400 to-yellow-600",
-        avatarInitials: displayName.slice(0, 2).toUpperCase(),
+        avatarInitials: displayName.trim().slice(0, 2).toUpperCase(),
         bio: "New PLAZZA member.",
         role: "user",
         verified: false,
         followersCount: 0,
         followingCount: 0,
       };
-      setCurrentUser(created);
-      persist({ currentUser: created });
-      showToast(`Account created for ${displayName}`);
+      const newAccount: StoredAccount = {
+        email: normalized,
+        password,
+        profile: created,
+        customProducts: [],
+        customVideos: [],
+        customReviews: [],
+        subscriptionOverrides: {},
+        likedVideoIds: [],
+        savedProductIds: [],
+        followedProfileIds: [],
+        reviewVotes: {},
+      };
+      accounts[normalized] = newAccount;
+      writeAccounts(accounts);
+      restoreAccount(newAccount);
+      showToast(`Account created for ${created.displayName}`);
       return {};
     }
     const { error } = await supabase.auth.signUp({
@@ -293,9 +515,35 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     if (supabase) {
       await supabase.auth.signOut();
     }
+    persist({});
     setCurrentUser(null);
-    persist({ currentUser: null });
-    showToast("Signed out");
+    setCurrentEmail(null);
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        parsed.currentUser = null;
+        parsed.currentEmail = null;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      }
+    } catch {
+      // ignore
+    }
+    showToast("Signed out — your account data is saved");
+  };
+
+  const updateProfile: AtlasContextValue["updateProfile"] = (updates) => {
+    if (!currentUser) return;
+    const updated: Profile = {
+      ...currentUser,
+      ...updates,
+      avatarInitials: (updates.displayName || currentUser.displayName)
+        .slice(0, 2)
+        .toUpperCase(),
+    };
+    setCurrentUser(updated);
+    persist({ currentUser: updated });
+    showToast("Profile updated");
   };
 
   const toggleLike = (videoId: string) => {
@@ -410,7 +658,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       notHelpfulCount: 0,
       createdAt: new Date().toISOString(),
     };
-    setReviews((prev) => [newReview, ...prev]);
+    const nextReviews = [newReview, ...reviews];
+    setReviews(nextReviews);
     setProducts((prev) =>
       prev.map((p) => {
         if (p.id !== productId) return p;
@@ -423,6 +672,9 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         };
       })
     );
+    persist({
+      customReviews: nextReviews.filter((r) => !SEED_REVIEW_IDS.has(r.id)),
+    });
     showToast("Review published to PLAZZA");
   };
 
@@ -484,6 +736,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
+    const initialSpend = data.monthlySpend ?? 0;
+    const initialBillingDate = data.nextBillingDate || getDefaultNextBillingDate();
     const newProd: Product = {
       id: `prod-${Date.now()}`,
       slug: `${slug}-${Math.floor(Math.random() * 900 + 100)}`,
@@ -509,15 +763,20 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       growthRate: 100,
       rankPosition: data.rankPosition ?? products.length + 1,
       previousRank: null,
-      isSponsored: data.isSponsored ?? false,
+      isSponsored: data.isSponsored ?? initialSpend > 0,
       status: data.autoApprove ? "approved" : "pending",
       pricing: data.pricing || "Freemium",
       platforms: data.platforms.length ? data.platforms : ["Web"],
       accentColor: data.accentColor || "#1D4ED8",
       ctaText: data.ctaText,
+      subscription: {
+        monthlySpend: initialSpend,
+        nextBillingDate: initialBillingDate,
+      },
       createdAt: new Date().toISOString(),
     };
-    setProducts((prev) => [newProd, ...prev]);
+    const nextProducts = [newProd, ...products];
+    setProducts(nextProducts);
 
     const newVid: VideoShowcase = {
       id: `vid-${Date.now()}`,
@@ -533,17 +792,56 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       commentsCount: 0,
       sharesCount: 0,
       savesCount: 0,
-      isSponsored: data.isSponsored ?? false,
+      isSponsored: data.isSponsored ?? initialSpend > 0,
       feedTags: data.isSponsored ? ["Sponsored", "New"] : ["New"],
       createdAt: new Date().toISOString(),
     };
-    setVideos((prev) => [newVid, ...prev]);
+    const nextVideos = [newVid, ...videos];
+    setVideos(nextVideos);
+    persist({
+      customProducts: nextProducts.filter((p) => !SEED_PRODUCT_IDS.has(p.id)),
+      customVideos: nextVideos.filter((v) => !SEED_VIDEO_IDS.has(v.id)),
+    });
     showToast(
       data.autoApprove
         ? `${data.name} published live to Theatre!`
         : "Product submitted for editorial review"
     );
     return newProd;
+  };
+
+  const updateProductSubscription: AtlasContextValue["updateProductSubscription"] = (
+    productId,
+    { nextBillingDate, monthlySpend }
+  ) => {
+    const target = products.find((p) => p.id === productId);
+    if (!target) return;
+    const currentSub: ProductSubscription = target.subscription || {
+      monthlySpend: target.isSponsored ? 250 : 0,
+      nextBillingDate: getDefaultNextBillingDate(),
+    };
+    const updatedSub: ProductSubscription = {
+      ...currentSub,
+      nextBillingDate,
+      pendingMonthlySpend: monthlySpend,
+      pendingBillingDate: nextBillingDate,
+    };
+    const nextOverrides = {
+      ...subscriptionOverrides,
+      [productId]: updatedSub,
+    };
+    setSubscriptionOverrides(nextOverrides);
+    const nextProducts = products.map((p) =>
+      p.id === productId ? { ...p, subscription: updatedSub } : p
+    );
+    setProducts(nextProducts);
+    persist({
+      subscriptionOverrides: nextOverrides,
+      customProducts: nextProducts.filter((p) => !SEED_PRODUCT_IDS.has(p.id)),
+    });
+    showToast(
+      `Subscription updated: £${monthlySpend.toLocaleString()}/mo will be charged on ${nextBillingDate}`
+    );
   };
 
   const moderateProduct = (productId: string, status: "approved" | "rejected") => {
@@ -657,6 +955,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         signInWithEmail,
         signUpWithEmail,
         signOut,
+        updateProfile,
         toggleLike,
         toggleSave,
         toggleFollow,
@@ -664,6 +963,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         addReview,
         voteReviewHelpful,
         submitProduct,
+        updateProductSubscription,
         moderateProduct,
         createCampaign,
         updateCampaignStatus,

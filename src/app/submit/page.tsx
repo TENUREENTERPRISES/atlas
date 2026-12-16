@@ -224,6 +224,7 @@ export default function CampaignCreatorPage() {
       accentColor,
       ctaText: ctaText.trim() || undefined,
       rankPosition: placement.worldRank || undefined,
+      monthlySpend,
     });
     const id = `CMP-${Math.floor(100000 + Math.random() * 900000)}`;
     setLaunchedId(id);
