@@ -79,6 +79,8 @@ interface AtlasContextValue {
     rankPosition?: number;
     monthlySpend?: number;
     nextBillingDate?: string;
+    mediaFile?: File | null;
+    iconFile?: File | null;
   }) => Product;
   updateProductSubscription: (
     productId: string,
@@ -238,6 +240,53 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore storage errors
     }
+  }, []);
+
+  // Load shared permanent Theatre ads for all users
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/theatre-ads")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.ads || !Array.isArray(data.ads) || data.ads.length === 0) {
+          return;
+        }
+        const serverAds = data.ads as { product: Product; video: VideoShowcase }[];
+        setProducts((prev) => {
+          const map = new Map(prev.map((p) => [p.id, p]));
+          for (const ad of serverAds) {
+            if (ad.product?.id) {
+              const existing = map.get(ad.product.id);
+              map.set(
+                ad.product.id,
+                existing?.subscription
+                  ? { ...ad.product, subscription: existing.subscription }
+                  : ad.product
+              );
+            }
+          }
+          const serverIds = new Set(serverAds.map((a) => a.product?.id).filter(Boolean));
+          const orderedServer = serverAds
+            .map((a) => map.get(a.product.id))
+            .filter((p): p is Product => Boolean(p));
+          const rest = prev.filter((p) => !serverIds.has(p.id));
+          return [...orderedServer, ...rest];
+        });
+        setVideos((prev) => {
+          const serverIds = new Set(serverAds.map((a) => a.video?.id).filter(Boolean));
+          const orderedServer = serverAds
+            .map((a) => a.video)
+            .filter((v): v is VideoShowcase => Boolean(v));
+          const rest = prev.filter((v) => !serverIds.has(v.id));
+          return [...orderedServer, ...rest];
+        });
+      })
+      .catch(() => {
+        // ignore network errors
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Sync Supabase auth session if configured
@@ -802,6 +851,41 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       customProducts: nextProducts.filter((p) => !SEED_PRODUCT_IDS.has(p.id)),
       customVideos: nextVideos.filter((v) => !SEED_VIDEO_IDS.has(v.id)),
     });
+
+    if (data.autoApprove) {
+      const formData = new FormData();
+      formData.append(
+        "payload",
+        JSON.stringify({ product: newProd, video: newVid })
+      );
+      if (data.mediaFile) {
+        formData.append("media", data.mediaFile);
+      }
+      if (data.iconFile) {
+        formData.append("icon", data.iconFile);
+      }
+      fetch("/api/theatre-ads", {
+        method: "POST",
+        body: formData,
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((resData) => {
+          const savedAd = resData?.ad as
+            | { product: Product; video: VideoShowcase }
+            | undefined;
+          if (!savedAd?.product || !savedAd?.video) return;
+          setProducts((prev) =>
+            prev.map((p) => (p.id === savedAd.product.id ? savedAd.product : p))
+          );
+          setVideos((prev) =>
+            prev.map((v) => (v.id === savedAd.video.id ? savedAd.video : v))
+          );
+        })
+        .catch(() => {
+          // keep local optimistic state if offline
+        });
+    }
+
     showToast(
       data.autoApprove
         ? `${data.name} published live to Theatre!`

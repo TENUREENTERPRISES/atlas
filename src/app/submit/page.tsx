@@ -92,6 +92,7 @@ export default function CampaignCreatorPage() {
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [mediaKind, setMediaKind] = useState<"video" | "image" | null>(null);
   const [mediaFileName, setMediaFileName] = useState<string | null>(null);
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [previewTab, setPreviewTab] = useState<"theatre" | "magazine">("theatre");
 
   // Live Preview Customization
@@ -101,6 +102,7 @@ export default function CampaignCreatorPage() {
   const [showPricingBadge, setShowPricingBadge] = useState(true);
   const [showCategoryBadge, setShowCategoryBadge] = useState(true);
   const [iconUrl, setIconUrl] = useState<string | null>(null);
+  const [iconFile, setIconFile] = useState<File | null>(null);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
 
   // Stage 2: Monthly Subscription Amount (starts at £250, can go to £0, no upper limit)
@@ -164,6 +166,7 @@ export default function CampaignCreatorPage() {
     setMediaUrl(nextUrl);
     setMediaKind(file.type.startsWith("video/") ? "video" : "image");
     setMediaFileName(file.name);
+    setMediaFile(file);
   };
 
   const clearMedia = () => {
@@ -172,6 +175,7 @@ export default function CampaignCreatorPage() {
     setMediaUrl(null);
     setMediaKind(null);
     setMediaFileName(null);
+    setMediaFile(null);
   };
 
   const placement = useMemo(
@@ -225,6 +229,8 @@ export default function CampaignCreatorPage() {
       ctaText: ctaText.trim() || undefined,
       rankPosition: placement.worldRank || undefined,
       monthlySpend,
+      mediaFile,
+      iconFile,
     });
     const id = `CMP-${Math.floor(100000 + Math.random() * 900000)}`;
     setLaunchedId(id);
@@ -1192,6 +1198,7 @@ export default function CampaignCreatorPage() {
                           if (!file) return;
                           if (iconUrl) URL.revokeObjectURL(iconUrl);
                           setIconUrl(URL.createObjectURL(file));
+                          setIconFile(file);
                         }}
                         className="hidden"
                       />
@@ -1202,6 +1209,7 @@ export default function CampaignCreatorPage() {
                         onClick={() => {
                           URL.revokeObjectURL(iconUrl);
                           setIconUrl(null);
+                          setIconFile(null);
                         }}
                         className="px-2.5 py-1.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-semibold hover:text-[#0B1426] cursor-pointer"
                       >
