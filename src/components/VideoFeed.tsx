@@ -715,8 +715,8 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                             {product.type}
                           </span>
                         </div>
-                        <p className="text-xs sm:text-xs text-zinc-200 line-clamp-2 leading-snug">
-                          {product.tagline}
+                        <p className="text-xs sm:text-xs text-zinc-200/90 truncate leading-snug">
+                          {product.developerName} · {product.category} · {product.pricing}
                         </p>
                       </div>
                     </Link>
