@@ -42,6 +42,7 @@ import {
 import { AtlasLogo } from "@/components/AtlasLogo";
 import { LaunchpadAppIcon } from "@/components/LaunchpadIcons";
 import { ColorBlindMode, useAtlas } from "@/components/AtlasProvider";
+import { NotificationsButton } from "@/components/NotificationsButton";
 import { LaunchIconKey } from "@/lib/launchpad-data";
 import { Product } from "@/lib/types";
 
@@ -301,14 +302,7 @@ export default function ProfilePage() {
             >
               <Search className="w-4 h-4" />
             </Link>
-            <Link
-              href="/launchpad"
-              aria-label="Notifications"
-              className="relative w-8 h-8 rounded-full flex items-center justify-center text-[#4B5563] hover:bg-[#F3F4F6] transition-colors"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#7C3AED] ring-2 ring-white" />
-            </Link>
+            <NotificationsButton />
             <Link
               href={currentUser ? "/profile" : "/auth"}
               className="w-8 h-8 rounded-full bg-[#0F172A] text-white text-xs font-bold flex items-center justify-center shadow-xs ring-2 ring-[#EDE9FE]"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
 import {
   Product,
   ProductSubscription,
@@ -51,6 +51,16 @@ export const DEFAULT_ACCESSIBILITY: AccessibilitySettings = {
   alwaysShowCaptions: false,
 };
 
+export interface AppNotification {
+  id: string;
+  kind: "owned_app" | "saved_app" | "billing" | "review" | "account";
+  title: string;
+  message: string;
+  href?: string;
+  createdAt: string;
+  read: boolean;
+}
+
 interface AtlasContextValue {
   currentUser: Profile | null;
   currentEmail: string | null;
@@ -66,6 +76,10 @@ interface AtlasContextValue {
   savedProductIds: string[];
   followedProfileIds: string[];
   reviewVotes: Record<string, "helpful" | "not_helpful">;
+  notifications: AppNotification[];
+  unreadNotificationCount: number;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
   accessibility: AccessibilitySettings;
   updateAccessibility: (updates: Partial<AccessibilitySettings>) => void;
   resetAccessibility: () => void;
@@ -213,11 +227,104 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
   const [subscriptionOverrides, setSubscriptionOverrides] = useState<
     Record<string, ProductSubscription>
   >({});
+  const [instantNotifications, setInstantNotifications] = useState<
+    Omit<AppNotification, "read">[]
+  >([]);
+  const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
   const [accessibility, setAccessibility] =
     useState<AccessibilitySettings>(DEFAULT_ACCESSIBILITY);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [theatreTheme, setTheatreTheme] = useState<"dark" | "light">("dark");
   const isSupabaseLive = isSupabaseConfigured();
+
+  const pushNotification = useCallback(
+    (item: Omit<AppNotification, "id" | "createdAt" | "read">) => {
+      const entry: Omit<AppNotification, "read"> = {
+        ...item,
+        id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: new Date().toISOString(),
+      };
+      setInstantNotifications((prev) => [entry, ...prev].slice(0, 30));
+    },
+    []
+  );
+
+  const markNotificationRead = useCallback((id: string) => {
+    setReadNotificationIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }, []);
+
+  const notifications = useMemo<AppNotification[]>(() => {
+    if (!currentUser) return [];
+    const readSet = new Set(readNotificationIds);
+    const owned = products.filter(
+      (p) =>
+        p.developerId === currentUser.id ||
+        p.developerUsername === currentUser.username
+    );
+    const saved = products.filter((p) => savedProductIds.includes(p.id));
+
+    const derived: Omit<AppNotification, "read">[] = [
+      ...instantNotifications,
+      ...owned.map((p) => ({
+        id: `owned-${p.id}`,
+        kind: "owned_app" as const,
+        title: `${p.name} · Live App Stats`,
+        message: `Rank #${p.rankPosition} · ${p.viewsCount.toLocaleString()} views · ${p.likesCount.toLocaleString()} likes · ${p.ratingAvg.toFixed(1)} ★ (${p.reviewCount} reviews)`,
+        href: `/product/${p.slug}`,
+        createdAt: p.createdAt,
+      })),
+      ...owned
+        .filter((p) => Boolean(p.subscription))
+        .map((p) => {
+          const sub = p.subscription!;
+          const nextAmt = sub.pendingMonthlySpend ?? sub.monthlySpend;
+          const nextDate = sub.pendingBillingDate || sub.nextBillingDate;
+          return {
+            id: `billing-${p.id}-${nextDate}-${nextAmt}`,
+            kind: "billing" as const,
+            title: `${p.name} · Billing Schedule`,
+            message: `£${nextAmt.toLocaleString()}/mo scheduled for ${nextDate}`,
+            href: "/profile",
+            createdAt: p.createdAt,
+          };
+        }),
+      ...saved.map((p) => ({
+        id: `saved-${p.id}`,
+        kind: "saved_app" as const,
+        title: `${p.name} · Saved App Update`,
+        message: `Currently #${p.rankPosition} in ${p.category} · ${p.ratingAvg.toFixed(1)} ★ · ${p.likesCount.toLocaleString()} likes`,
+        href: `/product/${p.slug}`,
+        createdAt: p.createdAt,
+      })),
+    ];
+
+    const seen = new Set<string>();
+    return derived
+      .filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      })
+      .map((item) => ({
+        ...item,
+        read: readSet.has(item.id),
+      }));
+  }, [
+    currentUser,
+    products,
+    savedProductIds,
+    instantNotifications,
+    readNotificationIds,
+  ]);
+
+  const unreadNotificationCount = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications]
+  );
+
+  const markAllNotificationsRead = useCallback(() => {
+    setReadNotificationIds(notifications.map((n) => n.id));
+  }, [notifications]);
 
   const toggleTheatreTheme = useCallback(() => {
     setTheatreTheme((prev) => {
@@ -801,6 +908,15 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       )
     );
     persist({ savedProductIds: next });
+    const targetProd = products.find((p) => p.id === productId);
+    if (!isSaved && targetProd) {
+      pushNotification({
+        kind: "saved_app",
+        title: `Saved ${targetProd.name}`,
+        message: `Instant updates enabled · Rank #${targetProd.rankPosition} · ${targetProd.ratingAvg.toFixed(1)} ★`,
+        href: `/product/${targetProd.slug}`,
+      });
+    }
     showToast(isSaved ? "Removed from Saved" : "Saved to your PLAZZA collection");
   };
 
@@ -1062,6 +1178,15 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         });
     }
 
+    pushNotification({
+      kind: "owned_app",
+      title: data.autoApprove
+        ? `${data.name} is live on Theatre`
+        : `${data.name} submitted for review`,
+      message: `Rank #${newProd.rankPosition} · £${initialSpend.toLocaleString()}/mo · Next billing ${initialBillingDate}`,
+      href: `/product/${newProd.slug}`,
+    });
+
     showToast(
       data.autoApprove
         ? `${data.name} published live to Theatre!`
@@ -1098,6 +1223,12 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     persist({
       subscriptionOverrides: nextOverrides,
       customProducts: nextProducts.filter((p) => !SEED_PRODUCT_IDS.has(p.id)),
+    });
+    pushNotification({
+      kind: "billing",
+      title: `Billing updated for ${target.name}`,
+      message: `£${monthlySpend.toLocaleString()}/mo will be charged on ${nextBillingDate}.`,
+      href: "/profile",
     });
     showToast(
       `Subscription updated: £${monthlySpend.toLocaleString()}/mo will be charged on ${nextBillingDate}`
@@ -1208,6 +1339,10 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         savedProductIds,
         followedProfileIds,
         reviewVotes,
+        notifications,
+        unreadNotificationCount,
+        markNotificationRead,
+        markAllNotificationsRead,
         accessibility,
         updateAccessibility,
         resetAccessibility,

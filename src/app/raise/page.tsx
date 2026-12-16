@@ -23,6 +23,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useAtlas } from "@/components/AtlasProvider";
+import { NotificationsButton } from "@/components/NotificationsButton";
 import { WaterRiseTank } from "@/components/WaterRiseTank";
 import { CATEGORIES } from "@/lib/seed-data";
 import { RaiseIdea } from "@/lib/types";
@@ -196,14 +197,7 @@ export default function RaisePage() {
               />
             </div>
 
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="relative w-9 h-9 rounded-full bg-white/90 border border-white flex items-center justify-center text-[#334155] hover:bg-white shadow-xs transition-colors"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" />
-            </button>
+            <NotificationsButton variant="glass" />
 
             <Link
               href={currentUser ? "/profile" : "/auth"}
