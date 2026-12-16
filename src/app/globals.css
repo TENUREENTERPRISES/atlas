@@ -328,62 +328,62 @@ body {
 @keyframes launchpad-fire-lick-a {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scaleY(1) scaleX(1) skewX(-2deg);
-    opacity: 0.88;
+    transform: translate3d(0, 0, 0) scaleY(1) scaleX(1);
+    opacity: 0.86;
   }
-  35% {
-    transform: translate3d(1px, -3px, 0) scaleY(1.16) scaleX(0.96) skewX(3deg);
+  50% {
+    transform: translate3d(0, -3px, 0) scaleY(1.12) scaleX(0.97);
     opacity: 1;
-  }
-  70% {
-    transform: translate3d(-1px, -1px, 0) scaleY(0.94) scaleX(1.04) skewX(-3deg);
-    opacity: 0.82;
   }
 }
 
 @keyframes launchpad-fire-lick-b {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scaleY(0.96) scaleX(1.02) skewX(2deg);
-    opacity: 0.8;
+    transform: translate3d(0, 0, 0) scaleY(0.96) scaleX(1.02);
+    opacity: 0.78;
   }
-  45% {
-    transform: translate3d(-1px, -4px, 0) scaleY(1.2) scaleX(0.95) skewX(-3deg);
-    opacity: 1;
-  }
-  80% {
-    transform: translate3d(1px, -1px, 0) scaleY(1.04) scaleX(1.01) skewX(2deg);
-    opacity: 0.86;
+  50% {
+    transform: translate3d(0, -4px, 0) scaleY(1.15) scaleX(0.96);
+    opacity: 0.98;
   }
 }
 
 @keyframes launchpad-ember-rise {
   0% {
-    transform: translate3d(0, 4px, 0) scale(0.7);
+    transform: translate3d(0, 4px, 0) scale(0.75);
     opacity: 0;
   }
   25% {
     opacity: 0.95;
   }
   100% {
-    transform: translate3d(3px, -22px, 0) scale(0.25);
+    transform: translate3d(3px, -24px, 0) scale(0.3);
     opacity: 0;
   }
 }
 
 .animate-fire-lick-a {
-  animation: launchpad-fire-lick-a 1.45s ease-in-out infinite;
+  animation: launchpad-fire-lick-a 1.9s ease-in-out infinite;
   transform-origin: bottom center;
   will-change: transform, opacity;
 }
 
 .animate-fire-lick-b {
-  animation: launchpad-fire-lick-b 1.85s ease-in-out infinite;
+  animation: launchpad-fire-lick-b 2.4s ease-in-out infinite;
   transform-origin: bottom center;
   will-change: transform, opacity;
 }
 
 .animate-fire-ember {
-  animation: launchpad-ember-rise 2.2s ease-out infinite;
+  animation: launchpad-ember-rise 2.4s ease-out infinite;
   will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fire-lick-a,
+  .animate-fire-lick-b,
+  .animate-fire-ember {
+    animation: none;
+  }
 }

@@ -97,11 +97,10 @@ function CardFireAura({
   const cMid = isUltra ? "#34D399" : "#F97316";
   const cCore = isUltra ? "#BBF7D0" : "#FDE047";
 
-  const mult = size === "podium" ? 1.25 : 1;
-  const sideOut = Math.round((3 + intensity * 11) * mult);
+  const mult = size === "podium" ? 1.2 : 1;
+  const sideOut = Math.round((4 + intensity * 10) * mult);
   const bottomOut = Math.round((6 + intensity * 14) * mult);
-  const topOut = Math.round((intensity >= 0.5 ? (intensity - 0.35) * 18 : 0) * mult);
-  const flameBlur = (1.1 + intensity * 1.4).toFixed(2);
+  const topOut = Math.round((intensity >= 0.5 ? (intensity - 0.35) * 16 : 0) * mult);
   const emberCount = intensity >= 0.8 ? 4 : intensity >= 0.5 ? 3 : 1;
 
   return (
@@ -112,45 +111,56 @@ function CardFireAura({
         right: `-${sideOut}px`,
         bottom: `-${bottomOut}px`,
         top: `-${topOut}px`,
+        contain: "layout style paint",
       }}
-      className="pointer-events-none absolute z-0 transition-all duration-500 ease-out"
+      className="pointer-events-none absolute z-0"
     >
-      {/* Proportional Radial Under-Glow */}
+      {/* Static Feathered Radial Under-Glow (no CSS blur filter, zero repaint) */}
       <div
-        className="animate-fire-lick-b absolute inset-x-1 -bottom-1 rounded-full blur-[10px]"
+        className="absolute -inset-x-2 -bottom-2 rounded-full"
         style={{
-          height: `${Math.round(18 + intensity * 26)}px`,
-          opacity: 0.45 + intensity * 0.5,
+          height: `${Math.round(28 + intensity * 30)}px`,
+          opacity: 0.55 + intensity * 0.4,
           background: isUltra
-            ? "radial-gradient(ellipse at 50% 75%, rgba(16,185,129,0.85) 0%, rgba(52,211,153,0.45) 55%, transparent 85%)"
-            : "radial-gradient(ellipse at 50% 75%, rgba(249,115,22,0.8) 0%, rgba(234,88,12,0.42) 55%, transparent 85%)",
+            ? "radial-gradient(ellipse at 50% 70%, rgba(16,185,129,0.72) 0%, rgba(52,211,153,0.34) 45%, transparent 75%)"
+            : "radial-gradient(ellipse at 50% 70%, rgba(249,115,22,0.7) 0%, rgba(234,88,12,0.32) 45%, transparent 75%)",
         }}
       />
 
-      {/* Engulfing Multi-Tongue Animated SVG Flames Scaled by Anticipation (GPU-safe CSS blur) */}
+      {/* Soft Ambient Aura Halo (radial-gradient, no blur filter) */}
+      <div
+        className="animate-fire-lick-b absolute inset-x-0 bottom-0 top-1/4 rounded-3xl"
+        style={{
+          opacity: 0.35 + intensity * 0.35,
+          background: isUltra
+            ? "radial-gradient(ellipse at 50% 90%, rgba(52,211,153,0.45) 0%, rgba(16,185,129,0.18) 52%, transparent 78%)"
+            : "radial-gradient(ellipse at 50% 90%, rgba(251,146,60,0.45) 0%, rgba(234,88,12,0.18) 52%, transparent 78%)",
+        }}
+      />
+
+      {/* Crisp GPU-Composited Multi-Tongue SVG Flames (no CSS filter:blur) */}
       <svg
         viewBox="0 0 220 120"
         preserveAspectRatio="none"
         className="w-full h-full overflow-visible"
-        style={{
-          opacity: 0.56 + intensity * 0.44,
-          filter: `blur(${flameBlur}px)`,
-        }}
+        style={{ opacity: 0.62 + intensity * 0.35 }}
       >
         <defs>
           <linearGradient id={`${uid}-outer`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor={cOuter} stopOpacity="0.98" />
-            <stop offset="55%" stopColor={cMid} stopOpacity="0.78" />
+            <stop offset="0%" stopColor={cOuter} stopOpacity="0.9" />
+            <stop offset="45%" stopColor={cMid} stopOpacity="0.62" />
+            <stop offset="82%" stopColor={cCore} stopOpacity="0.18" />
             <stop offset="100%" stopColor={cCore} stopOpacity="0" />
           </linearGradient>
           <linearGradient id={`${uid}-inner`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor={cMid} stopOpacity="0.98" />
-            <stop offset="65%" stopColor={cCore} stopOpacity="0.88" />
+            <stop offset="0%" stopColor={cMid} stopOpacity="0.92" />
+            <stop offset="52%" stopColor={cCore} stopOpacity="0.72" />
+            <stop offset="88%" stopColor="#FFFFFF" stopOpacity="0.16" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
 
-        {/* Outer engulfing flame tongues */}
+        {/* Outer flame tongues */}
         <g className="animate-fire-lick-a">
           <path
             d={
@@ -164,7 +174,7 @@ function CardFireAura({
           />
         </g>
 
-        {/* Inner bright flickering tongues */}
+        {/* Inner bright core tongues */}
         <g className="animate-fire-lick-b">
           <path
             d={
@@ -177,26 +187,26 @@ function CardFireAura({
         </g>
       </svg>
 
-      {/* Rising Sparks / Embers (more sparks for higher anticipation) */}
+      {/* GPU-Only Rising Embers (radial-gradient, no boxShadow) */}
       <span
-        className="animate-fire-ember absolute left-1 bottom-4 w-1.5 h-1.5 rounded-full"
-        style={{ backgroundColor: cCore, boxShadow: `0 0 8px ${cMid}` }}
+        className="animate-fire-ember absolute left-1.5 bottom-4 w-2 h-2 rounded-full"
+        style={{
+          background: `radial-gradient(circle, #FFFFFF 0%, ${cCore} 45%, transparent 75%)`,
+        }}
       />
       {emberCount >= 3 && (
         <>
           <span
-            className="animate-fire-ember absolute right-1.5 bottom-5 w-1.5 h-1.5 rounded-full"
+            className="animate-fire-ember absolute right-1.5 bottom-5 w-2 h-2 rounded-full"
             style={{
-              backgroundColor: cCore,
-              boxShadow: `0 0 8px ${cMid}`,
+              background: `radial-gradient(circle, #FFFFFF 0%, ${cCore} 45%, transparent 75%)`,
               animationDelay: "0.7s",
             }}
           />
           <span
-            className="animate-fire-ember absolute left-1/3 bottom-2 w-1 h-1 rounded-full"
+            className="animate-fire-ember absolute left-1/3 bottom-2 w-1.5 h-1.5 rounded-full"
             style={{
-              backgroundColor: cCore,
-              boxShadow: `0 0 6px ${cMid}`,
+              background: `radial-gradient(circle, #FFFFFF 0%, ${cMid} 50%, transparent 75%)`,
               animationDelay: "1.2s",
             }}
           />
@@ -204,10 +214,9 @@ function CardFireAura({
       )}
       {emberCount >= 4 && (
         <span
-          className="animate-fire-ember absolute right-1/3 bottom-2 w-1.5 h-1.5 rounded-full"
+          className="animate-fire-ember absolute right-1/3 bottom-2 w-2 h-2 rounded-full"
           style={{
-            backgroundColor: cCore,
-            boxShadow: `0 0 8px ${cMid}`,
+            background: `radial-gradient(circle, #FFFFFF 0%, ${cCore} 45%, transparent 75%)`,
             animationDelay: "1.7s",
           }}
         />
