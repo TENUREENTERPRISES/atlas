@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Accessibility,
   Activity,
@@ -144,6 +145,24 @@ function PurpleVerifiedBadge() {
   );
 }
 
+function ProfileTabSync({ onTab }: { onTab: (t: ProfileTab) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (
+      tabParam === "Overview" ||
+      tabParam === "Projects" ||
+      tabParam === "Activity" ||
+      tabParam === "Saved" ||
+      tabParam === "Analytics" ||
+      tabParam === "Settings"
+    ) {
+      onTab(tabParam);
+    }
+  }, [searchParams, onTab]);
+  return null;
+}
+
 export default function ProfilePage() {
   const {
     currentUser,
@@ -248,21 +267,6 @@ export default function ProfilePage() {
   }, [subSpendInput]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const tabParam = new URLSearchParams(window.location.search).get("tab");
-    if (
-      tabParam === "Overview" ||
-      tabParam === "Projects" ||
-      tabParam === "Activity" ||
-      tabParam === "Saved" ||
-      tabParam === "Analytics" ||
-      tabParam === "Settings"
-    ) {
-      setActiveTab(tabParam);
-    }
-  }, []);
-
-  useEffect(() => {
     if (currentUser) {
       setDisplayName(currentUser.displayName);
       setHandle(`@${currentUser.username}`);
@@ -325,6 +329,9 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-[#F7F8FC] text-[#111827] pb-24 md:pb-28">
+      <Suspense fallback={null}>
+        <ProfileTabSync onTab={setActiveTab} />
+      </Suspense>
       {/* Top Plazza Navigation Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#ECEEF4]">
         <div className="max-w-[1380px] mx-auto px-4 md:px-7 h-14 flex items-center justify-between gap-4">
