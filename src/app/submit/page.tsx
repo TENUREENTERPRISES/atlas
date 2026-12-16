@@ -281,7 +281,9 @@ export default function CampaignCreatorPage() {
                   type="button"
                   onClick={() => {
                     const el = document.getElementById(tab.id);
-                    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    if (!el) return;
+                    const top = el.getBoundingClientRect().top + window.scrollY - 24;
+                    window.scrollTo({ top, behavior: "smooth" });
                   }}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
                     tab.primary
