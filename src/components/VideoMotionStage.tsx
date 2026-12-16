@@ -400,6 +400,16 @@ export function VideoMotionStage({
     );
   }
 
+  if (video.imageUrl) {
+    return (
+      <img
+        src={video.imageUrl}
+        alt={product.name}
+        className="w-full h-full object-cover relative z-0 [transform:translate3d(0,0,0)]"
+      />
+    );
+  }
+
   return (
     <canvas
       ref={canvasRef}

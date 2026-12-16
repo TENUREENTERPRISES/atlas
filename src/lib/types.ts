@@ -47,6 +47,7 @@ export interface Product {
   category: Exclude<Category, "All">;
   logoBg: string;
   logoText: string;
+  iconUrl?: string;
   websiteUrl: string;
   downloadUrl?: string;
   developerId: string;
@@ -67,6 +68,7 @@ export interface Product {
   pricing: string;
   platforms: string[];
   accentColor: string;
+  ctaText?: string;
   createdAt: string;
 }
 
@@ -77,6 +79,7 @@ export interface VideoShowcase {
   title: string;
   caption: string;
   videoUrl?: string; // optional real MP4/WebM URL
+  imageUrl?: string; // optional banner image URL
   visualTheme: "neural" | "fintech" | "spatial" | "terminal" | "editorial" | "gaming" | "commerce" | "academy";
   durationSeconds: number;
   likesCount: number;

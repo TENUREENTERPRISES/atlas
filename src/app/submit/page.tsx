@@ -63,7 +63,7 @@ const PRICING_OPTIONS: PricingModel[] = [
 const AGE_RATINGS = ["4+", "9+", "12+", "17+"];
 
 export default function CampaignCreatorPage() {
-  const { showToast } = useAtlas();
+  const { showToast, submitProduct } = useAtlas();
 
   // Stage 1: App / Website Details & Media
   const [adFormat, setAdFormat] = useState<AdFormat>("combined");
@@ -147,16 +147,19 @@ export default function CampaignCreatorPage() {
     if (adFormat === "magazine") setPreviewTab("magazine");
   }, [adFormat]);
 
+  const publishedMediaRef = useRef(false);
+
   useEffect(() => {
     return () => {
-      if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+      if (mediaUrl && !publishedMediaRef.current) URL.revokeObjectURL(mediaUrl);
     };
   }, [mediaUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+    if (mediaUrl && !publishedMediaRef.current) URL.revokeObjectURL(mediaUrl);
+    publishedMediaRef.current = false;
     const nextUrl = URL.createObjectURL(file);
     setMediaUrl(nextUrl);
     setMediaKind(file.type.startsWith("video/") ? "video" : "image");
@@ -164,7 +167,8 @@ export default function CampaignCreatorPage() {
   };
 
   const clearMedia = () => {
-    if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+    if (mediaUrl && !publishedMediaRef.current) URL.revokeObjectURL(mediaUrl);
+    publishedMediaRef.current = false;
     setMediaUrl(null);
     setMediaKind(null);
     setMediaFileName(null);
@@ -191,9 +195,38 @@ export default function CampaignCreatorPage() {
       showToast("Please add your app or website name.");
       return;
     }
+    publishedMediaRef.current = true;
+    submitProduct({
+      name: productName.trim(),
+      tagline:
+        tagline.trim() ||
+        description.trim() ||
+        "Featured on PLAZZA",
+      description:
+        description.trim() ||
+        tagline.trim() ||
+        "Featured on PLAZZA",
+      type: iosStoreUrl.trim() ? "app" : "website",
+      category,
+      websiteUrl:
+        websiteUrl.trim() || iosStoreUrl.trim() || "https://plazza.app",
+      downloadUrl: iosStoreUrl.trim() || websiteUrl.trim() || undefined,
+      pricing,
+      platforms: iosStoreUrl.trim() ? ["iOS", "Web"] : ["Web"],
+      videoTitle: `${productName.trim()} — Live Showcase`,
+      videoCaption: displayHook,
+      autoApprove: true,
+      isSponsored: monthlySpend > 0,
+      developerName: developerName.trim() || undefined,
+      videoUrl: mediaKind === "video" && mediaUrl ? mediaUrl : undefined,
+      imageUrl: mediaKind === "image" && mediaUrl ? mediaUrl : undefined,
+      iconUrl: iconUrl || undefined,
+      accentColor,
+      ctaText: ctaText.trim() || undefined,
+      rankPosition: placement.worldRank || undefined,
+    });
     const id = `CMP-${Math.floor(100000 + Math.random() * 900000)}`;
     setLaunchedId(id);
-    showToast(`Campaign ${id} launched on PLAZZA!`);
   };
 
   if (launchedId) {
@@ -801,12 +834,15 @@ export default function CampaignCreatorPage() {
             {/* Right: Live Preview Panel */}
             <div className="rounded-[28px] bg-white border border-[#E2E8F0]/80 p-5 sm:p-6 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.08)] space-y-4 lg:sticky lg:top-6">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPreviewModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F8FAFD] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#1D4ED8]/40 text-xs font-bold text-[#0B1426] hover:text-[#1D4ED8] transition-all duration-200 cursor-pointer"
+                >
                   <span className="w-2 h-2 rounded-full bg-[#34A853] animate-pulse" />
-                  <span className="text-xs font-semibold text-[#0B1426]">
-                    Live Preview
-                  </span>
-                </div>
+                  <span>Preview App</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
 
                 {adFormat === "combined" && (
                   <div className="inline-flex p-0.5 rounded-full bg-[#F1F5F9] border border-[#E2E8F0]">

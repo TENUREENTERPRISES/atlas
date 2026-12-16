@@ -64,6 +64,15 @@ interface AtlasContextValue {
     platforms: string[];
     videoTitle: string;
     videoCaption: string;
+    autoApprove?: boolean;
+    isSponsored?: boolean;
+    developerName?: string;
+    videoUrl?: string;
+    imageUrl?: string;
+    iconUrl?: string;
+    accentColor?: string;
+    ctaText?: string;
+    rankPosition?: number;
   }) => Product;
   moderateProduct: (productId: string, status: "approved" | "rejected") => void;
   createCampaign: (data: {
@@ -408,10 +417,11 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       category: data.category,
       logoBg: "bg-gradient-to-br from-amber-400 to-yellow-700",
       logoText: data.name.slice(0, 2).toUpperCase(),
+      iconUrl: data.iconUrl,
       websiteUrl: data.websiteUrl,
       downloadUrl: data.downloadUrl,
       developerId: author.id,
-      developerName: author.displayName,
+      developerName: data.developerName || author.displayName,
       developerUsername: author.username,
       developerVerified: author.verified,
       ratingAvg: 5.0,
@@ -420,13 +430,14 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       savesCount: 0,
       viewsCount: 120,
       growthRate: 100,
-      rankPosition: products.length + 1,
+      rankPosition: data.rankPosition ?? products.length + 1,
       previousRank: null,
-      isSponsored: false,
-      status: "pending",
+      isSponsored: data.isSponsored ?? false,
+      status: data.autoApprove ? "approved" : "pending",
       pricing: data.pricing || "Freemium",
       platforms: data.platforms.length ? data.platforms : ["Web"],
-      accentColor: "#D4AF37",
+      accentColor: data.accentColor || "#1D4ED8",
+      ctaText: data.ctaText,
       createdAt: new Date().toISOString(),
     };
     setProducts((prev) => [newProd, ...prev]);
@@ -437,18 +448,24 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       creatorId: author.id,
       title: data.videoTitle || `Introducing ${data.name}`,
       caption: data.videoCaption || data.tagline,
+      videoUrl: data.videoUrl,
+      imageUrl: data.imageUrl,
       visualTheme: "neural",
       durationSeconds: 25,
       likesCount: 1,
       commentsCount: 0,
       sharesCount: 0,
       savesCount: 0,
-      isSponsored: false,
-      feedTags: ["New"],
+      isSponsored: data.isSponsored ?? false,
+      feedTags: data.isSponsored ? ["Sponsored", "New"] : ["New"],
       createdAt: new Date().toISOString(),
     };
     setVideos((prev) => [newVid, ...prev]);
-    showToast("Product submitted for editorial review");
+    showToast(
+      data.autoApprove
+        ? `${data.name} published live to Theatre!`
+        : "Product submitted for editorial review"
+    );
     return newProd;
   };
 
