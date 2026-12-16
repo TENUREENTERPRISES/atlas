@@ -312,24 +312,24 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   stepCategoryWheel(dx < 0 ? 1 : -1);
                 }
               }}
-              className="md:col-start-2 md:row-start-1 md:justify-self-center relative flex items-center justify-center gap-1.5 w-full md:w-[500px] lg:w-[580px] mx-auto select-none"
+              className="md:col-start-2 md:row-start-1 md:justify-self-center relative flex items-center justify-center gap-2 w-full md:w-[560px] lg:w-[660px] mx-auto select-none"
             >
               <button
                 type="button"
                 onClick={() => stepCategoryWheel(-1)}
                 aria-label="Previous category"
-                className={`hidden sm:flex w-6 h-6 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 cursor-pointer ${
+                className={`hidden sm:flex w-8 h-8 md:w-9 md:h-9 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 cursor-pointer ${
                   isDark
-                    ? "bg-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.16]"
-                    : "bg-white/85 border border-[#DADCE0] text-[#5F6368] hover:text-[#202124] hover:bg-white shadow-xs"
+                    ? "bg-white/[0.15] border border-white/20 text-white hover:bg-white/[0.24]"
+                    : "bg-white border border-[#DADCE0] text-[#202124] hover:bg-[#F8F9FA] shadow-sm"
                 }`}
               >
-                <ChevronLeft className="w-3 h-3" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
 
               <div
                 style={{ perspective: "900px" }}
-                className="relative flex-1 h-9 md:h-10 overflow-hidden [--wheel-step:108px] sm:[--wheel-step:114px] md:[--wheel-step:122px] [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]"
+                className="relative flex-1 h-11 md:h-12 overflow-hidden [--wheel-step:114px] sm:[--wheel-step:124px] md:[--wheel-step:138px] [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
               >
                 {CATEGORIES.map((cat, idx) => {
                   const offset = getWheelOffset(idx);
@@ -348,26 +348,26 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                     offset === 0
                       ? 28
                       : absOffset === 1
-                      ? -12
+                      ? -10
                       : absOffset === 2
-                      ? -38
+                      ? -34
                       : -68;
                   const scale =
                     offset === 0
-                      ? 1.06
+                      ? 1.08
                       : absOffset === 1
-                      ? 0.88
+                      ? 0.94
                       : absOffset === 2
-                      ? 0.72
-                      : 0.56;
-                  const rotY = offset * -18;
+                      ? 0.82
+                      : 0.65;
+                  const rotY = offset * -16;
                   const opacity =
                     offset === 0
                       ? 1
                       : absOffset === 1
-                      ? 0.76
+                      ? 0.9
                       : absOffset === 2
-                      ? 0.42
+                      ? 0.68
                       : 0;
 
                   return (
@@ -389,12 +389,12 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                           ? "none"
                           : "transform 520ms cubic-bezier(0.32, 0.72, 0, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
-                      className={`absolute overflow-hidden inline-flex items-center gap-1 px-2.5 py-0.5 md:px-3.5 md:py-1 rounded-full text-[10px] md:text-[11px] font-medium backdrop-blur-xl cursor-pointer whitespace-nowrap will-change-transform ${
+                      className={`absolute overflow-hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 md:px-4.5 md:py-2 rounded-full text-xs md:text-sm font-semibold backdrop-blur-xl cursor-pointer whitespace-nowrap will-change-transform ${
                         active
-                          ? "text-white font-semibold shadow-[0_6px_22px_rgba(29,78,216,0.45)]"
+                          ? "text-white shadow-[0_6px_22px_rgba(29,78,216,0.48)]"
                           : isDark
-                          ? "bg-white/[0.08] text-zinc-300 hover:bg-white/[0.16] hover:text-white"
-                          : "bg-white/85 text-[#5F6368] border border-[#DADCE0]/70 hover:bg-white hover:text-[#202124] shadow-xs"
+                          ? "bg-white/[0.14] border border-white/15 text-white/95 hover:bg-white/[0.22]"
+                          : "bg-white/95 text-[#202124] border border-[#DADCE0] hover:bg-white shadow-xs"
                       }`}
                     >
                       {/* Crossfading Active Gradient Pill */}
@@ -405,7 +405,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         }`}
                       />
                       <CatIcon
-                        className={`relative z-10 w-2.5 h-2.5 md:w-3 md:h-3 transition-colors duration-300 ${
+                        className={`relative z-10 w-3.5 h-3.5 md:w-4 md:h-4 transition-colors duration-300 ${
                           active
                             ? "text-white"
                             : isDark
@@ -423,13 +423,13 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                 type="button"
                 onClick={() => stepCategoryWheel(1)}
                 aria-label="Next category"
-                className={`hidden sm:flex w-6 h-6 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 cursor-pointer ${
+                className={`hidden sm:flex w-8 h-8 md:w-9 md:h-9 shrink-0 rounded-full backdrop-blur-xl items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 cursor-pointer ${
                   isDark
-                    ? "bg-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.16]"
-                    : "bg-white/85 border border-[#DADCE0] text-[#5F6368] hover:text-[#202124] hover:bg-white shadow-xs"
+                    ? "bg-white/[0.15] border border-white/20 text-white hover:bg-white/[0.24]"
+                    : "bg-white border border-[#DADCE0] text-[#202124] hover:bg-[#F8F9FA] shadow-sm"
                 }`}
               >
-                <ChevronRight className="w-3 h-3" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
