@@ -168,11 +168,15 @@ export default function ProfilePage() {
     currentUser,
     currentEmail,
     products,
+    profiles,
     savedProductIds,
+    followedProfileIds,
+    notifications,
     accessibility,
     updateAccessibility,
     resetAccessibility,
     toggleSave,
+    toggleFollow,
     signOut,
     updateProfile,
     updateEmail,
@@ -182,6 +186,8 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("Overview");
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
   const [editOpen, setEditOpen] = useState(false);
+  const [followingModalOpen, setFollowingModalOpen] = useState(false);
+  const [activityModalOpen, setActivityModalOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
   const [displayName, setDisplayName] = useState(
@@ -1208,7 +1214,7 @@ export default function ProfilePage() {
 
                   <button
                     type="button"
-                    onClick={() => setActiveTab("Activity")}
+                    onClick={() => setActivityModalOpen(true)}
                     className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#374151] hover:text-[#6D28D9] cursor-pointer"
                   >
                     <span>View All</span>
@@ -1817,38 +1823,49 @@ export default function ProfilePage() {
                     Following
                   </h2>
                   <span className="px-2 py-0.5 rounded-full bg-[#F1F5F9] text-xs font-bold text-[#374151]">
-                    427
+                    {followedProfileIds.length}
                   </span>
                 </div>
 
-                <Link
-                  href="/rankings"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#374151] hover:text-[#6D28D9]"
+                <button
+                  type="button"
+                  onClick={() => setFollowingModalOpen(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#374151] hover:text-[#6D28D9] cursor-pointer"
                 >
                   <span>View All</span>
                   <ArrowRight className="w-3 h-3" />
-                </Link>
+                </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <div className="w-10 h-10 rounded-full bg-[#111827] text-white font-serif font-extrabold text-sm flex items-center justify-center">
-                  N
-                </div>
-                <div className="w-10 h-10 rounded-full bg-[#257CF4] text-white flex items-center justify-center">
-                  <Flame className="w-4 h-4 fill-white" />
-                </div>
-                <div className="w-10 h-10 rounded-full bg-[#131926] text-white flex items-center justify-center">
-                  <Layers className="w-4 h-4" />
-                </div>
-                <div className="w-10 h-10 rounded-full bg-[#7C4DFF] text-white font-bold text-sm flex items-center justify-center">
-                  A
-                </div>
-                <Link
-                  href="/rankings"
-                  className="w-10 h-10 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#374151] text-xs font-bold flex items-center justify-center transition-colors"
-                >
-                  +422
-                </Link>
+              <div className="flex items-center gap-2 pt-0.5 flex-wrap">
+                {profiles
+                  .filter((pr) => followedProfileIds.includes(pr.id))
+                  .slice(0, 4)
+                  .map((pr) => (
+                    <button
+                      key={pr.id}
+                      type="button"
+                      onClick={() => setFollowingModalOpen(true)}
+                      title={pr.displayName}
+                      className={`w-10 h-10 rounded-full bg-gradient-to-br ${pr.avatarColor} text-white font-bold text-xs flex items-center justify-center cursor-pointer`}
+                    >
+                      {pr.avatarInitials}
+                    </button>
+                  ))}
+                {followedProfileIds.length === 0 && (
+                  <span className="text-xs text-[#6B7280]">
+                    Not following any creators yet.
+                  </span>
+                )}
+                {followedProfileIds.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={() => setFollowingModalOpen(true)}
+                    className="w-10 h-10 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#374151] text-xs font-bold flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    +{followedProfileIds.length - 4}
+                  </button>
+                )}
               </div>
             </section>
           </aside>
@@ -2094,6 +2111,161 @@ export default function ProfilePage() {
                 Save Schedule
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Following Pop-up Modal (Real Followed Creators) */}
+      {followingModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Following Creators"
+          className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setFollowingModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-[#111827]">
+                  Following ({followedProfileIds.length})
+                </h3>
+                <p className="text-xs text-[#6B7280]">
+                  Creators and studios you follow on Plazza.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFollowingModalOpen(false)}
+                aria-label="Close following modal"
+                className="w-8 h-8 rounded-full hover:bg-[#F3F4F6] flex items-center justify-center text-[#6B7280] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {followedProfileIds.length === 0 ? (
+              <p className="text-xs text-[#6B7280] py-4 text-center">
+                You are not following any creators yet.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#F1F5F9]">
+                {profiles
+                  .filter((pr) => followedProfileIds.includes(pr.id))
+                  .map((pr) => (
+                    <div
+                      key={pr.id}
+                      className="py-3 flex items-center justify-between gap-3"
+                    >
+                      <Link
+                        href={`/creators/${pr.username}`}
+                        onClick={() => setFollowingModalOpen(false)}
+                        className="flex items-center gap-3 min-w-0 group"
+                      >
+                        <div
+                          className={`w-10 h-10 rounded-full bg-gradient-to-br ${pr.avatarColor} text-white font-bold text-xs flex items-center justify-center shrink-0`}
+                        >
+                          {pr.avatarInitials}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[#111827] group-hover:text-[#6D28D9] truncate">
+                            {pr.displayName}
+                          </div>
+                          <div className="text-xs text-[#6B7280] truncate">
+                            @{pr.username}
+                          </div>
+                        </div>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => toggleFollow(pr.id)}
+                        className="px-3.5 py-1.5 rounded-full bg-[#EFEAFF] hover:bg-[#DDD6FE] text-[#6D28D9] text-xs font-semibold cursor-pointer shrink-0"
+                      >
+                        Following
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Recent Activity Pop-up Modal (Real Account Activity) */}
+      {activityModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="All Recent Activity"
+          className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setActivityModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-[#111827]">
+                  All Recent Activity
+                </h3>
+                <p className="text-xs text-[#6B7280]">
+                  Live updates across your apps, billing schedules, and saved apps.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActivityModalOpen(false)}
+                aria-label="Close activity modal"
+                className="w-8 h-8 rounded-full hover:bg-[#F3F4F6] flex items-center justify-center text-[#6B7280] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {notifications.length > 0 ? (
+              <div className="divide-y divide-[#F1F5F9]">
+                {notifications.map((n) => (
+                  <Link
+                    key={n.id}
+                    href={n.href || "/profile"}
+                    onClick={() => setActivityModalOpen(false)}
+                    className="block py-3 hover:bg-[#FAFBFD] rounded-xl px-2 transition-colors"
+                  >
+                    <div className="text-sm font-bold text-[#111827]">
+                      {n.title}
+                    </div>
+                    <p className="text-xs text-[#4B5563] mt-0.5">{n.message}</p>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="divide-y divide-[#F1F5F9]">
+                {RECENT_ACTIVITY.map((act) => (
+                  <div
+                    key={act.id}
+                    className="py-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <LaunchpadAppIcon iconKey={act.iconKey} size="md" />
+                      <div className="min-w-0">
+                        <div className="text-xs text-[#111827]">
+                          <strong className="font-bold">{act.title}</strong>{" "}
+                          {act.action}
+                        </div>
+                        <div className="text-xs text-[#6B7280]">{act.time}</div>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#EFEAFF] text-[#6D28D9] text-xs font-semibold shrink-0">
+                      {act.badge}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

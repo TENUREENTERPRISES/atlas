@@ -230,6 +230,9 @@ export default function LaunchpadPage() {
   const [flashingLikeIds, setFlashingLikeIds] = useState<Record<string, boolean>>({});
   const [communityBonus, setCommunityBonus] = useState<Record<string, number>>({});
   const [selectedLaunch, setSelectedLaunch] = useState<LaunchItem | null>(null);
+  const [viewAllSection, setViewAllSection] = useState<
+    "Today" | "This Week" | "Rising" | null
+  >(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const flashTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -845,7 +848,7 @@ export default function LaunchpadPage() {
 
               <button
                 type="button"
-                onClick={() => setActiveFilter("Today")}
+                onClick={() => setViewAllSection("Today")}
                 className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#374151] hover:text-[#6D28D9] transition-colors cursor-pointer shrink-0"
               >
                 <span>View All</span>
@@ -884,7 +887,7 @@ export default function LaunchpadPage() {
 
               <button
                 type="button"
-                onClick={() => setActiveFilter("This Week")}
+                onClick={() => setViewAllSection("This Week")}
                 className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#374151] hover:text-[#6D28D9] transition-colors cursor-pointer shrink-0"
               >
                 <span>View All</span>
@@ -923,7 +926,7 @@ export default function LaunchpadPage() {
 
               <button
                 type="button"
-                onClick={() => setActiveFilter("Rising")}
+                onClick={() => setViewAllSection("Rising")}
                 className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#374151] hover:text-[#6D28D9] transition-colors cursor-pointer shrink-0"
               >
                 <span>View All</span>
@@ -937,6 +940,89 @@ export default function LaunchpadPage() {
           </section>
         )}
       </main>
+
+      {/* View All Launches Pop-up Modal */}
+      {viewAllSection && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`All ${viewAllSection} Launches`}
+          className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setViewAllSection(null)}
+        >
+          <div
+            className="w-full max-w-2xl bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-[#111827]">
+                  {viewAllSection === "Today"
+                    ? "All Launches Today"
+                    : viewAllSection === "This Week"
+                    ? "All Launches This Week"
+                    : "All Rising Launches"}
+                </h3>
+                <p className="text-xs text-[#6B7280]">
+                  Live launch schedule, category, and community likes.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewAllSection(null)}
+                aria-label="Close modal"
+                className="w-8 h-8 rounded-full hover:bg-[#F3F4F6] flex items-center justify-center text-[#6B7280] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="divide-y divide-[#F1F5F9]">
+              {(viewAllSection === "Today"
+                ? todayCards
+                : viewAllSection === "This Week"
+                ? weekCards
+                : risingCards
+              ).map((item) => (
+                <div
+                  key={item.id}
+                  className="py-3 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <LaunchpadAppIcon iconKey={item.iconKey} size="md" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-bold text-[#111827] truncate">
+                          {item.name}
+                        </span>
+                        {item.verified && <VerifiedBadge />}
+                      </div>
+                      <p className="text-xs text-[#6B7280] truncate">
+                        {item.category} · {item.maker} · {item.scheduleLabel}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#15803D] text-xs font-bold">
+                      {getAnticipatedLabel(item)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setViewAllSection(null);
+                        setSelectedLaunch(item);
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      View
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Product Launch Detail Modal */}
       {selectedLaunch && (
