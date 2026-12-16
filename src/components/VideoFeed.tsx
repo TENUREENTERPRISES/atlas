@@ -34,7 +34,6 @@ import {
   Award,
   Sun,
   Moon,
-  BookOpen,
 } from "lucide-react";
 import { useAtlas } from "./AtlasProvider";
 import { AtlasLogo } from "./AtlasLogo";
@@ -254,21 +253,8 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                 </span>
               </Link>
 
-              {/* Right Controls: Magazines + Theme Toggle + Top 100 */}
+              {/* Right Controls: Theme Toggle + Top 100 */}
               <div className="md:col-start-3 md:justify-self-end shrink-0 flex items-center gap-2">
-                <Link
-                  href="/magazines"
-                  aria-label="Open PLAZZA Magazines"
-                  title="Magazines"
-                  className={`w-7 h-7 md:w-8 md:h-8 rounded-full backdrop-blur-xl flex items-center justify-center transition-all ${
-                    isDark
-                      ? "bg-white/[0.1] hover:bg-white/[0.18] text-white"
-                      : "bg-white/90 hover:bg-white border border-[#DADCE0] text-[#202124] shadow-xs"
-                  }`}
-                >
-                  <BookOpen className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                </Link>
-
                 <button
                   type="button"
                   onClick={toggleTheatreTheme}
