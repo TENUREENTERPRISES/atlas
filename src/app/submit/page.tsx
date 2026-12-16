@@ -94,6 +94,15 @@ export default function CampaignCreatorPage() {
   const [mediaFileName, setMediaFileName] = useState<string | null>(null);
   const [previewTab, setPreviewTab] = useState<"theatre" | "magazine">("theatre");
 
+  // Live Preview Customization
+  const [ctaText, setCtaText] = useState("Open App");
+  const [accentColor, setAccentColor] = useState("#1D4ED8");
+  const [cardTheme, setCardTheme] = useState<"navy" | "violet" | "emerald" | "obsidian">("navy");
+  const [showPricingBadge, setShowPricingBadge] = useState(true);
+  const [showCategoryBadge, setShowCategoryBadge] = useState(true);
+  const [iconUrl, setIconUrl] = useState<string | null>(null);
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+
   // Stage 2: Monthly Subscription Amount (starts at £250, can go to £0, no upper limit)
   const [monthlySpend, setMonthlySpend] = useState<number>(250);
 
@@ -829,7 +838,17 @@ export default function CampaignCreatorPage() {
 
               {/* Preview Stage */}
               {previewTab === "theatre" ? (
-                <div className="mx-auto w-full max-w-[300px] aspect-[9/14] rounded-[24px] overflow-hidden relative bg-gradient-to-br from-[#071124] via-[#0B1E3D] to-[#050B16] text-white shadow-xl border border-white/15 flex flex-col justify-between p-4">
+                <div
+                  className={`mx-auto w-full max-w-[300px] aspect-[9/14] rounded-[24px] overflow-hidden relative text-white shadow-xl border border-white/15 flex flex-col justify-between p-4 transition-all duration-300 ${
+                    cardTheme === "violet"
+                      ? "bg-gradient-to-br from-[#190B33] via-[#2E1065] to-[#090514]"
+                      : cardTheme === "emerald"
+                      ? "bg-gradient-to-br from-[#032118] via-[#064E3B] to-[#02120D]"
+                      : cardTheme === "obsidian"
+                      ? "bg-gradient-to-br from-[#111827] via-[#1F2937] to-[#030712]"
+                      : "bg-gradient-to-br from-[#071124] via-[#0B1E3D] to-[#050B16]"
+                  }`}
+                >
                   {mediaUrl && mediaKind === "video" ? (
                     <video
                       src={mediaUrl}
@@ -846,32 +865,57 @@ export default function CampaignCreatorPage() {
                       className="absolute inset-0 w-full h-full object-cover opacity-85"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <div className="w-44 h-28 rounded-2xl bg-white/8 border border-white/15 flex flex-col items-center justify-center gap-2">
-                        <div className="w-10 h-10 rounded-full bg-[#1D4ED8]/90 flex items-center justify-center">
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewModalOpen(true)}
+                        aria-label="Open interactive app preview"
+                        className="w-44 h-28 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                      >
+                        <div
+                          style={{ backgroundColor: accentColor }}
+                          className="w-10 h-10 rounded-full flex items-center justify-center shadow-md"
+                        >
                           <Play className="w-4 h-4 fill-white text-white ml-0.5" />
                         </div>
                         <span className="text-xs font-semibold text-sky-200">
-                          THEATRE PREVIEW
+                          TAP TO PREVIEW
                         </span>
-                      </div>
+                      </button>
                     </div>
                   )}
 
-                  <div className="relative z-10 flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FBBC04] text-[#0B1426] text-xs font-bold">
-                      {pricing}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-black/50 border border-white/15 text-xs">
-                      {category}
-                    </span>
+                  <div className="relative z-10 flex items-center justify-between gap-2 min-h-[24px]">
+                    {showPricingBadge ? (
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FBBC04] text-[#0B1426] text-xs font-bold">
+                        {pricing}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    {showCategoryBadge && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-black/50 border border-white/15 text-xs">
+                        {category}
+                      </span>
+                    )}
                   </div>
 
                   <div className="relative z-10 mt-auto pt-12 bg-gradient-to-t from-black/90 via-black/55 to-transparent -mx-4 -mb-4 p-4 space-y-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-[#1D4ED8] flex items-center justify-center font-bold text-white text-sm shrink-0">
-                        {(productName || "A").slice(0, 2).toUpperCase()}
-                      </div>
+                      {iconUrl ? (
+                        <img
+                          src={iconUrl}
+                          alt={productName}
+                          className="w-9 h-9 rounded-xl object-cover shrink-0 border border-white/20"
+                        />
+                      ) : (
+                        <div
+                          style={{ backgroundColor: accentColor }}
+                          className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white text-sm shrink-0"
+                        >
+                          {(productName || "A").slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <div className="text-sm font-bold truncate">
                           {productName || "AppFinder"}
@@ -885,22 +929,42 @@ export default function CampaignCreatorPage() {
                       {displayHook}
                     </p>
                     <div className="pt-1">
-                      <span className="inline-flex w-full items-center justify-center gap-1.5 py-2 rounded-full bg-[#1D4ED8] text-white text-xs font-semibold">
-                        Open App <ArrowUpRight className="w-3.5 h-3.5" />
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewModalOpen(true)}
+                        style={{ backgroundColor: accentColor }}
+                        className="inline-flex w-full items-center justify-center gap-1.5 py-2 rounded-full text-white text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-md"
+                      >
+                        <span>{ctaText || "Open App"}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="w-full rounded-[24px] overflow-hidden relative bg-gradient-to-br from-[#071124] via-[#0E2447] to-[#1D4ED8] text-white p-5 shadow-xl space-y-4">
+                <div
+                  className={`w-full rounded-[24px] overflow-hidden relative text-white p-5 shadow-xl space-y-4 transition-all duration-300 ${
+                    cardTheme === "violet"
+                      ? "bg-gradient-to-br from-[#190B33] via-[#3B0764] to-[#6D28D9]"
+                      : cardTheme === "emerald"
+                      ? "bg-gradient-to-br from-[#032118] via-[#064E3B] to-[#047857]"
+                      : cardTheme === "obsidian"
+                      ? "bg-gradient-to-br from-[#111827] via-[#1F2937] to-[#374151]"
+                      : "bg-gradient-to-br from-[#071124] via-[#0E2447] to-[#1D4ED8]"
+                  }`}
+                >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold">
-                        {pricing}
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-xs">
-                        {category}
-                      </span>
+                    <div className="flex items-center gap-2 min-h-[24px]">
+                      {showPricingBadge && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold">
+                          {pricing}
+                        </span>
+                      )}
+                      {showCategoryBadge && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-xs">
+                          {category}
+                        </span>
+                      )}
                     </div>
                     <span className="text-xs text-sky-200">
                       v{versionNumber || "1.0.0"} · {appSize || "45 MB"}
@@ -949,13 +1013,192 @@ export default function CampaignCreatorPage() {
                       {displayHook}
                     </p>
                     <div className="pt-1 flex items-center gap-2">
-                      <span className="px-4 py-1.5 rounded-full bg-white text-[#0B1426] text-xs font-bold">
-                        Explore {productName || "App"} ↗
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewModalOpen(true)}
+                        style={{ color: accentColor }}
+                        className="px-4 py-1.5 rounded-full bg-white hover:bg-slate-100 active:scale-[0.98] text-xs font-bold transition-all duration-200 cursor-pointer shadow-sm"
+                      >
+                        {ctaText === "Open App"
+                          ? `Explore ${productName || "App"} ↗`
+                          : `${ctaText} ↗`}
+                      </button>
                     </div>
                   </div>
                 </div>
               )}
+
+              {/* Customize Appearance Controls */}
+              <div className="pt-4 border-t border-[#E2E8F0] space-y-4">
+                <div className="text-xs font-bold text-[#0B1426]">
+                  Customize Appearance
+                </div>
+
+                {/* CTA Button Label + Presets */}
+                <div className="space-y-2">
+                  <label
+                    htmlFor="cta-text-input"
+                    className="block text-xs font-semibold text-[#334155]"
+                  >
+                    Button Label
+                  </label>
+                  <input
+                    id="cta-text-input"
+                    type="text"
+                    value={ctaText}
+                    onChange={(e) => setCtaText(e.target.value)}
+                    placeholder="Open App"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-xs font-semibold text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    {["Open App", "Try Free", "Download", "Visit Site"].map(
+                      (preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setCtaText(preset)}
+                          className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                            ctaText === preset
+                              ? "bg-[#0B1426] text-white border-[#0B1426]"
+                              : "bg-[#F8FAFD] text-[#475569] border-[#E2E8F0] hover:text-[#0B1426]"
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                {/* Accent Color Swatches + Picker */}
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-[#334155]">
+                    Button &amp; Accent Color
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      "#1D4ED8",
+                      "#7C3AED",
+                      "#0EA5E9",
+                      "#10B981",
+                      "#EA580C",
+                      "#0B1426",
+                    ].map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => setAccentColor(hex)}
+                        aria-label={`Select accent color ${hex}`}
+                        style={{ backgroundColor: hex }}
+                        className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
+                          accentColor.toLowerCase() === hex.toLowerCase()
+                            ? "border-[#0B1426] scale-110 ring-2 ring-[#CBD5E1]"
+                            : "border-white shadow-xs hover:scale-105"
+                        }`}
+                      />
+                    ))}
+                    <label
+                      title="Custom color"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8FAFD] border border-[#E2E8F0] text-xs font-semibold text-[#334155] cursor-pointer hover:bg-white"
+                    >
+                      <input
+                        type="color"
+                        value={accentColor}
+                        onChange={(e) => setAccentColor(e.target.value)}
+                        className="w-4 h-4 rounded-full border-0 bg-transparent cursor-pointer"
+                      />
+                      <span>Custom</span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Card Backdrop Theme */}
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-[#334155]">
+                    Card Backdrop
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    {(
+                      [
+                        { id: "navy", label: "Navy" },
+                        { id: "violet", label: "Violet" },
+                        { id: "emerald", label: "Emerald" },
+                        { id: "obsidian", label: "Obsidian" },
+                      ] as const
+                    ).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setCardTheme(t.id)}
+                        className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                          cardTheme === t.id
+                            ? "bg-[#0B1426] text-white border-[#0B1426]"
+                            : "bg-[#F8FAFD] text-[#475569] border-[#E2E8F0] hover:text-[#0B1426]"
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Icon Upload + Badge Toggles */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-2">
+                    <label className="px-3 py-1.5 rounded-full bg-[#EEF2FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-xs font-semibold cursor-pointer transition-colors">
+                      <span>{iconUrl ? "Change Icon" : "Upload Icon"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (iconUrl) URL.revokeObjectURL(iconUrl);
+                          setIconUrl(URL.createObjectURL(file));
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    {iconUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          URL.revokeObjectURL(iconUrl);
+                          setIconUrl(null);
+                        }}
+                        className="px-2.5 py-1.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-semibold hover:text-[#0B1426] cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowPricingBadge((v) => !v)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                        showPricingBadge
+                          ? "bg-[#0B1426] text-white border-[#0B1426]"
+                          : "bg-white text-[#64748B] border-[#E2E8F0]"
+                      }`}
+                    >
+                      Pricing
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCategoryBadge((v) => !v)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                        showCategoryBadge
+                          ? "bg-[#0B1426] text-white border-[#0B1426]"
+                          : "bg-white text-[#64748B] border-[#E2E8F0]"
+                      }`}
+                    >
+                      Category
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1230,6 +1473,168 @@ export default function CampaignCreatorPage() {
           </div>
         </section>
       </form>
+
+      {/* Interactive App Preview Modal (triggered by Open App / Explore / Play in Live Preview) */}
+      {previewModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Live App Preview"
+          onClick={() => setPreviewModalOpen(false)}
+          className="fixed inset-0 z-50 bg-[#0B1426]/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-[28px] bg-white border border-[#E2E8F0] p-6 sm:p-7 shadow-[0_24px_64px_-12px_rgba(11,20,38,0.4)] space-y-5 max-h-[88vh] overflow-y-auto"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                {iconUrl ? (
+                  <img
+                    src={iconUrl}
+                    alt={productName || "AppFinder"}
+                    className="w-12 h-12 rounded-2xl object-cover border border-[#E2E8F0] shrink-0"
+                  />
+                ) : (
+                  <div
+                    style={{ backgroundColor: accentColor }}
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-white text-base shrink-0"
+                  >
+                    {(productName || "A").slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <h3 className="text-lg font-extrabold text-[#0B1426] truncate">
+                    {productName || "AppFinder"}
+                  </h3>
+                  <div className="text-xs font-semibold text-[#64748B] truncate">
+                    {developerName || "PLAZZA Developer"} · {category} · {pricing}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPreviewModalOpen(false)}
+                aria-label="Close preview"
+                className="w-8 h-8 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] flex items-center justify-center text-[#475569] cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-sm text-[#334155] leading-relaxed">
+              {description || tagline || "Your full app description will appear here."}
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                <div className="text-[#64748B]">Version</div>
+                <div className="font-bold text-[#0B1426] mt-0.5">
+                  {versionNumber || "1.0.0"}
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                <div className="text-[#64748B]">Size</div>
+                <div className="font-bold text-[#0B1426] mt-0.5">
+                  {appSize || "45 MB"}
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                <div className="text-[#64748B]">Age Rating</div>
+                <div className="font-bold text-[#0B1426] mt-0.5">{ageRating}</div>
+              </div>
+              <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                <div className="text-[#64748B]">Languages</div>
+                <div className="font-bold text-[#0B1426] mt-0.5 truncate">
+                  {languages || "English"}
+                </div>
+              </div>
+            </div>
+
+            {features.trim() && (
+              <div className="flex flex-wrap gap-1.5">
+                {features
+                  .split(",")
+                  .map((f) => f.trim())
+                  .filter(Boolean)
+                  .map((feat) => (
+                    <span
+                      key={feat}
+                      className="px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-semibold"
+                    >
+                      {feat}
+                    </span>
+                  ))}
+              </div>
+            )}
+
+            {releaseNotes.trim() && (
+              <div className="rounded-2xl bg-[#F8FAFD] border border-[#E2E8F0] p-3.5 space-y-1">
+                <div className="text-xs font-bold text-[#0B1426]">
+                  Release Notes
+                </div>
+                <p className="text-xs text-[#475569] leading-relaxed">
+                  {releaseNotes}
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E8F0]">
+              {iosStoreUrl.trim() && (
+                <a
+                  href={iosStoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-xs font-semibold hover:opacity-90"
+                >
+                  <span>iOS App Store</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              )}
+              {websiteUrl.trim() && (
+                <a
+                  href={websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B1426] text-white text-xs font-semibold hover:bg-[#13294B]"
+                >
+                  <span>Visit Website</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              )}
+              {supportUrl.trim() && (
+                <a
+                  href={supportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-full bg-[#F1F5F9] text-[#334155] text-xs font-semibold hover:bg-[#E2E8F0]"
+                >
+                  Support
+                </a>
+              )}
+              {privacyUrl.trim() && (
+                <a
+                  href={privacyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-full bg-[#F1F5F9] text-[#334155] text-xs font-semibold hover:bg-[#E2E8F0]"
+                >
+                  Privacy
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setPreviewModalOpen(false)}
+                className="ml-auto px-4 py-2 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0B1426] text-xs font-semibold cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
