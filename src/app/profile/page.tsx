@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Accessibility,
@@ -43,6 +43,7 @@ import { AtlasLogo } from "@/components/AtlasLogo";
 import { LaunchpadAppIcon } from "@/components/LaunchpadIcons";
 import { ColorBlindMode, useAtlas } from "@/components/AtlasProvider";
 import { NotificationsButton } from "@/components/NotificationsButton";
+import { ScrollWheelPicker } from "@/components/ScrollWheelPicker";
 import { LaunchIconKey } from "@/lib/launchpad-data";
 import { Product } from "@/lib/types";
 
@@ -199,6 +200,52 @@ export default function ProfilePage() {
   );
   const [subSpendInput, setSubSpendInput] = useState<number>(250);
   const [subDateInput, setSubDateInput] = useState<string>("");
+
+  const billingDateOptions = useMemo(() => {
+    const items: { value: string; label: string }[] = [];
+    const today = new Date();
+    for (let i = 1; i <= 120; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const iso = d.toISOString().slice(0, 10);
+      const label = d.toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+      items.push({ value: iso, label });
+    }
+    if (subDateInput && !items.some((x) => x.value === subDateInput)) {
+      const parsed = new Date(`${subDateInput}T00:00:00`);
+      const label = isNaN(parsed.getTime())
+        ? subDateInput
+        : parsed.toLocaleDateString("en-GB", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          });
+      items.unshift({ value: subDateInput, label });
+      items.sort((a, b) => a.value.localeCompare(b.value));
+    }
+    return items;
+  }, [subDateInput]);
+
+  const pricingWheelOptions = useMemo(() => {
+    const base = [
+      0, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 2500,
+      3000, 5000, 7500, 10000, 15000, 25000,
+    ];
+    if (!base.includes(subSpendInput)) {
+      base.push(subSpendInput);
+      base.sort((a, b) => a - b);
+    }
+    return base.map((val) => ({
+      value: val,
+      label: `£${val.toLocaleString()}`,
+    }));
+  }, [subSpendInput]);
 
   useEffect(() => {
     if (currentUser) {
@@ -1623,7 +1670,7 @@ export default function ProfilePage() {
           onClick={() => setEditingSubProduct(null)}
         >
           <div
-            className="w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl p-6 space-y-4"
+            className="w-full max-w-lg bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1632,7 +1679,7 @@ export default function ProfilePage() {
                   Customise Subscription
                 </h3>
                 <p className="text-xs text-[#6B7280] mt-0.5">
-                  {editingSubProduct.name} — applies after your current billing cycle
+                  {editingSubProduct.name} — scroll to pick your next billing date &amp; price
                 </p>
               </div>
               <button
@@ -1645,46 +1692,67 @@ export default function ProfilePage() {
               </button>
             </div>
 
-            <div className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                  New Billing Date
-                </label>
-                <input
-                  type="date"
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Billing Date Scroll Wheel */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#4B5563]">
+                    New Billing Date
+                  </label>
+                  <span className="text-xs font-bold text-[#6D28D9]">
+                    {subDateInput}
+                  </span>
+                </div>
+                <ScrollWheelPicker
+                  options={billingDateOptions}
                   value={subDateInput}
-                  onChange={(e) => setSubDateInput(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                  onChange={setSubDateInput}
+                  ariaLabel="New Billing Date"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                  New Monthly Pricing (£ / month)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={1}
+              {/* Monthly Pricing Scroll Wheel + Comma Input */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-[#4B5563]">
+                    New Monthly Pricing
+                  </label>
+                  <div className="relative w-28">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6B7280]">
+                      £
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      aria-label="New Monthly Pricing (£ / month)"
+                      value={subSpendInput.toLocaleString()}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/[^0-9]/g, "");
+                        setSubSpendInput(digits ? Number(digits) : 0);
+                      }}
+                      className="w-full pl-6 pr-2 py-1 rounded-lg border border-[#E5E7EB] text-xs font-bold text-right text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                    />
+                  </div>
+                </div>
+                <ScrollWheelPicker
+                  options={pricingWheelOptions}
                   value={subSpendInput}
-                  onChange={(e) =>
-                    setSubSpendInput(Math.max(0, Number(e.target.value) || 0))
-                  }
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                  onChange={setSubSpendInput}
+                  ariaLabel="New Monthly Pricing Wheel"
                 />
               </div>
+            </div>
 
-              <div className="rounded-xl bg-[#EFEAFF]/60 border border-[#7C3AED]/20 p-3 text-xs text-[#4B5563] leading-relaxed">
-                Your updated pricing of{" "}
-                <strong className="text-[#111827]">
-                  £{subSpendInput.toLocaleString()}/mo
-                </strong>{" "}
-                will only be charged on{" "}
-                <strong className="text-[#111827]">
-                  {subDateInput || "your new billing date"}
-                </strong>
-                . Nothing is charged today.
-              </div>
+            <div className="rounded-xl bg-[#EFEAFF]/60 border border-[#7C3AED]/20 p-3 text-xs text-[#4B5563] leading-relaxed">
+              Your updated pricing of{" "}
+              <strong className="text-[#111827]">
+                £{subSpendInput.toLocaleString()}/mo
+              </strong>{" "}
+              will only be charged on{" "}
+              <strong className="text-[#111827]">
+                {subDateInput || "your new billing date"}
+              </strong>
+              . Nothing is charged today.
             </div>
 
             <div className="flex justify-end gap-2 pt-1">
