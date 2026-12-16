@@ -162,6 +162,43 @@ const AtlasContext = createContext<AtlasContextValue | null>(null);
 
 const STORAGE_KEY = "atlas_platform_state_v1";
 const ACCOUNTS_STORAGE_KEY = "plazza_accounts_v1";
+const SHARED_THEATRE_STORAGE_KEY = "plazza_shared_theatre_v1";
+
+function readSharedTheatre(): { products: Product[]; videos: VideoShowcase[] } {
+  try {
+    const raw = localStorage.getItem(SHARED_THEATRE_STORAGE_KEY);
+    if (!raw) return { products: [], videos: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      products: Array.isArray(parsed.products) ? parsed.products : [],
+      videos: Array.isArray(parsed.videos) ? parsed.videos : [],
+    };
+  } catch {
+    return { products: [], videos: [] };
+  }
+}
+
+function writeSharedTheatre(data: { products: Product[]; videos: VideoShowcase[] }) {
+  try {
+    localStorage.setItem(SHARED_THEATRE_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore
+  }
+}
+
+function mergeById<T extends { id: string }>(...lists: T[][]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const list of lists) {
+    for (const item of list) {
+      if (item?.id && !seen.has(item.id)) {
+        seen.add(item.id);
+        out.push(item);
+      }
+    }
+  }
+  return out;
+}
 
 interface StoredAccount {
   email: string;
@@ -442,6 +479,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         const parsedRead = JSON.parse(readNotifRaw);
         if (Array.isArray(parsedRead)) setReadNotificationIds(parsedRead);
       }
+      const shared = readSharedTheatre();
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -455,21 +493,24 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
           parsed.subscriptionOverrides || {};
         setSubscriptionOverrides(subOverrides);
 
-        if (Array.isArray(parsed.customProducts) || Object.keys(subOverrides).length > 0) {
-          const customProds: Product[] = Array.isArray(parsed.customProducts)
-            ? parsed.customProducts
-            : [];
-          const merged = [...customProds, ...SEED_PRODUCTS].map((p) =>
-            subOverrides[p.id] ? { ...p, subscription: subOverrides[p.id] } : p
-          );
-          setProducts(merged);
-        }
-        if (Array.isArray(parsed.customVideos) && parsed.customVideos.length > 0) {
-          setVideos([...parsed.customVideos, ...SEED_VIDEOS]);
-        }
+        const customProds: Product[] = Array.isArray(parsed.customProducts)
+          ? parsed.customProducts
+          : [];
+        const customVids: VideoShowcase[] = Array.isArray(parsed.customVideos)
+          ? parsed.customVideos
+          : [];
+        const mergedProds = mergeById(customProds, shared.products, SEED_PRODUCTS).map(
+          (p) => (subOverrides[p.id] ? { ...p, subscription: subOverrides[p.id] } : p)
+        );
+        setProducts(mergedProds);
+        setVideos(mergeById(customVids, shared.videos, SEED_VIDEOS));
+
         if (Array.isArray(parsed.customReviews) && parsed.customReviews.length > 0) {
           setReviews([...parsed.customReviews, ...SEED_REVIEWS]);
         }
+      } else if (shared.products.length > 0 || shared.videos.length > 0) {
+        setProducts(mergeById(shared.products, SEED_PRODUCTS));
+        setVideos(mergeById(shared.videos, SEED_VIDEOS));
       }
       const savedTheme = localStorage.getItem("atlas_theatre_theme");
       if (savedTheme === "light" || savedTheme === "dark") {
@@ -643,15 +684,16 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     const nextFollowed = account.followedProfileIds || [];
     const nextVotes = account.reviewVotes || {};
 
+    const shared = readSharedTheatre();
     setCurrentUser(account.profile);
     setCurrentEmail(account.email);
     setSubscriptionOverrides(subOverrides);
-    setProducts(
-      [...customProds, ...SEED_PRODUCTS].map((p) =>
+    setProducts((prev) =>
+      mergeById(customProds, shared.products, prev, SEED_PRODUCTS).map((p) =>
         subOverrides[p.id] ? { ...p, subscription: subOverrides[p.id] } : p
       )
     );
-    setVideos([...customVids, ...SEED_VIDEOS]);
+    setVideos((prev) => mergeById(customVids, shared.videos, prev, SEED_VIDEOS));
     setReviews([...customRevs, ...SEED_REVIEWS]);
     setLikedVideoIds(nextLiked);
     setSavedProductIds(nextSaved);
@@ -1178,6 +1220,12 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     });
 
     if (data.autoApprove) {
+      const prevShared = readSharedTheatre();
+      writeSharedTheatre({
+        products: mergeById([newProd], prevShared.products),
+        videos: mergeById([newVid], prevShared.videos),
+      });
+
       const formData = new FormData();
       formData.append(
         "payload",
@@ -1199,6 +1247,15 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
             | { product: Product; video: VideoShowcase }
             | undefined;
           if (!savedAd?.product || !savedAd?.video) return;
+          const latestShared = readSharedTheatre();
+          writeSharedTheatre({
+            products: latestShared.products.map((p) =>
+              p.id === savedAd.product.id ? savedAd.product : p
+            ),
+            videos: latestShared.videos.map((v) =>
+              v.id === savedAd.video.id ? savedAd.video : v
+            ),
+          });
           setProducts((prev) =>
             prev.map((p) => (p.id === savedAd.product.id ? savedAd.product : p))
           );
