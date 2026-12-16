@@ -572,30 +572,181 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Sync Supabase auth session if configured
+  // Sync Supabase auth session & live database tables if configured
   useEffect(() => {
     const supabase = createClient();
     if (!supabase) return;
 
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) {
-        const meta = data.user.user_metadata || {};
-        setCurrentUser({
-          id: data.user.id,
-          username: meta.username || data.user.email?.split("@")[0] || "member",
-          displayName: meta.display_name || data.user.email?.split("@")[0] || "Member",
-          avatarColor: "from-amber-400 to-yellow-600",
-          avatarInitials: (meta.display_name || data.user.email || "M")
-            .slice(0, 2)
-            .toUpperCase(),
-          bio: meta.bio || "PLAZZA verified member.",
-          role: (meta.role as Profile["role"]) || "user",
-          verified: true,
-          followersCount: 0,
-          followingCount: 0,
-        });
+    const loadSupabaseData = async () => {
+      try {
+        const [{ data: authData }, { data: dbProducts }, { data: dbVideos }, { data: dbReviews }] =
+          await Promise.all([
+            supabase.auth.getUser(),
+            supabase
+              .from("products")
+              .select("*")
+              .order("created_at", { ascending: false }),
+            supabase
+              .from("videos")
+              .select("*")
+              .order("created_at", { ascending: false }),
+            supabase
+              .from("reviews")
+              .select("*")
+              .order("created_at", { ascending: false }),
+          ]);
+
+        if (Array.isArray(dbProducts) && dbProducts.length > 0) {
+          const mappedProds: Product[] = dbProducts.map((row) => ({
+            id: row.id,
+            slug: row.slug,
+            name: row.name,
+            tagline: row.tagline,
+            description: row.description,
+            type: row.type,
+            category: row.category,
+            logoBg: "bg-gradient-to-br from-indigo-500 to-blue-700",
+            logoText: String(row.name || "PL").slice(0, 2).toUpperCase(),
+            iconUrl: row.icon_url || undefined,
+            websiteUrl: row.website_url || "https://plazza.app",
+            downloadUrl: row.download_url || undefined,
+            developerId: row.developer_id || "prof-demo",
+            developerName: row.developer_name || "PLAZZA Creator",
+            developerUsername: row.developer_username || "creator",
+            developerVerified: true,
+            ratingAvg: Number(row.rating_avg ?? 5),
+            reviewCount: Number(row.review_count ?? 1),
+            likesCount: Number(row.likes_count ?? 1),
+            savesCount: Number(row.saves_count ?? 0),
+            viewsCount: Number(row.views_count ?? 120),
+            growthRate: Number(row.growth_rate ?? 100),
+            rankPosition: Number(row.rank_position ?? 99),
+            previousRank: row.previous_rank ?? null,
+            isSponsored: Boolean(row.is_sponsored),
+            status: row.status || "approved",
+            pricing: row.pricing || "Free app",
+            platforms: Array.isArray(row.platforms) ? row.platforms : ["Web"],
+            accentColor: row.accent_color || "#1D4ED8",
+            ctaText: row.cta_text || undefined,
+            subscription: row.subscription || undefined,
+            createdAt: row.created_at,
+          }));
+          setProducts((prev) => mergeById(mappedProds, prev, SEED_PRODUCTS));
+        }
+
+        if (Array.isArray(dbVideos) && dbVideos.length > 0) {
+          const mappedVids: VideoShowcase[] = dbVideos.map((row) => ({
+            id: row.id,
+            productId: row.product_id,
+            creatorId: row.creator_id || "prof-demo",
+            title: row.title,
+            caption: row.caption,
+            videoUrl: row.video_url || undefined,
+            imageUrl: row.image_url || undefined,
+            visualTheme: row.visual_theme || "neural",
+            durationSeconds: Number(row.duration_seconds ?? 25),
+            likesCount: Number(row.likes_count ?? 1),
+            commentsCount: Number(row.comments_count ?? 0),
+            sharesCount: Number(row.shares_count ?? 0),
+            savesCount: Number(row.saves_count ?? 0),
+            isSponsored: Boolean(row.is_sponsored),
+            feedTags: Array.isArray(row.feed_tags) ? row.feed_tags : ["New"],
+            createdAt: row.created_at,
+          }));
+          setVideos((prev) => mergeById(mappedVids, prev, SEED_VIDEOS));
+        }
+
+        if (Array.isArray(dbReviews) && dbReviews.length > 0) {
+          const mappedRevs: Review[] = dbReviews.map((row) => ({
+            id: row.id,
+            productId: row.product_id,
+            userId: row.user_id,
+            authorName: "PLAZZA Member",
+            authorUsername: "member",
+            authorVerified: true,
+            rating: Number(row.rating),
+            title: row.title,
+            body: row.body,
+            helpfulCount: Number(row.helpful_count ?? 0),
+            notHelpfulCount: Number(row.not_helpful_count ?? 0),
+            createdAt: row.created_at,
+          }));
+          setReviews((prev) => mergeById(mappedRevs, prev, SEED_REVIEWS));
+        }
+
+        if (authData?.user) {
+          const u = authData.user;
+          const meta = u.user_metadata || {};
+          const { data: profRow } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", u.id)
+            .maybeSingle();
+
+          const displayName =
+            profRow?.display_name ||
+            meta.display_name ||
+            u.email?.split("@")[0] ||
+            "Member";
+          const username =
+            profRow?.username ||
+            meta.username ||
+            u.email?.split("@")[0] ||
+            "member";
+
+          setCurrentUser({
+            id: u.id,
+            username,
+            displayName,
+            avatarColor: "from-amber-400 to-yellow-600",
+            avatarInitials: displayName.slice(0, 2).toUpperCase(),
+            bio: profRow?.bio || meta.bio || "PLAZZA verified member.",
+            role: (profRow?.role as Profile["role"]) || "user",
+            verified: Boolean(profRow?.verified ?? true),
+            followersCount: Number(profRow?.followers_count ?? 0),
+            followingCount: Number(profRow?.following_count ?? 0),
+          });
+          if (u.email) setCurrentEmail(u.email);
+
+          const [{ data: likes }, { data: saves }, { data: votes }] =
+            await Promise.all([
+              supabase.from("video_likes").select("video_id").eq("user_id", u.id),
+              supabase.from("product_saves").select("product_id").eq("user_id", u.id),
+              supabase.from("review_votes").select("review_id, vote").eq("user_id", u.id),
+            ]);
+          if (Array.isArray(likes)) {
+            setLikedVideoIds(likes.map((l) => l.video_id));
+          }
+          if (Array.isArray(saves)) {
+            setSavedProductIds(saves.map((s) => s.product_id));
+          }
+          if (Array.isArray(votes)) {
+            const vMap: Record<string, "helpful" | "not_helpful"> = {};
+            for (const v of votes) {
+              vMap[v.review_id] = v.vote as "helpful" | "not_helpful";
+            }
+            setReviewVotes(vMap);
+          }
+        }
+      } catch {
+        // fallback gracefully to local state if tables aren't migrated yet
+      }
+    };
+
+    loadSupabaseData();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        loadSupabaseData();
+      } else {
+        setCurrentUser(null);
+        setCurrentEmail(null);
       }
     });
+
+    return () => {
+      sub?.subscription?.unsubscribe();
+    };
   }, []);
 
   const persist = useCallback(
@@ -1229,6 +1380,95 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         products: mergeById([newProd], prevShared.products),
         videos: mergeById([newVid], prevShared.videos),
       });
+
+      const supabase = createClient();
+      if (supabase) {
+        (async () => {
+          try {
+            let finalVideoUrl = newVid.videoUrl;
+            let finalImageUrl = newVid.imageUrl;
+            let finalIconUrl = newProd.iconUrl;
+
+            if (data.mediaFile) {
+              const ext = data.mediaFile.name.split(".").pop() || "mp4";
+              const path = `media/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+              const { error: upErr } = await supabase.storage
+                .from("theatre-media")
+                .upload(path, data.mediaFile, { upsert: true });
+              if (!upErr) {
+                const { data: pub } = supabase.storage
+                  .from("theatre-media")
+                  .getPublicUrl(path);
+                if (data.mediaFile.type.startsWith("video/")) {
+                  finalVideoUrl = pub.publicUrl;
+                } else {
+                  finalImageUrl = pub.publicUrl;
+                }
+              }
+            }
+
+            if (data.iconFile) {
+              const ext = data.iconFile.name.split(".").pop() || "png";
+              const path = `icons/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+              const { error: iconErr } = await supabase.storage
+                .from("theatre-media")
+                .upload(path, data.iconFile, { upsert: true });
+              if (!iconErr) {
+                const { data: pub } = supabase.storage
+                  .from("theatre-media")
+                  .getPublicUrl(path);
+                finalIconUrl = pub.publicUrl;
+              }
+            }
+
+            const { data: insertedProd } = await supabase
+              .from("products")
+              .insert({
+                slug: newProd.slug,
+                name: newProd.name,
+                tagline: newProd.tagline,
+                description: newProd.description,
+                type: newProd.type,
+                category: newProd.category,
+                icon_url: finalIconUrl,
+                website_url: newProd.websiteUrl,
+                download_url: newProd.downloadUrl,
+                developer_id: author.id,
+                developer_name: newProd.developerName,
+                developer_username: newProd.developerUsername,
+                rating_avg: newProd.ratingAvg,
+                review_count: newProd.reviewCount,
+                rank_position: newProd.rankPosition,
+                is_sponsored: newProd.isSponsored,
+                status: newProd.status,
+                pricing: newProd.pricing,
+                platforms: newProd.platforms,
+                accent_color: newProd.accentColor,
+                cta_text: newProd.ctaText,
+                subscription: newProd.subscription,
+              })
+              .select()
+              .single();
+
+            if (insertedProd) {
+              await supabase.from("videos").insert({
+                product_id: insertedProd.id,
+                creator_id: author.id,
+                title: newVid.title,
+                caption: newVid.caption,
+                video_url: finalVideoUrl,
+                image_url: finalImageUrl,
+                visual_theme: newVid.visualTheme,
+                duration_seconds: newVid.durationSeconds,
+                is_sponsored: newVid.isSponsored,
+                feed_tags: newVid.feedTags,
+              });
+            }
+          } catch {
+            // keep local state if Supabase write fails
+          }
+        })();
+      }
 
       const formData = new FormData();
       formData.append(

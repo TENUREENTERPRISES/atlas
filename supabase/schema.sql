@@ -28,21 +28,28 @@ create table if not exists public.products (
   type text not null check (type in ('app', 'website')),
   category text not null,
   logo_url text,
+  icon_url text,
   website_url text,
   download_url text,
   developer_id uuid references public.profiles(id) on delete set null,
   developer_name text not null default 'Independent Studio',
-  rating_avg numeric(3, 2) not null default 0.00,
+  developer_username text not null default 'creator',
+  rating_avg numeric(3, 2) not null default 5.00,
   review_count integer not null default 0,
   likes_count integer not null default 0,
   saves_count integer not null default 0,
   views_count integer not null default 0,
-  growth_rate integer not null default 0, -- percentage 30d growth
+  growth_rate integer not null default 100,
   rank_position integer,
   previous_rank integer,
   is_sponsored boolean not null default false,
   sponsor_tier text check (sponsor_tier in ('spotlight', 'category', 'global')),
-  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  status text not null default 'approved' check (status in ('pending', 'approved', 'rejected')),
+  pricing text not null default 'Free app',
+  platforms text[] not null default '{Web}',
+  accent_color text not null default '#1D4ED8',
+  cta_text text,
+  subscription jsonb,
   created_at timestamptz not null default now()
 );
 
@@ -53,8 +60,10 @@ create table if not exists public.videos (
   creator_id uuid references public.profiles(id) on delete set null,
   title text not null,
   caption text not null,
-  video_url text not null,
+  video_url text,
+  image_url text,
   poster_url text,
+  visual_theme text not null default 'neural',
   duration_seconds integer not null default 30,
   likes_count integer not null default 0,
   comments_count integer not null default 0,
@@ -74,8 +83,18 @@ create table if not exists public.reviews (
   title text not null,
   body text not null,
   helpful_count integer not null default 0,
+  not_helpful_count integer not null default 0,
   created_at timestamptz not null default now(),
   unique (product_id, user_id)
+);
+
+-- 4b. REVIEW VOTES (Helpful / Not Helpful)
+create table if not exists public.review_votes (
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  review_id uuid references public.reviews(id) on delete cascade not null,
+  vote text not null check (vote in ('helpful', 'not_helpful')),
+  created_at timestamptz not null default now(),
+  primary key (user_id, review_id)
 );
 
 -- 5. VIDEO COMMENTS
@@ -127,30 +146,63 @@ create table if not exists public.sponsorship_campaigns (
   created_at timestamptz not null default now()
 );
 
+-- 8. AUTO-CREATE PROFILE ON SIGNUP
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  insert into public.profiles (id, username, display_name)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1)),
+    coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email, '@', 1))
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
+-- 9. STORAGE BUCKET FOR THEATRE VIDEOS & ICONS
+insert into storage.buckets (id, name, public)
+values ('theatre-media', 'theatre-media', true)
+on conflict (id) do nothing;
+
 -- ROW LEVEL SECURITY
 alter table public.profiles enable row level security;
 alter table public.products enable row level security;
 alter table public.videos enable row level security;
 alter table public.reviews enable row level security;
+alter table public.review_votes enable row level security;
 alter table public.comments enable row level security;
 alter table public.video_likes enable row level security;
 alter table public.product_saves enable row level security;
 alter table public.follows enable row level security;
 alter table public.sponsorship_campaigns enable row level security;
 
--- Public read policies
+-- Public read & authenticated write policies
 create policy "Public profiles are viewable by everyone" on public.profiles for select using (true);
+create policy "Users can insert own profile" on public.profiles for insert with check (auth.uid() = id);
 create policy "Users can update own profile" on public.profiles for update using (auth.uid() = id);
 
 create policy "Approved products are viewable by everyone" on public.products for select using (status = 'approved' or auth.uid() = developer_id);
 create policy "Authenticated users can submit products" on public.products for insert with check (auth.role() = 'authenticated');
-create policy "Admins can update any product" on public.products for update using (
-  exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
-);
+create policy "Owners can update own products" on public.products for update using (auth.uid() = developer_id);
 
 create policy "Videos are viewable by everyone" on public.videos for select using (true);
+create policy "Authenticated users can publish videos" on public.videos for insert with check (auth.role() = 'authenticated');
+
 create policy "Reviews are viewable by everyone" on public.reviews for select using (true);
 create policy "Authenticated users can write reviews" on public.reviews for insert with check (auth.uid() = user_id);
+
+create policy "Review votes viewable by everyone" on public.review_votes for select using (true);
+create policy "Users manage own review votes" on public.review_votes for all using (auth.uid() = user_id);
 
 create policy "Comments are viewable by everyone" on public.comments for select using (true);
 create policy "Authenticated users can post comments" on public.comments for insert with check (auth.uid() = user_id);
@@ -168,3 +220,7 @@ create policy "Authenticated users can submit sponsorship" on public.sponsorship
 create policy "Admins view all sponsorships" on public.sponsorship_campaigns for select using (
   exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
 );
+
+-- Storage policies for theatre-media bucket
+create policy "Public read theatre media" on storage.objects for select using (bucket_id = 'theatre-media');
+create policy "Authenticated upload theatre media" on storage.objects for insert with check (bucket_id = 'theatre-media' and auth.role() = 'authenticated');
