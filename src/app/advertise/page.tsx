@@ -1,5 +1,1 @@
-import { redirect } from "next/navigation";
-
-export default function AdvertiseRedirectPage() {
-  redirect("/raise");
-}
+export { default } from "@/app/submit/page";
