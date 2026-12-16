@@ -269,33 +269,38 @@ export default function CampaignCreatorPage() {
 
             {/* 3-Stage Progress Pills */}
             <div className="flex items-center gap-2 text-xs font-semibold overflow-x-auto no-scrollbar pb-1">
-              <a
-                href="#stage-1"
-                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1426] text-white"
-              >
-                <span className="w-5 h-5 rounded-full bg-[#1D4ED8] text-xs flex items-center justify-center">
-                  1
-                </span>
-                <span>App Details</span>
-              </a>
-              <a
-                href="#stage-2"
-                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#1D4ED8]/40 transition-colors"
-              >
-                <span className="w-5 h-5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs flex items-center justify-center">
-                  2
-                </span>
-                <span>Subscription</span>
-              </a>
-              <a
-                href="#stage-3"
-                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#1D4ED8]/40 transition-colors"
-              >
-                <span className="w-5 h-5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs flex items-center justify-center">
-                  3
-                </span>
-                <span>Launch</span>
-              </a>
+              {(
+                [
+                  { id: "stage-1", num: 1, label: "App Details", primary: true },
+                  { id: "stage-2", num: 2, label: "Subscription", primary: false },
+                  { id: "stage-3", num: 3, label: "Launch", primary: false },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById(tab.id);
+                    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
+                    tab.primary
+                      ? "bg-[#0B1426] text-white hover:bg-[#13294B]"
+                      : "bg-white border border-[#DCE7FB] text-[#0B1426] hover:border-[#1D4ED8]/40 hover:bg-[#F8FAFF]"
+                  }`}
+                >
+                  <span
+                    className={`w-5 h-5 rounded-full text-xs flex items-center justify-center ${
+                      tab.primary
+                        ? "bg-[#1D4ED8] text-white"
+                        : "bg-[#EEF2FF] text-[#1D4ED8]"
+                    }`}
+                  >
+                    {tab.num}
+                  </span>
+                  <span>{tab.label}</span>
+                </button>
+              ))}
             </div>
           </div>
         </div>
