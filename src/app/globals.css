@@ -412,3 +412,28 @@ body {
     animation: none;
   }
 }
+
+html.plazza-reduce-motion *,
+html.plazza-reduce-motion *::before,
+html.plazza-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.plazza-dyslexia-spacing body {
+  letter-spacing: 0.035em;
+  word-spacing: 0.08em;
+  line-height: 1.65;
+}
+
+html.plazza-focus-rings *:focus-visible {
+  outline: 3px solid #7c3aed !important;
+  outline-offset: 2px !important;
+}
+
+html.plazza-underline-links a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}

@@ -22,8 +22,38 @@ import {
 } from "@/lib/seed-data";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
+export type ColorBlindMode =
+  | "none"
+  | "protanopia"
+  | "deuteranopia"
+  | "tritanopia"
+  | "achromatopsia";
+
+export interface AccessibilitySettings {
+  colorBlindMode: ColorBlindMode;
+  highContrast: boolean;
+  reduceMotion: boolean;
+  textScale: "100" | "112" | "125";
+  dyslexiaSpacing: boolean;
+  focusRings: boolean;
+  underlineLinks: boolean;
+  alwaysShowCaptions: boolean;
+}
+
+export const DEFAULT_ACCESSIBILITY: AccessibilitySettings = {
+  colorBlindMode: "none",
+  highContrast: false,
+  reduceMotion: false,
+  textScale: "100",
+  dyslexiaSpacing: false,
+  focusRings: false,
+  underlineLinks: false,
+  alwaysShowCaptions: false,
+};
+
 interface AtlasContextValue {
   currentUser: Profile | null;
+  currentEmail: string | null;
   isSupabaseLive: boolean;
   products: Product[];
   videos: VideoShowcase[];
@@ -36,6 +66,9 @@ interface AtlasContextValue {
   savedProductIds: string[];
   followedProfileIds: string[];
   reviewVotes: Record<string, "helpful" | "not_helpful">;
+  accessibility: AccessibilitySettings;
+  updateAccessibility: (updates: Partial<AccessibilitySettings>) => void;
+  resetAccessibility: () => void;
   toastMessage: string | null;
   theatreTheme: "dark" | "light";
   toggleTheatreTheme: () => void;
@@ -50,6 +83,8 @@ interface AtlasContextValue {
   ) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Pick<Profile, "displayName" | "username" | "bio" | "location">>) => void;
+  updateEmail: (newEmail: string) => Promise<{ error?: string }>;
+  resetPassword: (currentPassword: string, newPassword: string) => Promise<{ error?: string }>;
   toggleLike: (videoId: string) => void;
   toggleSave: (productId: string) => void;
   toggleFollow: (profileId: string) => void;
@@ -178,6 +213,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
   const [subscriptionOverrides, setSubscriptionOverrides] = useState<
     Record<string, ProductSubscription>
   >({});
+  const [accessibility, setAccessibility] =
+    useState<AccessibilitySettings>(DEFAULT_ACCESSIBILITY);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [theatreTheme, setTheatreTheme] = useState<"dark" | "light">("dark");
   const isSupabaseLive = isSupabaseConfigured();
@@ -201,9 +238,70 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     }, 3000);
   }, []);
 
+  const updateAccessibility = useCallback(
+    (updates: Partial<AccessibilitySettings>) => {
+      setAccessibility((prev) => {
+        const next = { ...prev, ...updates };
+        try {
+          localStorage.setItem("plazza_a11y_v1", JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const resetAccessibility = useCallback(() => {
+    setAccessibility(DEFAULT_ACCESSIBILITY);
+    try {
+      localStorage.setItem("plazza_a11y_v1", JSON.stringify(DEFAULT_ACCESSIBILITY));
+    } catch {
+      // ignore
+    }
+    showToast("Accessibility settings reset to defaults");
+  }, [showToast]);
+
+  // Apply accessibility preferences to documentElement
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("plazza-reduce-motion", accessibility.reduceMotion);
+    root.classList.toggle("plazza-dyslexia-spacing", accessibility.dyslexiaSpacing);
+    root.classList.toggle("plazza-focus-rings", accessibility.focusRings);
+    root.classList.toggle("plazza-underline-links", accessibility.underlineLinks);
+
+    root.style.fontSize =
+      accessibility.textScale === "125"
+        ? "125%"
+        : accessibility.textScale === "112"
+        ? "112%"
+        : "";
+
+    const filters: string[] = [];
+    if (accessibility.colorBlindMode === "protanopia") {
+      filters.push("url(#plazza-cb-protanopia)");
+    } else if (accessibility.colorBlindMode === "deuteranopia") {
+      filters.push("url(#plazza-cb-deuteranopia)");
+    } else if (accessibility.colorBlindMode === "tritanopia") {
+      filters.push("url(#plazza-cb-tritanopia)");
+    } else if (accessibility.colorBlindMode === "achromatopsia") {
+      filters.push("grayscale(100%)");
+    }
+    if (accessibility.highContrast) {
+      filters.push("contrast(1.2)");
+    }
+    root.style.filter = filters.join(" ");
+  }, [accessibility]);
+
   // Hydrate persisted local engagement & account state
   useEffect(() => {
     try {
+      const a11yRaw = localStorage.getItem("plazza_a11y_v1");
+      if (a11yRaw) {
+        const parsedA11y = JSON.parse(a11yRaw);
+        setAccessibility({ ...DEFAULT_ACCESSIBILITY, ...parsedA11y });
+      }
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -583,16 +681,94 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile: AtlasContextValue["updateProfile"] = (updates) => {
     if (!currentUser) return;
+    // Name cannot be changed once entered
+    const lockedDisplayName = currentUser.displayName?.trim()
+      ? currentUser.displayName
+      : updates.displayName || currentUser.displayName;
     const updated: Profile = {
       ...currentUser,
       ...updates,
-      avatarInitials: (updates.displayName || currentUser.displayName)
-        .slice(0, 2)
-        .toUpperCase(),
+      displayName: lockedDisplayName,
+      avatarInitials: lockedDisplayName.slice(0, 2).toUpperCase(),
     };
     setCurrentUser(updated);
     persist({ currentUser: updated });
     showToast("Profile updated");
+  };
+
+  const updateEmail: AtlasContextValue["updateEmail"] = async (newEmail) => {
+    const normalized = newEmail.trim().toLowerCase();
+    if (!normalized || !normalized.includes("@")) {
+      return { error: "Please enter a valid email address." };
+    }
+    const supabase = createClient();
+    if (supabase) {
+      const { error } = await supabase.auth.updateUser({ email: normalized });
+      if (error) return { error: error.message };
+      setCurrentEmail(normalized);
+      persist({ currentEmail: normalized });
+      showToast(`Confirmation sent to ${normalized}`);
+      return {};
+    }
+    const accounts = readAccounts();
+    if (accounts[normalized] && normalized !== currentEmail) {
+      return { error: "That email is already registered to another account." };
+    }
+    if (currentEmail && accounts[currentEmail]) {
+      const existing = accounts[currentEmail];
+      delete accounts[currentEmail];
+      accounts[normalized] = { ...existing, email: normalized };
+      writeAccounts(accounts);
+    } else if (currentUser) {
+      accounts[normalized] = {
+        email: normalized,
+        password: "",
+        profile: currentUser,
+        customProducts: products.filter((p) => !SEED_PRODUCT_IDS.has(p.id)),
+        customVideos: videos.filter((v) => !SEED_VIDEO_IDS.has(v.id)),
+        customReviews: reviews.filter((r) => !SEED_REVIEW_IDS.has(r.id)),
+        subscriptionOverrides,
+        likedVideoIds,
+        savedProductIds,
+        followedProfileIds,
+        reviewVotes,
+      };
+      writeAccounts(accounts);
+    }
+    setCurrentEmail(normalized);
+    persist({ currentEmail: normalized });
+    showToast(`Account email updated to ${normalized}`);
+    return {};
+  };
+
+  const resetPassword: AtlasContextValue["resetPassword"] = async (
+    currentPassword,
+    newPassword
+  ) => {
+    if (!newPassword || newPassword.length < 6) {
+      return { error: "New password must be at least 6 characters." };
+    }
+    const supabase = createClient();
+    if (supabase) {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) return { error: error.message };
+      showToast("Password updated successfully");
+      return {};
+    }
+    if (!currentEmail) {
+      return { error: "Please sign in or set an account email first." };
+    }
+    const accounts = readAccounts();
+    const existing = accounts[currentEmail];
+    if (existing && existing.password && existing.password !== currentPassword) {
+      return { error: "Current password is incorrect." };
+    }
+    if (existing) {
+      accounts[currentEmail] = { ...existing, password: newPassword };
+      writeAccounts(accounts);
+    }
+    showToast("Password updated successfully");
+    return {};
   };
 
   const toggleLike = (videoId: string) => {
@@ -1019,6 +1195,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     <AtlasContext.Provider
       value={{
         currentUser,
+        currentEmail,
         isSupabaseLive,
         products,
         videos,
@@ -1031,6 +1208,9 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         savedProductIds,
         followedProfileIds,
         reviewVotes,
+        accessibility,
+        updateAccessibility,
+        resetAccessibility,
         toastMessage,
         theatreTheme,
         toggleTheatreTheme,
@@ -1040,6 +1220,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         signUpWithEmail,
         signOut,
         updateProfile,
+        updateEmail,
+        resetPassword,
         toggleLike,
         toggleSave,
         toggleFollow,
@@ -1055,6 +1237,32 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         createRaiseIdea,
       }}
     >
+      {/* Color-blindness SVG filter definitions for optional accessibility modes */}
+      <svg
+        aria-hidden="true"
+        className="sr-only w-0 h-0 absolute pointer-events-none"
+      >
+        <defs>
+          <filter id="plazza-cb-protanopia">
+            <feColorMatrix
+              type="matrix"
+              values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"
+            />
+          </filter>
+          <filter id="plazza-cb-deuteranopia">
+            <feColorMatrix
+              type="matrix"
+              values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"
+            />
+          </filter>
+          <filter id="plazza-cb-tritanopia">
+            <feColorMatrix
+              type="matrix"
+              values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"
+            />
+          </filter>
+        </defs>
+      </svg>
       {children}
     </AtlasContext.Provider>
   );

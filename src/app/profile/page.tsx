@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Accessibility,
   Activity,
   ArrowRight,
   ArrowUpRight,
@@ -19,13 +20,17 @@ import {
   Flame,
   Globe,
   Info,
+  KeyRound,
   Layers,
   Link2,
+  Lock,
   LogIn,
   LogOut,
+  Mail,
   MapPin,
   Pencil,
   Rocket,
+  RotateCcw,
   Search,
   Settings,
   Share2,
@@ -36,7 +41,7 @@ import {
 } from "lucide-react";
 import { AtlasLogo } from "@/components/AtlasLogo";
 import { LaunchpadAppIcon } from "@/components/LaunchpadIcons";
-import { useAtlas } from "@/components/AtlasProvider";
+import { ColorBlindMode, useAtlas } from "@/components/AtlasProvider";
 import { LaunchIconKey } from "@/lib/launchpad-data";
 import { Product } from "@/lib/types";
 
@@ -140,11 +145,17 @@ function PurpleVerifiedBadge() {
 export default function ProfilePage() {
   const {
     currentUser,
+    currentEmail,
     products,
     savedProductIds,
+    accessibility,
+    updateAccessibility,
+    resetAccessibility,
     toggleSave,
     signOut,
     updateProfile,
+    updateEmail,
+    resetPassword,
     updateProductSubscription,
   } = useAtlas();
   const [activeTab, setActiveTab] = useState<ProfileTab>("Overview");
@@ -167,6 +178,21 @@ export default function ProfilePage() {
       "Builder, founder and product creator. I launch products, explore new ideas and share them on Plazza."
   );
 
+  const [newEmailInput, setNewEmailInput] = useState(currentEmail || "");
+  const [emailStatus, setEmailStatus] = useState<{
+    type: "error" | "success";
+    text: string;
+  } | null>(null);
+  const [currentPasswordInput, setCurrentPasswordInput] = useState("");
+  const [newPasswordInput, setNewPasswordInput] = useState("");
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState("");
+  const [passwordStatus, setPasswordStatus] = useState<{
+    type: "error" | "success";
+    text: string;
+  } | null>(null);
+
+  const isNameLocked = Boolean(currentUser?.displayName?.trim());
+
   const [editingSubProduct, setEditingSubProduct] = useState<Product | null>(
     null
   );
@@ -180,7 +206,10 @@ export default function ProfilePage() {
       if (currentUser.location) setLocation(currentUser.location);
       if (currentUser.bio) setBio(currentUser.bio);
     }
-  }, [currentUser]);
+    if (currentEmail) {
+      setNewEmailInput(currentEmail);
+    }
+  }, [currentUser, currentEmail]);
 
   const ownedProducts = currentUser
     ? products.filter(
@@ -951,21 +980,358 @@ export default function ProfilePage() {
 
             {/* Settings Tab */}
             {activeTab === "Settings" && (
-              <section className="bg-white rounded-[18px] border border-[#E6E8EE] p-5 space-y-3">
-                <h2 className="text-[16px] font-bold text-[#111827]">
-                  Profile Settings
-                </h2>
-                <p className="text-xs text-[#6B7280]">
-                  Update your public creator card, bio, and Plazza handle.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setEditOpen(true)}
-                  className="px-4 py-2 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold cursor-pointer"
-                >
-                  Open Profile Editor
-                </button>
-              </section>
+              <div className="space-y-4">
+                {/* Accessibility (All Optional) */}
+                <section className="bg-white rounded-[18px] border border-[#E6E8EE] p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-[#EFEAFF] text-[#6D28D9] flex items-center justify-center shrink-0">
+                        <Accessibility className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h2 className="text-[16px] font-bold text-[#111827]">
+                          Accessibility (Optional)
+                        </h2>
+                        <p className="text-xs text-[#6B7280]">
+                          Customise colour vision, contrast, text size, motion, and reading aids across Plazza.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={resetAccessibility}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] text-xs font-semibold text-[#374151] cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Reset Defaults</span>
+                    </button>
+                  </div>
+
+                  {/* Colour Blindness Mode */}
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold text-[#374151]">
+                      Colour Blindness &amp; Vision Mode
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                      {(
+                        [
+                          { id: "none", label: "None (Default)" },
+                          { id: "protanopia", label: "Protanopia (Red)" },
+                          { id: "deuteranopia", label: "Deuteranopia (Green)" },
+                          { id: "tritanopia", label: "Tritanopia (Blue)" },
+                          { id: "achromatopsia", label: "Monochrome" },
+                        ] as { id: ColorBlindMode; label: string }[]
+                      ).map((mode) => {
+                        const selected = accessibility.colorBlindMode === mode.id;
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() =>
+                              updateAccessibility({ colorBlindMode: mode.id })
+                            }
+                            className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer text-left ${
+                              selected
+                                ? "bg-[#EFEAFF] border-[#7C3AED] text-[#6D28D9]"
+                                : "bg-[#FAFBFD] border-[#E6E8EE] text-[#374151] hover:bg-white"
+                            }`}
+                          >
+                            {mode.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Text Scale */}
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold text-[#374151]">
+                      Text Size
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(
+                        [
+                          { id: "100", label: "Default (100%)" },
+                          { id: "112", label: "Large (112%)" },
+                          { id: "125", label: "Extra Large (125%)" },
+                        ] as const
+                      ).map((scale) => {
+                        const selected = accessibility.textScale === scale.id;
+                        return (
+                          <button
+                            key={scale.id}
+                            type="button"
+                            onClick={() =>
+                              updateAccessibility({ textScale: scale.id })
+                            }
+                            className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                              selected
+                                ? "bg-[#EFEAFF] border-[#7C3AED] text-[#6D28D9]"
+                                : "bg-[#FAFBFD] border-[#E6E8EE] text-[#374151] hover:bg-white"
+                            }`}
+                          >
+                            {scale.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Optional Accessibility Toggles */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    {(
+                      [
+                        {
+                          key: "highContrast",
+                          title: "High Contrast Mode",
+                          desc: "Boosts contrast across cards, borders, and text.",
+                        },
+                        {
+                          key: "reduceMotion",
+                          title: "Reduce Motion",
+                          desc: "Disables animations, bounces, and transitions.",
+                        },
+                        {
+                          key: "dyslexiaSpacing",
+                          title: "Dyslexia-Friendly Spacing",
+                          desc: "Increases letter, word, and line spacing.",
+                        },
+                        {
+                          key: "focusRings",
+                          title: "High-Visibility Focus Outlines",
+                          desc: "Stronger keyboard navigation focus indicators.",
+                        },
+                        {
+                          key: "underlineLinks",
+                          title: "Underline All Links",
+                          desc: "Makes clickable links easier to distinguish.",
+                        },
+                        {
+                          key: "alwaysShowCaptions",
+                          title: "Always Show Captions",
+                          desc: "Keeps video descriptions and captions visible.",
+                        },
+                      ] as const
+                    ).map((item) => {
+                      const enabled = accessibility[item.key];
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          role="switch"
+                          aria-checked={enabled}
+                          onClick={() =>
+                            updateAccessibility({ [item.key]: !enabled })
+                          }
+                          className={`p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                            enabled
+                              ? "bg-[#EFEAFF]/50 border-[#7C3AED]/40"
+                              : "bg-[#FAFBFD] border-[#E6E8EE] hover:bg-white"
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-[#111827]">
+                              {item.title}
+                            </div>
+                            <div className="text-xs text-[#6B7280]">
+                              {item.desc}
+                            </div>
+                          </div>
+                          <span
+                            className={`w-10 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
+                              enabled ? "bg-[#7C3AED]" : "bg-[#D1D5DB]"
+                            }`}
+                          >
+                            <span
+                              className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
+                                enabled ? "translate-x-4" : "translate-x-0"
+                              }`}
+                            />
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* Account Security: Locked Name + Reset Email & Password */}
+                <section className="bg-white rounded-[18px] border border-[#E6E8EE] p-5 space-y-5">
+                  <div>
+                    <h2 className="text-[16px] font-bold text-[#111827]">
+                      Account Security &amp; Credentials
+                    </h2>
+                    <p className="text-xs text-[#6B7280]">
+                      Update your login email or reset your password. Your account name is locked once entered.
+                    </p>
+                  </div>
+
+                  {/* Locked Name */}
+                  <div className="p-3.5 rounded-xl bg-[#FAFBFD] border border-[#E6E8EE] space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#4B5563]">
+                        Account Name
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3F4F6] text-xs font-semibold text-[#6B7280]">
+                        <Lock className="w-3 h-3" />
+                        Locked
+                      </span>
+                    </div>
+                    <div className="text-sm font-bold text-[#111827]">
+                      {displayName}
+                    </div>
+                    <p className="text-xs text-[#6B7280]">
+                      Display name cannot be changed once entered.
+                    </p>
+                  </div>
+
+                  {/* Reset / Update Email */}
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setEmailStatus(null);
+                      const res = await updateEmail(newEmailInput);
+                      if (res.error) {
+                        setEmailStatus({ type: "error", text: res.error });
+                      } else {
+                        setEmailStatus({
+                          type: "success",
+                          text: `Email updated to ${newEmailInput.trim().toLowerCase()}`,
+                        });
+                      }
+                    }}
+                    className="space-y-2.5 pt-1 border-t border-[#F1F5F9]"
+                  >
+                    <label className="flex items-center gap-1.5 text-xs font-semibold text-[#374151]">
+                      <Mail className="w-3.5 h-3.5 text-[#6D28D9]" />
+                      <span>Reset / Update Email Address</span>
+                    </label>
+                    {emailStatus && (
+                      <div
+                        className={`p-2.5 rounded-xl text-xs font-semibold ${
+                          emailStatus.type === "error"
+                            ? "bg-rose-50 text-rose-700"
+                            : "bg-[#ECFDF5] text-[#15803D]"
+                        }`}
+                      >
+                        {emailStatus.text}
+                      </div>
+                    )}
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="email"
+                        required
+                        value={newEmailInput}
+                        onChange={(e) => setNewEmailInput(e.target.value)}
+                        placeholder="you@domain.com"
+                        className="flex-1 px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-2 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold cursor-pointer shrink-0"
+                      >
+                        Update Email
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Reset Password */}
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setPasswordStatus(null);
+                      if (newPasswordInput !== confirmPasswordInput) {
+                        setPasswordStatus({
+                          type: "error",
+                          text: "New passwords do not match.",
+                        });
+                        return;
+                      }
+                      const res = await resetPassword(
+                        currentPasswordInput,
+                        newPasswordInput
+                      );
+                      if (res.error) {
+                        setPasswordStatus({ type: "error", text: res.error });
+                      } else {
+                        setPasswordStatus({
+                          type: "success",
+                          text: "Password updated successfully.",
+                        });
+                        setCurrentPasswordInput("");
+                        setNewPasswordInput("");
+                        setConfirmPasswordInput("");
+                      }
+                    }}
+                    className="space-y-2.5 pt-2 border-t border-[#F1F5F9]"
+                  >
+                    <label className="flex items-center gap-1.5 text-xs font-semibold text-[#374151]">
+                      <KeyRound className="w-3.5 h-3.5 text-[#6D28D9]" />
+                      <span>Reset Password</span>
+                    </label>
+                    {passwordStatus && (
+                      <div
+                        className={`p-2.5 rounded-xl text-xs font-semibold ${
+                          passwordStatus.type === "error"
+                            ? "bg-rose-50 text-rose-700"
+                            : "bg-[#ECFDF5] text-[#15803D]"
+                        }`}
+                      >
+                        {passwordStatus.text}
+                      </div>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        type="password"
+                        value={currentPasswordInput}
+                        onChange={(e) => setCurrentPasswordInput(e.target.value)}
+                        placeholder="Current password"
+                        className="px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                      />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={newPasswordInput}
+                        onChange={(e) => setNewPasswordInput(e.target.value)}
+                        placeholder="New password (6+ chars)"
+                        className="px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                      />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={confirmPasswordInput}
+                        onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                        placeholder="Confirm new password"
+                        className="px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-full bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Reset Password
+                    </button>
+                  </form>
+                </section>
+
+                {/* Profile Settings */}
+                <section className="bg-white rounded-[18px] border border-[#E6E8EE] p-5 space-y-3">
+                  <h2 className="text-[16px] font-bold text-[#111827]">
+                    Profile Details
+                  </h2>
+                  <p className="text-xs text-[#6B7280]">
+                    Update your public bio, location, and Plazza handle.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setEditOpen(true)}
+                    className="px-4 py-2 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Open Profile Editor
+                  </button>
+                </section>
+              </div>
             )}
           </div>
 
@@ -1156,15 +1522,36 @@ export default function ProfilePage() {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                  Display Name
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-[#4B5563]">
+                    Display Name
+                  </label>
+                  {isNameLocked && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B7280]">
+                      <Lock className="w-3 h-3" />
+                      Locked
+                    </span>
+                  )}
+                </div>
                 <input
                   type="text"
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm text-[#111827] focus:outline-none focus:border-[#7C3AED]"
+                  readOnly={isNameLocked}
+                  disabled={isNameLocked}
+                  onChange={(e) => {
+                    if (!isNameLocked) setDisplayName(e.target.value);
+                  }}
+                  className={`w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm focus:outline-none ${
+                    isNameLocked
+                      ? "bg-[#F3F4F6] text-[#6B7280] cursor-not-allowed"
+                      : "text-[#111827] focus:border-[#7C3AED]"
+                  }`}
                 />
+                {isNameLocked && (
+                  <p className="text-xs text-[#6B7280] mt-1">
+                    Name cannot be changed once entered.
+                  </p>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
