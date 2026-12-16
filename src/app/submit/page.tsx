@@ -282,7 +282,32 @@ export default function CampaignCreatorPage() {
                   onClick={() => {
                     const el = document.getElementById(tab.id);
                     if (!el) return;
-                    const top = el.getBoundingClientRect().top + window.scrollY - 24;
+                    let parent = el.parentElement;
+                    while (parent) {
+                      const style = window.getComputedStyle(parent);
+                      const canScroll =
+                        (style.overflowY === "auto" ||
+                          style.overflowY === "scroll") &&
+                        parent.scrollHeight > parent.clientHeight;
+                      if (canScroll) {
+                        const top =
+                          el.getBoundingClientRect().top -
+                          parent.getBoundingClientRect().top +
+                          parent.scrollTop -
+                          24;
+                        parent.scrollTo({ top, behavior: "smooth" });
+                        return;
+                      }
+                      parent = parent.parentElement;
+                    }
+                    const scroller =
+                      document.scrollingElement || document.documentElement;
+                    const top =
+                      el.getBoundingClientRect().top +
+                      (scroller.scrollTop || window.scrollY) -
+                      24;
+                    scroller.scrollTo({ top, behavior: "smooth" });
+                    document.body.scrollTo({ top, behavior: "smooth" });
                     window.scrollTo({ top, behavior: "smooth" });
                   }}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
