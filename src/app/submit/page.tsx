@@ -17,6 +17,10 @@ import {
   Star,
   ShieldCheck,
   X,
+  Heart,
+  MessageCircle,
+  Bookmark,
+  Share2,
 } from "lucide-react";
 import { useAtlas } from "@/components/AtlasProvider";
 import { CATEGORIES } from "@/lib/seed-data";
@@ -104,6 +108,9 @@ export default function CampaignCreatorPage() {
   const [iconUrl, setIconUrl] = useState<string | null>(null);
   const [iconFile, setIconFile] = useState<File | null>(null);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [previewModalView, setPreviewModalView] = useState<
+    "theatre" | "magazine" | "details"
+  >("theatre");
 
   // Stage 2: Monthly Subscription Amount (starts at £250, can go to £0, no upper limit)
   const [monthlySpend, setMonthlySpend] = useState<number>(250);
@@ -1519,38 +1526,39 @@ export default function CampaignCreatorPage() {
         </section>
       </form>
 
-      {/* Interactive App Preview Modal (triggered by Open App / Explore / Play in Live Preview) */}
+      {/* Interactive App Preview Modal (shows actual Theatre video, Magazine card, & App Dossier) */}
       {previewModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Live App Preview"
           onClick={() => setPreviewModalOpen(false)}
-          className="fixed inset-0 z-50 bg-[#0B1426]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B1426]/70 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-[28px] bg-white border border-[#E2E8F0] p-6 sm:p-7 shadow-[0_24px_64px_-12px_rgba(11,20,38,0.4)] space-y-5 max-h-[88vh] overflow-y-auto"
+            className="w-full max-w-2xl rounded-[28px] bg-white border border-[#E2E8F0] p-5 sm:p-6 shadow-[0_24px_64px_-12px_rgba(11,20,38,0.45)] space-y-4 max-h-[92vh] overflow-y-auto"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3.5 min-w-0">
+            {/* Modal Header + View Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {iconUrl ? (
                   <img
                     src={iconUrl}
                     alt={productName || "AppFinder"}
-                    className="w-12 h-12 rounded-2xl object-cover border border-[#E2E8F0] shrink-0"
+                    className="w-10 h-10 rounded-xl object-cover border border-[#E2E8F0] shrink-0"
                   />
                 ) : (
                   <div
                     style={{ backgroundColor: accentColor }}
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-white text-base shrink-0"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-sm shrink-0"
                   >
                     {(productName || "A").slice(0, 2).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="text-lg font-extrabold text-[#0B1426] truncate">
-                    {productName || "AppFinder"}
+                  <h3 className="text-base font-extrabold text-[#0B1426] truncate">
+                    {productName || "AppFinder"} — Live Preview
                   </h3>
                   <div className="text-xs font-semibold text-[#64748B] truncate">
                     {developerName || "PLAZZA Developer"} · {category} · {pricing}
@@ -1558,70 +1566,291 @@ export default function CampaignCreatorPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setPreviewModalOpen(false)}
-                aria-label="Close preview"
-                className="w-8 h-8 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] flex items-center justify-center text-[#475569] cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-sm text-[#334155] leading-relaxed">
-              {description || tagline || "Your full app description will appear here."}
-            </p>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-              <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
-                <div className="text-[#64748B]">Version</div>
-                <div className="font-bold text-[#0B1426] mt-0.5">
-                  {versionNumber || "1.0.0"}
-                </div>
-              </div>
-              <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
-                <div className="text-[#64748B]">Size</div>
-                <div className="font-bold text-[#0B1426] mt-0.5">
-                  {appSize || "45 MB"}
-                </div>
-              </div>
-              <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
-                <div className="text-[#64748B]">Age Rating</div>
-                <div className="font-bold text-[#0B1426] mt-0.5">{ageRating}</div>
-              </div>
-              <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
-                <div className="text-[#64748B]">Languages</div>
-                <div className="font-bold text-[#0B1426] mt-0.5 truncate">
-                  {languages || "English"}
-                </div>
-              </div>
-            </div>
-
-            {features.trim() && (
-              <div className="flex flex-wrap gap-1.5">
-                {features
-                  .split(",")
-                  .map((f) => f.trim())
-                  .filter(Boolean)
-                  .map((feat) => (
-                    <span
-                      key={feat}
-                      className="px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-semibold"
+              <div className="flex items-center gap-2">
+                <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F1F5F9]">
+                  {(
+                    [
+                      { id: "theatre", label: "Theatre Video" },
+                      { id: "magazine", label: "Magazine" },
+                      { id: "details", label: "App Details" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setPreviewModalView(tab.id)}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                        previewModalView === tab.id
+                          ? "bg-white text-[#0B1426] shadow-xs"
+                          : "text-[#64748B] hover:text-[#0B1426]"
+                      }`}
                     >
-                      {feat}
-                    </span>
+                      {tab.label}
+                    </button>
                   ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPreviewModalOpen(false)}
+                  aria-label="Close preview"
+                  className="w-8 h-8 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] flex items-center justify-center text-[#475569] cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* 1. Theatre Video Feed Preview */}
+            {previewModalView === "theatre" && (
+              <div className="flex justify-center">
+                <div className="relative w-full max-w-[340px] aspect-[9/16] rounded-[28px] overflow-hidden bg-[#090B14] text-white shadow-[0_20px_50px_-12px_rgba(11,20,38,0.5)] border border-[#1E293B]">
+                  {/* Actual Uploaded Video / Image or Animated Stage */}
+                  {mediaUrl && mediaKind === "video" ? (
+                    <video
+                      src={mediaUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      controls
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  ) : mediaUrl && mediaKind === "image" ? (
+                    <img
+                      src={mediaUrl}
+                      alt={productName || "AppFinder"}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center"
+                      style={{
+                        background: `radial-gradient(circle at 30% 25%, ${accentColor}88 0%, #090B14 68%)`,
+                      }}
+                    >
+                      <div className="w-14 h-14 rounded-full bg-white/12 backdrop-blur-md border border-white/25 flex items-center justify-center mb-3">
+                        <Play className="w-6 h-6 text-white fill-white ml-0.5" />
+                      </div>
+                      <p className="text-xs font-semibold text-white/85">
+                        {productName || "AppFinder"} Showcase
+                      </p>
+                      <p className="text-xs text-white/60 mt-1">
+                        Upload a video or image to see your live media here
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Subtle bottom scrim for readability */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
+                  />
+
+                  {/* Right-Side Theatre Action Rail */}
+                  <div className="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-3.5">
+                    <div className="flex flex-col items-center gap-1">
+                      <div className="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center">
+                        <Heart className="w-4 h-4 text-white" />
+                      </div>
+                      <span className="text-xs font-semibold text-white/90">128</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-1">
+                      <div className="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center">
+                        <MessageCircle className="w-4 h-4 text-white" />
+                      </div>
+                      <span className="text-xs font-semibold text-white/90">14</span>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center">
+                      <Bookmark className="w-4 h-4 text-white" />
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center">
+                      <Share2 className="w-4 h-4 text-white" />
+                    </div>
+                  </div>
+
+                  {/* Bottom-Left Theatre Overlay (matches VideoFeed.tsx) */}
+                  <div className="absolute left-4 right-16 bottom-4 z-20 space-y-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {monthlySpend > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#FBBC04] text-[#202124] text-xs font-bold uppercase tracking-wider">
+                          Sponsored
+                        </span>
+                      )}
+                      {showCategoryBadge && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-black/60 border border-white/20 text-xs font-semibold text-white">
+                          #{placement.worldRank || 1} {category}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/50 border border-white/15 text-[#FBBC04] text-xs font-semibold">
+                        <Star className="w-3 h-3 fill-[#FBBC04]" />
+                        5.00
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      {iconUrl ? (
+                        <img
+                          src={iconUrl}
+                          alt={productName || "AppFinder"}
+                          className="w-10 h-10 rounded-xl object-cover border border-white/25 shrink-0"
+                        />
+                      ) : (
+                        <div
+                          style={{ backgroundColor: accentColor }}
+                          className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-xs border border-white/25 shrink-0"
+                        >
+                          {(productName || "AF").slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-white truncate">
+                          {productName || "AppFinder"}
+                        </div>
+                        <div className="text-xs text-white/80 truncate">
+                          {developerName || "PLAZZA Developer"} · {category}
+                          {showPricingBadge ? ` · ${pricing}` : ""}
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-white/95 line-clamp-2 leading-snug">
+                      {displayHook}
+                    </p>
+
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <span
+                        style={{ backgroundColor: accentColor }}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-full text-white text-xs font-semibold shadow-lg"
+                      >
+                        <span>{ctaText || "Open App"}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 
-            {releaseNotes.trim() && (
-              <div className="rounded-2xl bg-[#F8FAFD] border border-[#E2E8F0] p-3.5 space-y-1">
-                <div className="text-xs font-bold text-[#0B1426]">
-                  Release Notes
+            {/* 2. Magazine Card Preview */}
+            {previewModalView === "magazine" && (
+              <div className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-[#FAFBFD]">
+                <div className="relative h-56 bg-[#0B1426] flex items-center justify-center overflow-hidden">
+                  {mediaUrl && mediaKind === "video" ? (
+                    <video
+                      src={mediaUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      controls
+                      className="w-full h-full object-cover"
+                    />
+                  ) : mediaUrl && mediaKind === "image" ? (
+                    <img
+                      src={mediaUrl}
+                      alt={productName || "AppFinder"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="w-full h-full flex flex-col items-center justify-center text-white p-6"
+                      style={{
+                        background: `linear-gradient(135deg, #0B1426 0%, ${accentColor} 100%)`,
+                      }}
+                    >
+                      <BookOpen className="w-8 h-8 mb-2 opacity-90" />
+                      <span className="text-xs font-semibold opacity-85">
+                        PLAZZA Magazine Feature Cover
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <p className="text-xs text-[#475569] leading-relaxed">
-                  {releaseNotes}
+                <div className="p-5 space-y-3 bg-white">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-semibold">
+                      {category} · {pricing}
+                    </span>
+                    <span className="text-xs font-semibold text-[#64748B]">
+                      {displayUrl}
+                    </span>
+                  </div>
+                  <h4 className="text-lg font-extrabold text-[#0B1426]">
+                    {productName || "AppFinder"}
+                  </h4>
+                  <p className="text-xs text-[#475569] leading-relaxed">
+                    {description || tagline || "Your full app description will appear here."}
+                  </p>
+                  <span
+                    style={{ backgroundColor: accentColor }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-xs font-semibold"
+                  >
+                    <span>{ctaText || "Open App"}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* 3. App Dossier / Details View */}
+            {previewModalView === "details" && (
+              <div className="space-y-4">
+                <p className="text-sm text-[#334155] leading-relaxed">
+                  {description || tagline || "Your full app description will appear here."}
                 </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                  <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                    <div className="text-[#64748B]">Version</div>
+                    <div className="font-bold text-[#0B1426] mt-0.5">
+                      {versionNumber || "1.0.0"}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                    <div className="text-[#64748B]">Size</div>
+                    <div className="font-bold text-[#0B1426] mt-0.5">
+                      {appSize || "45 MB"}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                    <div className="text-[#64748B]">Age Rating</div>
+                    <div className="font-bold text-[#0B1426] mt-0.5">{ageRating}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                    <div className="text-[#64748B]">Languages</div>
+                    <div className="font-bold text-[#0B1426] mt-0.5 truncate">
+                      {languages || "English"}
+                    </div>
+                  </div>
+                </div>
+
+                {features.trim() && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {features
+                      .split(",")
+                      .map((f) => f.trim())
+                      .filter(Boolean)
+                      .map((feat) => (
+                        <span
+                          key={feat}
+                          className="px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-semibold"
+                        >
+                          {feat}
+                        </span>
+                      ))}
+                  </div>
+                )}
+
+                {releaseNotes.trim() && (
+                  <div className="rounded-2xl bg-[#F8FAFD] border border-[#E2E8F0] p-3.5 space-y-1">
+                    <div className="text-xs font-bold text-[#0B1426]">
+                      Release Notes
+                    </div>
+                    <p className="text-xs text-[#475569] leading-relaxed">
+                      {releaseNotes}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
