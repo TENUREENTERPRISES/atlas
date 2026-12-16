@@ -350,12 +350,12 @@ export default function LaunchpadPage() {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-0.5 sm:gap-1">
-                  <span className="text-[11px] sm:text-[12.5px] font-bold text-[#111827] truncate tracking-[-0.01em] group-hover:text-[#5B21B6] transition-colors">
+                  <span className="text-xs sm:text-[12.5px] font-bold text-[#111827] truncate tracking-[-0.01em] group-hover:text-[#5B21B6] transition-colors">
                     {item.name}
                   </span>
                   {item.verified && <VerifiedBadge />}
                 </div>
-                <div className="text-[9.5px] sm:text-[10.5px] text-[#6B7280] truncate leading-tight">
+                <div className="text-xs sm:text-xs text-[#6B7280] truncate leading-tight">
                   {item.category}
                 </div>
               </div>
@@ -363,12 +363,12 @@ export default function LaunchpadPage() {
 
             <div className="flex flex-col items-end shrink-0 pt-0.5 gap-0.5 sm:gap-1">
               {variant === "rising" && item.growthPct ? (
-                <span className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-[#DCFCE7] text-[9.5px] sm:text-[10.5px] font-bold text-[#15803D] leading-none">
+                <span className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-[#DCFCE7] text-xs sm:text-xs font-bold text-[#15803D] leading-none">
                   <span>↑</span>
                   <span>+{item.growthPct}%</span>
                 </span>
               ) : (
-                <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-medium text-[#6B7280] leading-none">
+                <span className="hidden sm:inline-flex items-center gap-0.5 text-xs font-medium text-[#6B7280] leading-none">
                   <Calendar className="w-2.5 h-2.5 text-[#9CA3AF]" />
                   <span>{item.scheduleLabel}</span>
                 </span>
@@ -377,7 +377,7 @@ export default function LaunchpadPage() {
               {fireTier === "ultra" && (
                 <span
                   title="Ultra Anticipated (Green Fire)"
-                  className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#6EE7B7] text-[8.5px] sm:text-[9.5px] font-bold text-[#047857] shadow-[0_0_12px_rgba(16,185,129,0.38)] leading-none"
+                  className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#6EE7B7] text-xs sm:text-xs font-bold text-[#047857] shadow-[0_0_12px_rgba(16,185,129,0.38)] leading-none"
                 >
                   <Flame className="w-2.5 h-2.5 text-[#10B981] fill-[#10B981] animate-launchpad-flame" />
                   <span className="hidden sm:inline">ULTRA</span>
@@ -386,7 +386,7 @@ export default function LaunchpadPage() {
               {fireTier === "high" && (
                 <span
                   title="Highly Anticipated"
-                  className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74]/80 text-[8.5px] sm:text-[9.5px] font-bold text-[#EA580C] shadow-[0_0_10px_rgba(249,115,22,0.3)] leading-none"
+                  className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74]/80 text-xs sm:text-xs font-bold text-[#EA580C] shadow-[0_0_10px_rgba(249,115,22,0.3)] leading-none"
                 >
                   <Flame className="w-2.5 h-2.5 text-[#F97316] fill-[#F97316] animate-launchpad-flame" />
                   <span className="hidden sm:inline">HOT</span>
@@ -400,7 +400,7 @@ export default function LaunchpadPage() {
 
           {/* Mobile compact schedule line */}
           {variant !== "rising" && (
-            <div className="sm:hidden flex items-center gap-1 text-[9.5px] text-[#6B7280] leading-none">
+            <div className="sm:hidden flex items-center gap-1 text-xs text-[#6B7280] leading-none">
               <Calendar className="w-2.5 h-2.5 text-[#9CA3AF] shrink-0" />
               <span className="truncate">{item.scheduleLabel}</span>
             </div>
@@ -413,7 +413,7 @@ export default function LaunchpadPage() {
               onClick={(e) => toggleUpvote(item.id, e)}
               aria-label={`Upvote ${item.name}`}
               aria-pressed={isUpvoted}
-              className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold transition-all duration-200 active:scale-90 cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs sm:text-xs font-bold transition-all duration-200 active:scale-90 cursor-pointer ${
                 isUpvoted
                   ? "bg-[#16A34A] text-white shadow-[0_6px_16px_-4px_rgba(22,163,74,0.55)] scale-[1.03]"
                   : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
@@ -433,7 +433,7 @@ export default function LaunchpadPage() {
               type="button"
               onClick={(e) => toggleJoin(item.id, e)}
               aria-pressed={isJoined}
-              className={`inline-flex items-center gap-1 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold shrink-0 transition-all duration-200 active:scale-90 cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-xs font-semibold shrink-0 transition-all duration-200 active:scale-90 cursor-pointer ${
                 isJoined
                   ? "bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.5)]"
                   : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
@@ -515,13 +515,13 @@ export default function LaunchpadPage() {
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
             {/* Left Title + Dual CTAs */}
             <div className="max-w-md space-y-1.5 sm:space-y-2.5">
-              <div className="text-[9.5px] sm:text-[11px] font-bold tracking-[0.12em] uppercase text-[#C4B5FD]">
+              <div className="text-xs sm:text-xs font-bold tracking-[0.12em] uppercase text-[#C4B5FD]">
                 PLAZZA LAUNCHPAD
               </div>
               <h1 className="text-[20px] sm:text-2xl md:text-[32px] font-extrabold tracking-[-0.03em] text-white leading-tight">
                 Top 3 Most Anticipated
               </h1>
-              <p className="text-[11.5px] sm:text-[13px] md:text-[13.5px] text-[#CBD5E1] leading-snug sm:leading-relaxed">
+              <p className="text-xs sm:text-[13px] md:text-[13.5px] text-[#CBD5E1] leading-snug sm:leading-relaxed">
                 The upcoming launches with the highest demand on Plazza.
               </p>
 
@@ -534,14 +534,14 @@ export default function LaunchpadPage() {
                       .getElementById("launchpad-today")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[11px] sm:text-[12px] font-semibold shadow-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs sm:text-[12px] font-semibold shadow-sm transition-colors cursor-pointer"
                 >
                   <Rocket className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#6D28D9]" />
                   <span>Explore Launchpad</span>
                 </button>
                 <Link
                   href="/submit"
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/[0.1] hover:bg-white/[0.16] border border-white/15 text-white text-[11px] sm:text-[12px] font-semibold backdrop-blur-sm transition-colors"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/[0.1] hover:bg-white/[0.16] border border-white/15 text-white text-xs sm:text-[12px] font-semibold backdrop-blur-sm transition-colors"
                 >
                   <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   <span>Submit a Launch</span>
@@ -594,7 +594,7 @@ export default function LaunchpadPage() {
                     >
                       {/* Rank Badge */}
                       <span
-                        className={`absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 w-4.5 h-4.5 sm:w-6 sm:h-6 rounded-[5px] sm:rounded-[7px] flex items-center justify-center text-[9.5px] sm:text-[11px] font-bold ${
+                        className={`absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 w-4.5 h-4.5 sm:w-6 sm:h-6 rounded-[5px] sm:rounded-[7px] flex items-center justify-center text-xs sm:text-xs font-bold ${
                           rank === 1
                             ? "bg-[#FACC15] text-[#422006] shadow-[0_2px_10px_rgba(250,204,21,0.6)]"
                             : "bg-white/90 text-[#475569] border border-[#E2E8F0]"
@@ -610,7 +610,7 @@ export default function LaunchpadPage() {
                             ? "Ultra Anticipated (Green Fire)"
                             : "Highly Anticipated"
                         }
-                        className={`absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold ${
+                        className={`absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full text-xs sm:text-xs font-bold ${
                           podiumFireTier === "ultra"
                             ? "bg-[#ECFDF5] border border-[#6EE7B7] text-[#047857] shadow-[0_0_14px_rgba(16,185,129,0.45)]"
                             : "bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74] text-[#EA580C] shadow-[0_0_14px_rgba(249,115,22,0.38)]"
@@ -630,13 +630,13 @@ export default function LaunchpadPage() {
                       </div>
 
                       <div className="flex items-center justify-center gap-0.5 sm:gap-1 max-w-full">
-                        <span className="text-[10.5px] sm:text-[13.5px] font-bold text-[#0F172A] truncate">
+                        <span className="text-xs sm:text-[13.5px] font-bold text-[#0F172A] truncate">
                           {item.name}
                         </span>
                         {item.verified && <VerifiedBadge />}
                       </div>
 
-                      <span className="text-[9px] sm:text-[11px] text-[#64748B] mt-0.5 truncate max-w-full">
+                      <span className="text-xs sm:text-xs text-[#64748B] mt-0.5 truncate max-w-full">
                         {item.category}
                       </span>
 
@@ -646,7 +646,7 @@ export default function LaunchpadPage() {
                           onClick={(e) => toggleUpvote(item.id, e)}
                           aria-label={`Upvote ${item.name}`}
                           aria-pressed={isUpvoted}
-                          className={`inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[11px] font-bold transition-all active:scale-90 cursor-pointer ${
+                          className={`inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs sm:text-xs font-bold transition-all active:scale-90 cursor-pointer ${
                             isUpvoted
                               ? "bg-[#16A34A] text-white shadow-[0_4px_14px_rgba(22,163,74,0.45)]"
                               : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] border border-[#BBF7D0]"
@@ -666,7 +666,7 @@ export default function LaunchpadPage() {
                           type="button"
                           onClick={(e) => toggleJoin(item.id, e)}
                           aria-pressed={isJoined}
-                          className={`inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[11px] font-semibold transition-all active:scale-90 cursor-pointer ${
+                          className={`inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs sm:text-xs font-semibold transition-all active:scale-90 cursor-pointer ${
                             isJoined
                               ? "bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white"
                               : "bg-[#EFEAFF] hover:bg-[#E4DCFF] text-[#6D28D9]"
@@ -739,11 +739,11 @@ export default function LaunchpadPage() {
                     <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[#111827]">
                       Launching Today
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full bg-[#ECEEF4] text-[11px] font-bold text-[#374151]">
+                    <span className="px-2 py-0.5 rounded-full bg-[#ECEEF4] text-xs font-bold text-[#374151]">
                       {todayCards.length}
                     </span>
                   </div>
-                  <p className="text-[11.5px] text-[#6B7280]">
+                  <p className="text-xs text-[#6B7280]">
                     The products going live on Plazza today.
                   </p>
                 </div>
@@ -778,11 +778,11 @@ export default function LaunchpadPage() {
                     <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[#111827]">
                       This Week
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full bg-[#ECEEF4] text-[11px] font-bold text-[#374151]">
+                    <span className="px-2 py-0.5 rounded-full bg-[#ECEEF4] text-xs font-bold text-[#374151]">
                       {weekCards.length}
                     </span>
                   </div>
-                  <p className="text-[11.5px] text-[#6B7280]">
+                  <p className="text-xs text-[#6B7280]">
                     Everything launching in the next 7 days.
                   </p>
                 </div>
@@ -817,11 +817,11 @@ export default function LaunchpadPage() {
                     <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[#111827]">
                       Rising
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full bg-[#ECEEF4] text-[11px] font-bold text-[#374151]">
+                    <span className="px-2 py-0.5 rounded-full bg-[#ECEEF4] text-xs font-bold text-[#374151]">
                       {risingCards.length}
                     </span>
                   </div>
-                  <p className="text-[11.5px] text-[#6B7280]">
+                  <p className="text-xs text-[#6B7280]">
                     Launches gaining momentum fast.
                   </p>
                 </div>
@@ -885,14 +885,14 @@ export default function LaunchpadPage() {
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-3">
-                <div className="text-[11px] text-[#6B7280]">Anticipated</div>
+                <div className="text-xs text-[#6B7280]">Anticipated</div>
                 <div className="mt-0.5 flex items-center gap-1 text-base font-bold text-[#111827]">
                   <Flame className="w-4 h-4 text-[#F97316] fill-[#F97316]" />
                   {getAnticipatedLabel(selectedLaunch)}
                 </div>
               </div>
               <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-3">
-                <div className="text-[11px] text-[#6B7280]">Launch Window</div>
+                <div className="text-xs text-[#6B7280]">Launch Window</div>
                 <div className="mt-0.5 flex items-center gap-1 text-sm font-bold text-[#111827]">
                   <Clock className="w-3.5 h-3.5 text-[#6D28D9]" />
                   {selectedLaunch.scheduleLabel}

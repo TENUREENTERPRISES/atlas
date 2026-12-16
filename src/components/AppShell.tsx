@@ -355,7 +355,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 type="button"
                 onClick={() => switchMobileTab(idx)}
-                className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium transition-colors duration-200 ${
+                className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-colors duration-200 ${
                   isFeedDark
                     ? active
                       ? "text-white font-semibold"
@@ -379,7 +379,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium transition-all duration-300 ${
+              className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-all duration-300 ${
                 active ? "text-[#1D4ED8] font-semibold" : "text-[#5F6368]"
               }`}
             >
@@ -395,7 +395,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <Link
           href={currentUser ? "/profile" : "/auth"}
-          className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium transition-all duration-300 ${
+          className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-all duration-300 ${
             isFeedDark
               ? pathname.startsWith("/profile") || pathname.startsWith("/auth")
                 ? "text-white font-semibold"
@@ -425,11 +425,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E8EAED]">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#1D4ED8] font-semibold">
+                <span className="text-xs font-mono uppercase tracking-[0.12em] text-[#1D4ED8] font-semibold">
                   The home of digital discovery
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#5F6368]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#5F6368]">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
                     isSupabaseLive ? "bg-[#34A853]" : "bg-[#1D4ED8]"
@@ -460,7 +460,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
                       )}
                     </div>
-                    <div className="text-[11px] text-[#5F6368] truncate">
+                    <div className="text-xs text-[#5F6368] truncate">
                       @{currentUser.username} · View Profile & Saved
                     </div>
                   </div>
@@ -469,7 +469,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/launchpad"
                   onClick={() => setIslandExpanded(false)}
-                  className="flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-[#F5F3FF] hover:bg-[#EDE9FE] text-[11px] font-semibold text-[#6D28D9] text-center transition-colors"
+                  className="flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-[#F5F3FF] hover:bg-[#EDE9FE] text-xs font-semibold text-[#6D28D9] text-center transition-colors"
                 >
                   <Rocket className="w-3.5 h-3.5" />
                   <span>Plazza Launchpad</span>
@@ -478,7 +478,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/auth"
                   onClick={() => setIslandExpanded(false)}
-                  className="block w-full py-2 px-3 rounded-xl bg-[#EEF2FF] hover:bg-[#D2E3FC] text-[11px] font-semibold text-[#1D4ED8] text-center transition-colors"
+                  className="block w-full py-2 px-3 rounded-xl bg-[#EEF2FF] hover:bg-[#D2E3FC] text-xs font-semibold text-[#1D4ED8] text-center transition-colors"
                 >
                   Account Settings
                 </Link>
@@ -586,7 +586,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {currentUser ? (
                 <div
-                  className={`w-7 h-7 rounded-full bg-gradient-to-br ${currentUser.avatarColor} flex items-center justify-center text-[10px] font-bold text-white border border-white shadow-sm`}
+                  className={`w-7 h-7 rounded-full bg-gradient-to-br ${currentUser.avatarColor} flex items-center justify-center text-xs font-bold text-white border border-white shadow-sm`}
                 >
                   {currentUser.avatarInitials}
                 </div>

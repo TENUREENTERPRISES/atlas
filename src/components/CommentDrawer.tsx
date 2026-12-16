@@ -77,11 +77,11 @@ export function CommentDrawer({
                     {c.authorVerified && (
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#38BDF8] md:text-[#1D4ED8]" />
                     )}
-                    <span className="text-[11px] text-zinc-400 md:text-[#5F6368]">
+                    <span className="text-xs text-zinc-400 md:text-[#5F6368]">
                       @{c.authorUsername}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] text-zinc-400 md:text-[#5F6368]">
+                  <div className="flex items-center gap-1 text-xs text-zinc-400 md:text-[#5F6368]">
                     <Heart className="w-3 h-3" />
                     <span>{c.likesCount}</span>
                   </div>

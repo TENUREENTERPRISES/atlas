@@ -234,7 +234,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
               >
                 <AtlasLogo size="xs" className="md:w-6 md:h-6" />
                 <span
-                  className={`font-plazza font-extrabold tracking-[0.16em] text-[10px] md:text-xs ${
+                  className={`font-plazza font-extrabold tracking-[0.16em] text-xs md:text-xs ${
                     isDark ? "text-white" : "text-[#202124]"
                   }`}
                 >
@@ -242,7 +242,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   <span className="hidden md:inline">PLAZZA</span>
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 pl-1.5 border-l text-[9px] md:text-[10px] font-mono ${
+                  className={`inline-flex items-center gap-1 pl-1.5 border-l text-xs md:text-xs font-mono ${
                     isDark
                       ? "border-white/15 text-[#81C995]"
                       : "border-[#E8EAED] text-[#137333]"
@@ -278,7 +278,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   className="group relative inline-flex items-center gap-1.5 px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-full bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#00D4FF] p-[1.5px] shadow-[0_0_20px_-3px_rgba(147,51,234,0.55)] hover:shadow-[0_0_26px_-2px_rgba(0,212,255,0.75)] transition-all"
                 >
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 md:px-2.5 md:py-0.5 rounded-full backdrop-blur-xl text-[10px] md:text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 md:px-2.5 md:py-0.5 rounded-full backdrop-blur-xl text-xs md:text-xs font-semibold transition-colors ${
                       isDark
                         ? "bg-[#090B10]/90 text-white"
                         : "bg-white/95 text-[#202124]"
@@ -286,7 +286,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   >
                     <Trophy className="w-3 h-3 md:w-3.5 md:h-3.5 text-[#00D4FF] fill-[#00D4FF]/20 group-hover:scale-110 transition-transform" />
                     <span className="tracking-wide">TOP 100</span>
-                    <span className="text-[9px] font-mono text-[#A855F7] font-bold">▲</span>
+                    <span className="text-xs font-mono text-[#A855F7] font-bold">▲</span>
                   </span>
                 </Link>
               </div>
@@ -584,7 +584,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                           className={`w-5 h-5 ${isLiked ? "fill-[#EA4335]" : ""}`}
                         />
                       </div>
-                      <span className="text-[11px] font-mono text-zinc-200">
+                      <span className="text-xs font-mono text-zinc-200">
                         {formatCount(video.likesCount)}
                       </span>
                     </button>
@@ -597,7 +597,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       <div className="w-11 h-11 rounded-full bg-black/55 text-white flex items-center justify-center group-hover:bg-white/15 transition-colors">
                         <MessageCircle className="w-5 h-5" />
                       </div>
-                      <span className="text-[11px] font-mono text-zinc-200">
+                      <span className="text-xs font-mono text-zinc-200">
                         {formatCount(video.commentsCount)}
                       </span>
                     </button>
@@ -618,7 +618,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                           className={`w-5 h-5 ${isSaved ? "fill-[#FBBC04]" : ""}`}
                         />
                       </div>
-                      <span className="text-[11px] font-mono text-zinc-200">
+                      <span className="text-xs font-mono text-zinc-200">
                         {formatCount(product.savesCount)}
                       </span>
                     </button>
@@ -635,7 +635,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       <div className="w-11 h-11 rounded-full bg-black/55 text-white flex items-center justify-center group-hover:bg-white/15 transition-colors">
                         <Share2 className="w-5 h-5" />
                       </div>
-                      <span className="text-[11px] font-mono text-zinc-200">
+                      <span className="text-xs font-mono text-zinc-200">
                         {formatCount(video.sharesCount)}
                       </span>
                     </button>
@@ -657,7 +657,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                   <div className="absolute left-3.5 right-16 bottom-3 md:left-5 md:right-20 md:bottom-6 z-30 flex flex-col gap-2 md:gap-2.5 [transform:translate3d(0,0,2px)]">
                     <div className="flex flex-wrap items-center gap-2">
                       {video.isSponsored && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FBBC04] text-[#202124] text-[10px] font-bold tracking-wider uppercase">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FBBC04] text-[#202124] text-xs font-bold tracking-wider uppercase">
                           Sponsored
                         </span>
                       )}
@@ -665,7 +665,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         href="/rankings"
                         className="inline-flex items-center p-[1px] rounded-full bg-gradient-to-r from-[#FBBC04]/80 via-[#1D4ED8]/80 to-[#34A853]/80 shadow-[0_0_16px_-3px_rgba(29,78,216,0.55)] hover:scale-105 transition-transform"
                       >
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#090B10]/92 text-[10px] font-mono uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#090B10]/92 text-xs font-mono uppercase tracking-wider">
                           <Award
                             className={`w-3 h-3 ${
                               product.rankPosition === 1
@@ -683,7 +683,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                           </span>
                         </span>
                       </Link>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 border border-white/15 text-[#FBBC04] text-[11px] font-mono">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 border border-white/15 text-[#FBBC04] text-xs font-mono">
                         <Star className="w-3 h-3 fill-[#FBBC04] text-[#FBBC04]" />
                         {product.ratingAvg.toFixed(2)}
                       </span>
@@ -703,17 +703,17 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                           <h2 className="text-base font-semibold text-white group-hover:text-[#38BDF8] transition-colors truncate">
                             {product.name}
                           </h2>
-                          <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 text-zinc-200">
+                          <span className="text-xs uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 text-zinc-200">
                             {product.type}
                           </span>
                         </div>
-                        <p className="text-[11px] sm:text-xs text-zinc-200 line-clamp-2 leading-snug">
+                        <p className="text-xs sm:text-xs text-zinc-200 line-clamp-2 leading-snug">
                           {product.tagline}
                         </p>
                       </div>
                     </Link>
 
-                    <p className="text-[11px] sm:text-xs text-zinc-200 leading-relaxed line-clamp-3">
+                    <p className="text-xs sm:text-xs text-zinc-200 leading-relaxed line-clamp-3">
                       {video.caption}
                     </p>
 
@@ -722,7 +722,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                         href={product.downloadUrl || product.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 md:py-2.5 px-3 md:px-4 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-[11px] sm:text-xs transition-colors shadow-lg whitespace-nowrap"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 md:py-2.5 px-3 md:px-4 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-xs sm:text-xs transition-colors shadow-lg whitespace-nowrap"
                       >
                         {product.type === "app" ? (
                           <>
@@ -738,7 +738,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                       </a>
                       <Link
                         href={`/product/${product.slug}`}
-                        className="px-3 md:px-4 py-2 md:py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md text-[11px] sm:text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0"
+                        className="px-3 md:px-4 py-2 md:py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md text-xs sm:text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0"
                       >
                         Reviews ({formatCount(product.reviewCount)})
                       </Link>
@@ -804,7 +804,7 @@ export function VideoFeed({ isActive = true }: { isActive?: boolean }) {
                     <ChevronDown className="w-5 h-5" />
                   </button>
                   <div
-                    className={`text-[10px] font-mono text-center mt-0.5 ${
+                    className={`text-xs font-mono text-center mt-0.5 ${
                       isDark ? "text-zinc-400" : "text-[#5F6368]"
                     }`}
                   >

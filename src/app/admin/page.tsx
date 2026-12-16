@@ -35,7 +35,7 @@ export default function AdminDashboardPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-[11px] font-mono uppercase tracking-[0.14em] font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-mono uppercase tracking-[0.14em] font-semibold mb-3">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Editorial & Operations</span>
             </div>
@@ -66,7 +66,7 @@ export default function AdminDashboardPage() {
             <div className="text-3xl font-serif font-semibold text-[#202124]">
               {approvedProducts.length}
             </div>
-            <div className="text-[11px] text-[#137333] font-mono mt-1">
+            <div className="text-xs text-[#137333] font-mono mt-1">
               Live in Global Index
             </div>
           </div>
@@ -79,7 +79,7 @@ export default function AdminDashboardPage() {
             <div className="text-3xl font-serif font-semibold text-[#202124]">
               {pendingProducts.length}
             </div>
-            <div className="text-[11px] text-[#B06000] font-mono mt-1">
+            <div className="text-xs text-[#B06000] font-mono mt-1">
               Awaiting moderation
             </div>
           </div>
@@ -92,7 +92,7 @@ export default function AdminDashboardPage() {
             <div className="text-3xl font-serif font-semibold text-[#202124]">
               {activeCampaigns.length}
             </div>
-            <div className="text-[11px] text-[#5F6368] font-mono mt-1">
+            <div className="text-xs text-[#5F6368] font-mono mt-1">
               ${totalAdRevenue.toLocaleString()} pipeline
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function AdminDashboardPage() {
                 reviews.length
               ).toLocaleString()}
             </div>
-            <div className="text-[11px] text-[#5F6368] font-mono mt-1">
+            <div className="text-xs text-[#5F6368] font-mono mt-1">
               Verified feedback
             </div>
           </div>
@@ -152,15 +152,15 @@ export default function AdminDashboardPage() {
                         <span className="font-semibold text-[#202124]">
                           {product.name}
                         </span>
-                        <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-[#F1F3F4] text-[#5F6368]">
+                        <span className="text-xs uppercase px-2 py-0.5 rounded bg-[#F1F3F4] text-[#5F6368]">
                           {product.type}
                         </span>
-                        <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-[#EEF2FF] text-[#1D4ED8] font-medium">
+                        <span className="text-xs uppercase px-2 py-0.5 rounded bg-[#EEF2FF] text-[#1D4ED8] font-medium">
                           {product.category}
                         </span>
                       </div>
                       <p className="text-xs text-[#3C4043] mt-1">{product.tagline}</p>
-                      <p className="text-[11px] text-[#5F6368] mt-1">
+                      <p className="text-xs text-[#5F6368] mt-1">
                         Submitted by {product.developerName} · {product.websiteUrl}
                       </p>
                     </div>
@@ -198,7 +198,7 @@ export default function AdminDashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E8EAED] text-[11px] font-mono uppercase text-[#5F6368] bg-[#F8F9FA]">
+                <tr className="border-b border-[#E8EAED] text-xs font-mono uppercase text-[#5F6368] bg-[#F8F9FA]">
                   <th className="py-3 px-5">Product / Sponsor</th>
                   <th className="py-3 px-4">Tier</th>
                   <th className="py-3 px-4">Budget</th>
@@ -233,7 +233,7 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="py-3.5 px-4">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase font-semibold ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-mono uppercase font-semibold ${
                           camp.status === "active"
                             ? "bg-[#E6F4EA] text-[#137333]"
                             : camp.status === "pending"

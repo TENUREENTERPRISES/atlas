@@ -162,7 +162,7 @@ export default function MagazinesPage() {
         {/* Sub-Header: Title + Divider + Subtitle + Promote CTA */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
           <div>
-            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#1D4ED8] mb-0.5">
+            <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#1D4ED8] mb-0.5">
               PLAZZA MAGAZINES
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:gap-5">
@@ -243,7 +243,7 @@ export default function MagazinesPage() {
                   <div className="space-y-2.5 sm:space-y-4 lg:space-y-5">
                     {/* Badges */}
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-white">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-xs font-semibold text-white">
                         {spread.badgeLabel === "Sponsored" ? (
                           <Zap className="w-3 h-3 text-amber-300 fill-amber-300" />
                         ) : (
@@ -251,7 +251,7 @@ export default function MagazinesPage() {
                         )}
                         <span>{spread.badgeLabel}</span>
                       </span>
-                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-white/90">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-white/90">
                         {spread.category}
                       </span>
                     </div>
@@ -272,7 +272,7 @@ export default function MagazinesPage() {
                             <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-none">
                               {spread.name}
                             </h2>
-                            <p className="mt-1 sm:mt-2 text-[11px] sm:text-sm text-white/85 leading-snug max-w-sm line-clamp-2 sm:line-clamp-none">
+                            <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-white/85 leading-snug max-w-sm line-clamp-2 sm:line-clamp-none">
                               {spread.tagline}
                             </p>
                           </>
@@ -288,7 +288,7 @@ export default function MagazinesPage() {
                           <div className="text-sm sm:text-base font-bold leading-none">
                             {spread.rating.toFixed(1)}
                           </div>
-                          <div className="text-[10px] text-white/70 mt-0.5 truncate">
+                          <div className="text-xs text-white/70 mt-0.5 truncate">
                             ({spread.reviewsLabel})
                           </div>
                         </div>
@@ -300,7 +300,7 @@ export default function MagazinesPage() {
                           <div className="text-sm sm:text-base font-bold leading-none">
                             {spread.downloadsLabel}
                           </div>
-                          <div className="text-[10px] text-white/70 mt-0.5">
+                          <div className="text-xs text-white/70 mt-0.5">
                             Downloads
                           </div>
                         </div>
@@ -312,7 +312,7 @@ export default function MagazinesPage() {
                           <div className="text-sm sm:text-base font-bold leading-none truncate">
                             {spread.audienceTitle}
                           </div>
-                          <div className="text-[10px] text-white/70 mt-0.5 truncate">
+                          <div className="text-xs text-white/70 mt-0.5 truncate">
                             {spread.audienceSub}
                           </div>
                         </div>
@@ -324,7 +324,7 @@ export default function MagazinesPage() {
                       {spread.features.map((feat, idx) => (
                         <span
                           key={feat}
-                          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-medium text-white/95 ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 border border-white/15 text-xs sm:text-xs font-medium text-white/95 ${
                             idx >= 3 ? "hidden sm:inline-flex" : ""
                           }`}
                         >
@@ -371,7 +371,7 @@ export default function MagazinesPage() {
                           <span className="w-2 h-2 rounded-full bg-amber-400/80" />
                           <span className="w-2 h-2 rounded-full bg-emerald-400/80" />
                         </div>
-                        <span className="text-[10px] font-semibold text-white/75">
+                        <span className="text-xs font-semibold text-white/75">
                           {spread.name}
                         </span>
                         <span className="w-8" />
@@ -384,7 +384,7 @@ export default function MagazinesPage() {
                           {spread.mockupSidebar.map((item, idx) => (
                             <div
                               key={item}
-                              className={`px-2 py-1 rounded-md text-[10px] truncate ${
+                              className={`px-2 py-1 rounded-md text-xs truncate ${
                                 idx === 0
                                   ? "bg-[#1D4ED8] text-white font-semibold"
                                   : "text-white/65"
@@ -405,7 +405,7 @@ export default function MagazinesPage() {
                             {spread.mockupCards.map((c) => (
                               <div
                                 key={c.label}
-                                className={`px-2 py-2 rounded-lg text-[10px] font-semibold text-center shadow-xs ${c.color}`}
+                                className={`px-2 py-2 rounded-lg text-xs font-semibold text-center shadow-xs ${c.color}`}
                               >
                                 {c.label}
                               </div>
@@ -413,13 +413,13 @@ export default function MagazinesPage() {
                           </div>
 
                           <div className="space-y-1.5 pt-1">
-                            <div className="text-[10px] font-semibold text-white/70">
+                            <div className="text-xs font-semibold text-white/70">
                               Recent
                             </div>
                             {spread.mockupRecent.map((r) => (
                               <div
                                 key={r.title}
-                                className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/8 text-[10px]"
+                                className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/8 text-xs"
                               >
                                 <div className="flex items-center gap-1.5 truncate">
                                   <span
@@ -429,7 +429,7 @@ export default function MagazinesPage() {
                                     {r.title}
                                   </span>
                                 </div>
-                                <span className="text-white/50 text-[9px] shrink-0">
+                                <span className="text-white/50 text-xs shrink-0">
                                   {r.time}
                                 </span>
                               </div>
@@ -446,10 +446,10 @@ export default function MagazinesPage() {
                         <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-white text-[#0F172A] font-serif font-black text-sm sm:text-lg flex items-center justify-center mx-auto shadow">
                           {spread.name.slice(0, 1)}
                         </div>
-                        <div className="text-[9px] sm:text-[11px] font-bold text-white">
+                        <div className="text-xs sm:text-xs font-bold text-white">
                           {spread.name}
                         </div>
-                        <div className="text-[7px] sm:text-[9px] text-white/70 whitespace-pre-line leading-tight">
+                        <div className="text-xs sm:text-xs text-white/70 whitespace-pre-line leading-tight">
                           {spread.phoneTagline}
                         </div>
                       </div>
@@ -466,7 +466,7 @@ export default function MagazinesPage() {
                           <div className="text-xs font-bold tracking-wide text-white">
                             Editor&apos;s Choice
                           </div>
-                          <div className="text-[9px] font-mono tracking-[0.2em] uppercase text-white/70">
+                          <div className="text-xs font-mono tracking-[0.2em] uppercase text-white/70">
                             PLAZZA
                           </div>
                         </div>
@@ -479,7 +479,7 @@ export default function MagazinesPage() {
                         <div className="text-xl font-extrabold text-[#4ADE80] leading-none">
                           +{spread.growthPct}%
                         </div>
-                        <div className="text-[10px] text-white/75 mt-1">
+                        <div className="text-xs text-white/75 mt-1">
                           Growth (30d)
                         </div>
                       </div>
@@ -518,7 +518,7 @@ export default function MagazinesPage() {
 
                     {/* Available On Card */}
                     <div className="hidden lg:block rounded-2xl bg-white/8 border border-white/15 px-4 py-3">
-                      <div className="text-[10px] text-white/70 mb-2">
+                      <div className="text-xs text-white/70 mb-2">
                         Available on
                       </div>
                       <div className="flex items-center justify-between text-white/90">

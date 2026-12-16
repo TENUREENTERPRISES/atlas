@@ -220,7 +220,7 @@ export default function ProfilePage() {
             </Link>
             <Link
               href="/profile"
-              className="w-8 h-8 rounded-full bg-[#0F172A] text-white text-[11px] font-bold flex items-center justify-center shadow-xs ring-2 ring-[#EDE9FE]"
+              className="w-8 h-8 rounded-full bg-[#0F172A] text-white text-xs font-bold flex items-center justify-center shadow-xs ring-2 ring-[#EDE9FE]"
             >
               OL
             </Link>
@@ -299,28 +299,28 @@ export default function ProfilePage() {
                     <div className="text-[15px] font-extrabold text-white leading-tight">
                       24
                     </div>
-                    <div className="text-[11px] text-[#CBD5E1]">Launches</div>
+                    <div className="text-xs text-[#CBD5E1]">Launches</div>
                   </div>
                   <div className="h-6 w-px bg-white/15" />
                   <div>
                     <div className="text-[15px] font-extrabold text-white leading-tight">
                       168.4k
                     </div>
-                    <div className="text-[11px] text-[#CBD5E1]">Total Views</div>
+                    <div className="text-xs text-[#CBD5E1]">Total Views</div>
                   </div>
                   <div className="h-6 w-px bg-white/15" />
                   <div>
                     <div className="text-[15px] font-extrabold text-white leading-tight">
                       12.9k
                     </div>
-                    <div className="text-[11px] text-[#CBD5E1]">Followers</div>
+                    <div className="text-xs text-[#CBD5E1]">Followers</div>
                   </div>
                   <div className="h-6 w-px bg-white/15" />
                   <div>
                     <div className="text-[15px] font-extrabold text-white leading-tight">
                       427
                     </div>
-                    <div className="text-[11px] text-[#CBD5E1]">Following</div>
+                    <div className="text-xs text-[#CBD5E1]">Following</div>
                   </div>
                 </div>
               </div>
@@ -393,7 +393,7 @@ export default function ProfilePage() {
                       <h2 className="text-[16px] font-bold tracking-[-0.02em] text-[#111827]">
                         Featured Projects
                       </h2>
-                      <p className="text-[11.5px] text-[#6B7280]">
+                      <p className="text-xs text-[#6B7280]">
                         Your highlighted launches on Plazza.
                       </p>
                     </div>
@@ -453,13 +453,13 @@ export default function ProfilePage() {
                                   </span>
                                   <PurpleVerifiedBadge />
                                 </div>
-                                <div className="text-[11px] text-[#6B7280]">
+                                <div className="text-xs text-[#6B7280]">
                                   {proj.category}
                                 </div>
                               </div>
                             </div>
 
-                            <p className="text-[11.5px] text-[#4B5563] leading-relaxed min-h-[36px]">
+                            <p className="text-xs text-[#4B5563] leading-relaxed min-h-[36px]">
                               {proj.description}
                             </p>
                           </div>
@@ -469,7 +469,7 @@ export default function ProfilePage() {
                           <button
                             type="button"
                             onClick={() => toggleLike(proj.id)}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                               isLiked
                                 ? "bg-[#16A34A] text-white"
                                 : "bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D]"
@@ -485,14 +485,14 @@ export default function ProfilePage() {
                             <span>{likesText}k</span>
                           </button>
 
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B7280]">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7280]">
                             <Eye className="w-3.5 h-3.5 text-[#9CA3AF]" />
                             <span>{proj.views}</span>
                           </span>
 
                           <Link
                             href="/launchpad"
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[11px] font-semibold transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold transition-colors"
                           >
                             <span>View</span>
                             <ExternalLink className="w-3 h-3" />
@@ -517,7 +517,7 @@ export default function ProfilePage() {
                       <h2 className="text-[16px] font-bold tracking-[-0.02em] text-[#111827]">
                         Recent Activity
                       </h2>
-                      <p className="text-[11.5px] text-[#6B7280]">
+                      <p className="text-xs text-[#6B7280]">
                         Your latest activity on Plazza.
                       </p>
                     </div>
@@ -549,14 +549,14 @@ export default function ProfilePage() {
                             <strong className="font-bold">{act.title}</strong>{" "}
                             <span className="text-[#4B5563]">{act.action}</span>
                           </div>
-                          <div className="text-[11px] text-[#6B7280]">
+                          <div className="text-xs text-[#6B7280]">
                             {act.time}
                           </div>
                         </div>
                       </div>
 
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${
                           act.badgeTone === "green"
                             ? "bg-[#ECFDF5] text-[#15803D]"
                             : "bg-[#EFEAFF] text-[#6D28D9]"
@@ -639,11 +639,11 @@ export default function ProfilePage() {
                       key={stat.label}
                       className="rounded-xl bg-[#FAFBFD] border border-[#ECEEF4] p-3"
                     >
-                      <div className="text-[11px] text-[#6B7280]">{stat.label}</div>
+                      <div className="text-xs text-[#6B7280]">{stat.label}</div>
                       <div className="text-lg font-extrabold text-[#111827] mt-0.5">
                         {stat.val}
                       </div>
-                      <div className="text-[11px] font-bold text-[#16A34A]">
+                      <div className="text-xs font-bold text-[#16A34A]">
                         ↑ {stat.delta}
                       </div>
                     </div>
@@ -721,7 +721,7 @@ export default function ProfilePage() {
                   className="flex items-center justify-between py-1 text-[12.5px] font-medium text-[#111827] hover:text-[#6D28D9] transition-colors"
                 >
                   <span className="inline-flex items-center gap-2">
-                    <span className="w-3.5 h-3.5 rounded-[3px] bg-[#111827] text-white text-[9px] font-extrabold flex items-center justify-center">
+                    <span className="w-3.5 h-3.5 rounded-[3px] bg-[#111827] text-white text-xs font-extrabold flex items-center justify-center">
                       in
                     </span>
                     <span>linkedin.com/in/olilodge</span>
@@ -741,7 +741,7 @@ export default function ProfilePage() {
                   <h2 className="text-[15px] font-bold text-[#111827] leading-tight">
                     Badges
                   </h2>
-                  <p className="text-[11px] text-[#6B7280]">
+                  <p className="text-xs text-[#6B7280]">
                     Your achievements on Plazza.
                   </p>
                 </div>
@@ -752,7 +752,7 @@ export default function ProfilePage() {
                   <div className="w-11 h-11 rounded-full bg-[#EFEAFF] text-[#6D28D9] flex items-center justify-center">
                     <Crown className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] font-semibold text-[#111827]">
+                  <span className="text-xs font-semibold text-[#111827]">
                     Founder
                   </span>
                 </div>
@@ -761,7 +761,7 @@ export default function ProfilePage() {
                   <div className="w-11 h-11 rounded-full bg-[#FFF1EE] text-[#F97316] flex items-center justify-center">
                     <Flame className="w-5 h-5 fill-[#F97316]/30" />
                   </div>
-                  <span className="text-[11px] font-semibold text-[#111827] leading-tight">
+                  <span className="text-xs font-semibold text-[#111827] leading-tight">
                     Top Launcher
                   </span>
                 </div>
@@ -770,7 +770,7 @@ export default function ProfilePage() {
                   <div className="w-11 h-11 rounded-full bg-[#FEF7E6] text-[#F59E0B] flex items-center justify-center">
                     <Star className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] font-semibold text-[#111827]">
+                  <span className="text-xs font-semibold text-[#111827]">
                     Trending
                   </span>
                 </div>
@@ -779,7 +779,7 @@ export default function ProfilePage() {
                   <div className="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center">
                     <Code2 className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] font-semibold text-[#111827]">
+                  <span className="text-xs font-semibold text-[#111827]">
                     Developer
                   </span>
                 </div>
@@ -796,14 +796,14 @@ export default function ProfilePage() {
                   <h2 className="text-[15px] font-bold text-[#111827]">
                     Following
                   </h2>
-                  <span className="px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[11px] font-bold text-[#374151]">
+                  <span className="px-2 py-0.5 rounded-full bg-[#F1F5F9] text-xs font-bold text-[#374151]">
                     427
                   </span>
                 </div>
 
                 <Link
                   href="/rankings"
-                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#374151] hover:text-[#6D28D9]"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#374151] hover:text-[#6D28D9]"
                 >
                   <span>View All</span>
                   <ArrowRight className="w-3 h-3" />
@@ -825,7 +825,7 @@ export default function ProfilePage() {
                 </div>
                 <Link
                   href="/rankings"
-                  className="w-10 h-10 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#374151] text-[11px] font-bold flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#374151] text-xs font-bold flex items-center justify-center transition-colors"
                 >
                   +422
                 </Link>
@@ -859,7 +859,7 @@ export default function ProfilePage() {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-xs font-semibold text-[#4B5563] mb-1">
                   Display Name
                 </label>
                 <input
@@ -871,7 +871,7 @@ export default function ProfilePage() {
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-xs font-semibold text-[#4B5563] mb-1">
                     Handle
                   </label>
                   <input
@@ -882,7 +882,7 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-xs font-semibold text-[#4B5563] mb-1">
                     Location
                   </label>
                   <input
@@ -894,7 +894,7 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-xs font-semibold text-[#4B5563] mb-1">
                   Role
                 </label>
                 <input
@@ -905,7 +905,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-xs font-semibold text-[#4B5563] mb-1">
                   About
                 </label>
                 <textarea

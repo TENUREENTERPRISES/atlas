@@ -1,8 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
+import { Geist, Geist_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 import { AtlasProvider } from "@/components/AtlasProvider";
 import { AppShell } from "@/components/AppShell";
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -38,7 +50,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full antialiased ${montserrat.variable}`}>
+    <html
+      lang="en"
+      className={`h-full antialiased ${geist.variable} ${geistMono.variable} ${montserrat.variable}`}
+    >
       <body className="min-h-full bg-[#060608] md:bg-[#F8F9FA] text-[#202124] font-sans selection:bg-[#1D4ED8]/20 selection:text-[#202124]">
         <AtlasProvider>
           <AppShell>{children}</AppShell>

@@ -30,7 +30,7 @@ export function WaterRiseTank({
       >
         {["100%", "75%", "50%", "25%"].map((mark) => (
           <div key={mark} className="flex items-center gap-1.5">
-            <span className="text-[9px] font-mono text-[#5F6368]/75 bg-white/70 px-1 rounded">
+            <span className="text-xs font-mono text-[#5F6368]/75 bg-white/70 px-1 rounded">
               {mark}
             </span>
             <span className="w-2 h-px bg-[#5F6368]/40" />

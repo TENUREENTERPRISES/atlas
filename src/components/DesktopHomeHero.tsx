@@ -468,7 +468,7 @@ export function DesktopHomeHero() {
                 aria-label={tile.label}
                 className={`group pointer-events-auto relative w-full h-full rounded-[20px] ${tile.bgClass} ${tile.shadowClass} flex items-center justify-center border border-white/85 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-3 hover:scale-[1.16] hover:border-white active:scale-[1.04]`}
               >
-                <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-white/92 backdrop-blur-md border border-white text-[11px] font-semibold text-[#0F172A] shadow-[0_8px_20px_-4px_rgba(15,23,42,0.22)] whitespace-nowrap opacity-0 translate-y-1.5 scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100">
+                <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-white/92 backdrop-blur-md border border-white text-xs font-semibold text-[#0F172A] shadow-[0_8px_20px_-4px_rgba(15,23,42,0.22)] whitespace-nowrap opacity-0 translate-y-1.5 scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100">
                   {tile.label}
                 </span>
                 {tile.render()}

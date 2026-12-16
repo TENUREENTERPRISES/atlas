@@ -148,7 +148,7 @@ export default function AuthPage() {
 
         {!isSupabaseLive && (
           <div className="pt-4 border-t border-[#E8EAED] space-y-2.5">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#5F6368] text-center">
+            <div className="text-xs font-mono uppercase tracking-wider text-[#5F6368] text-center">
               Instant Demo Access
             </div>
             <div className="grid grid-cols-2 gap-2.5">

@@ -94,14 +94,14 @@ export default function ProductProfilePage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-[11px] font-mono font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-mono font-semibold">
                     #{product.rankPosition} {product.category}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#F1F3F4] text-[#5F6368] text-[11px] uppercase">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#F1F3F4] text-[#5F6368] text-xs uppercase">
                     {product.type}
                   </span>
                   {product.isSponsored && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FEF7E0] border border-[#FBBC04]/40 text-[#B06000] text-[11px] font-mono uppercase font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FEF7E0] border border-[#FBBC04]/40 text-[#B06000] text-xs font-mono uppercase font-semibold">
                       Sponsored
                     </span>
                   )}
@@ -151,7 +151,7 @@ export default function ProductProfilePage() {
             {/* Telemetry Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-4 rounded-2xl google-card">
-                <div className="text-[11px] font-mono uppercase text-[#5F6368]">
+                <div className="text-xs font-mono uppercase text-[#5F6368]">
                   PLAZZA Rating
                 </div>
                 <div className="flex items-center gap-1.5 mt-1 text-xl font-serif font-semibold text-[#202124]">
@@ -160,7 +160,7 @@ export default function ProductProfilePage() {
                 </div>
               </div>
               <div className="p-4 rounded-2xl google-card">
-                <div className="text-[11px] font-mono uppercase text-[#5F6368]">
+                <div className="text-xs font-mono uppercase text-[#5F6368]">
                   Reviews
                 </div>
                 <div className="flex items-center gap-1.5 mt-1 text-xl font-serif font-semibold text-[#202124]">
@@ -169,7 +169,7 @@ export default function ProductProfilePage() {
                 </div>
               </div>
               <div className="p-4 rounded-2xl google-card">
-                <div className="text-[11px] font-mono uppercase text-[#5F6368]">
+                <div className="text-xs font-mono uppercase text-[#5F6368]">
                   30d Growth
                 </div>
                 <div className="flex items-center gap-1.5 mt-1 text-xl font-serif font-semibold text-[#137333]">
@@ -178,7 +178,7 @@ export default function ProductProfilePage() {
                 </div>
               </div>
               <div className="p-4 rounded-2xl google-card">
-                <div className="text-[11px] font-mono uppercase text-[#5F6368]">
+                <div className="text-xs font-mono uppercase text-[#5F6368]">
                   Views
                 </div>
                 <div className="flex items-center gap-1.5 mt-1 text-xl font-serif font-semibold text-[#202124]">
@@ -279,7 +279,7 @@ export default function ProductProfilePage() {
                   isMuted={true}
                 />
                 <div className="absolute bottom-4 inset-x-4 p-3.5 rounded-2xl bg-black/75 backdrop-blur-md border border-white/15">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#38BDF8]">
+                  <div className="text-xs font-mono uppercase tracking-wider text-[#38BDF8]">
                     Featured Showcase
                   </div>
                   <div className="text-xs font-medium text-white mt-0.5">

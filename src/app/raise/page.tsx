@@ -226,7 +226,7 @@ export default function RaisePage() {
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.15fr_0.95fr_0.65fr] gap-6 lg:gap-8 items-center">
             {/* Left: Eyebrow, Title, Subtitle, CTAs */}
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 border border-white/20 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-sky-200">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 border border-white/20 text-xs sm:text-xs font-mono uppercase tracking-[0.14em] text-sky-200">
                 <span>PLAZZA RAISE // COMMUNITY BACKING</span>
               </div>
 
@@ -322,7 +322,7 @@ export default function RaisePage() {
               <div className="rounded-xl bg-white/8 border border-white/20 px-3.5 py-2.5 flex items-center gap-3">
                 <Layers className="w-5 h-5 text-sky-200 shrink-0 hidden sm:block" />
                 <div>
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-sky-200/80">
+                  <div className="text-xs font-mono uppercase tracking-wider text-sky-200/80">
                     Total Backed
                   </div>
                   <div className="text-base sm:text-xl font-extrabold leading-tight">
@@ -334,7 +334,7 @@ export default function RaisePage() {
               <div className="rounded-xl bg-white/8 border border-white/20 px-3.5 py-2.5 flex items-center gap-3">
                 <Users className="w-5 h-5 text-sky-200 shrink-0 hidden sm:block" />
                 <div>
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-sky-200/80">
+                  <div className="text-xs font-mono uppercase tracking-wider text-sky-200/80">
                     Active Backers
                   </div>
                   <div className="text-base sm:text-xl font-extrabold leading-tight">
@@ -346,7 +346,7 @@ export default function RaisePage() {
               <div className="rounded-xl bg-white/8 border border-white/20 px-3.5 py-2.5 flex items-center gap-3">
                 <Rocket className="w-5 h-5 text-sky-200 shrink-0 hidden sm:block" />
                 <div>
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-sky-200/80">
+                  <div className="text-xs font-mono uppercase tracking-wider text-sky-200/80">
                     Projects Funded
                   </div>
                   <div className="text-base sm:text-xl font-extrabold leading-tight">
@@ -441,16 +441,16 @@ export default function RaisePage() {
                     {/* Badges Row */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#1D4ED8] text-[10px] font-mono uppercase font-bold tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#1D4ED8] text-xs font-mono uppercase font-bold tracking-wider">
                           {idea.category}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-[10px] font-mono uppercase font-semibold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-mono uppercase font-semibold">
                           {idea.type}
                         </span>
                       </div>
 
                       {isFunded && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E6F4EA] text-[#137333] text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E6F4EA] text-[#137333] text-xs font-semibold">
                           <CheckCircle2 className="w-3 h-3" />
                           Funded
                         </span>
@@ -498,7 +498,7 @@ export default function RaisePage() {
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-[#F1F5F9] flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
+                    <div className="pt-2 border-t border-[#F1F5F9] flex items-center justify-between gap-2 text-xs text-[#64748B]">
                       <div className="flex items-center gap-3">
                         <span className="inline-flex items-center gap-1">
                           <Users className="w-3.5 h-3.5" />
@@ -551,7 +551,7 @@ export default function RaisePage() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#1D4ED8] font-bold">
+                <span className="text-xs font-mono uppercase tracking-wider text-[#1D4ED8] font-bold">
                   Back Project · {backingIdea.category}
                 </span>
                 <h3 className="text-xl font-extrabold text-[#0F172A] mt-0.5">

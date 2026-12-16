@@ -65,7 +65,7 @@ function BrandGlyph({
       );
     case "canva":
       return (
-        <span className="font-serif italic font-bold text-white text-[11px] leading-none">
+        <span className="font-serif italic font-bold text-white text-xs leading-none">
           Canva
         </span>
       );
@@ -332,7 +332,7 @@ export default function RankingsPage() {
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-3.5 md:gap-5 pt-1 md:pt-2">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-[#1D4ED8] mb-1">
+              <div className="text-xs sm:text-xs font-bold tracking-[0.14em] uppercase text-[#1D4ED8] mb-1">
                 GLOBAL RANKINGS
               </div>
               <h1 className="text-3xl sm:text-[46px] font-extrabold tracking-tight leading-none text-[#0F172A]">
@@ -354,7 +354,7 @@ export default function RankingsPage() {
                 <div className="text-sm font-extrabold text-[#0F172A] leading-none">
                   +{platformGrowth}%
                 </div>
-                <div className="text-[10px] text-[#64748B] mt-0.5">
+                <div className="text-xs text-[#64748B] mt-0.5">
                   Growth ({timeframe})
                 </div>
               </div>
@@ -379,7 +379,7 @@ export default function RankingsPage() {
               <div className="text-lg font-extrabold text-[#0F172A] leading-none">
                 +{platformGrowth}%
               </div>
-              <div className="text-[11px] text-[#64748B] mt-1">
+              <div className="text-xs text-[#64748B] mt-1">
                 Platform growth ({timeframe})
               </div>
             </div>
@@ -462,7 +462,7 @@ export default function RankingsPage() {
                 <button
                   key={tf}
                   onClick={() => setTimeframe(tf)}
-                  className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-colors ${
+                  className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs sm:text-xs font-semibold transition-colors ${
                     active
                       ? "bg-[#1D4ED8] text-white shadow-xs"
                       : "text-[#475569] hover:text-[#0F172A]"
@@ -512,7 +512,7 @@ export default function RankingsPage() {
                   <div className="relative flex items-center gap-4">
                     <div className="flex flex-col items-start gap-2.5 shrink-0">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
                           isFirst
                             ? "bg-[#FACC15] text-[#0F172A]"
                             : isThird
@@ -537,7 +537,7 @@ export default function RankingsPage() {
                         {item.name}
                       </h2>
                       <span
-                        className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                        className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           isFirst
                             ? "bg-white/20 text-white"
                             : "bg-[#F1F5F9] text-[#475569]"
@@ -596,7 +596,7 @@ export default function RankingsPage() {
                 </svg>
                 <div className="relative flex items-center gap-4">
                   <div className="flex flex-col items-start gap-2.5 shrink-0">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E2E8F0] text-[#334155] text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E2E8F0] text-[#334155] text-xs font-bold">
                       <Crown className="w-3 h-3" />#{podium2.displayRank}
                     </span>
                     <div
@@ -609,7 +609,7 @@ export default function RankingsPage() {
                     <h2 className="text-lg font-bold text-[#0F172A] truncate">
                       {podium2.name}
                     </h2>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-[11px] font-medium">
+                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-medium">
                       {podium2.category}
                     </span>
                     <div className="mt-2.5 flex items-center gap-2 text-xs">
@@ -664,7 +664,7 @@ export default function RankingsPage() {
                     <h2 className="text-2xl font-bold text-white truncate">
                       {podium1.name}
                     </h2>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-semibold">
+                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold">
                       {podium1.category}
                     </span>
                     <div className="mt-3 flex items-center gap-2.5 text-sm">
@@ -704,7 +704,7 @@ export default function RankingsPage() {
                 </svg>
                 <div className="relative flex items-center gap-4">
                   <div className="flex flex-col items-start gap-2.5 shrink-0">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FED7AA] text-[#9A3412] text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FED7AA] text-[#9A3412] text-xs font-bold">
                       <Crown className="w-3 h-3" />#{podium3.displayRank}
                     </span>
                     <div
@@ -717,7 +717,7 @@ export default function RankingsPage() {
                     <h2 className="text-lg font-bold text-[#0F172A] truncate">
                       {podium3.name}
                     </h2>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-[11px] font-medium">
+                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-medium">
                       {podium3.category}
                     </span>
                     <div className="mt-2.5 flex items-center gap-2 text-xs">
@@ -814,7 +814,7 @@ export default function RankingsPage() {
               href={`/product/${item.slug}`}
               className="group relative overflow-hidden rounded-2xl bg-white/92 border border-white px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.08)] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-8px_rgba(15,23,42,0.12)] transition-transform duration-150 will-change-transform"
             >
-              <div className="text-[11px] font-bold text-[#64748B] leading-none mb-1.5">
+              <div className="text-xs font-bold text-[#64748B] leading-none mb-1.5">
                 #{item.displayRank}
               </div>
 
@@ -829,10 +829,10 @@ export default function RankingsPage() {
                   <div className="text-[13px] font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors truncate leading-tight">
                     {item.name}
                   </div>
-                  <div className="text-[10px] sm:text-[11px] text-[#64748B] truncate leading-tight mt-0.5">
+                  <div className="text-xs sm:text-xs text-[#64748B] truncate leading-tight mt-0.5">
                     {item.category}
                   </div>
-                  <div className="mt-1.5 flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
+                  <div className="mt-1.5 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-xs">
                     <span className="inline-flex items-center gap-0.5 font-bold text-[#0F172A]">
                       <Star className="w-3 h-3 fill-[#FACC15] text-[#FACC15]" />
                       {item.rating.toFixed(1)}
