@@ -102,6 +102,7 @@ export interface Review {
   title: string;
   body: string;
   helpfulCount: number;
+  notHelpfulCount?: number;
   createdAt: string;
 }
 

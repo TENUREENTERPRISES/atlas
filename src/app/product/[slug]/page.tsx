@@ -16,6 +16,7 @@ import {
   Plus,
   Check,
   ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 import { useAtlas } from "@/components/AtlasProvider";
 import { VideoMotionStage } from "@/components/VideoMotionStage";
@@ -23,15 +24,18 @@ import { VideoMotionStage } from "@/components/VideoMotionStage";
 export default function ProductProfilePage() {
   const params = useParams<{ slug: string }>();
   const {
+    currentUser,
     products,
     videos,
     profiles,
     reviews,
     savedProductIds,
     followedProfileIds,
+    reviewVotes,
     toggleSave,
     toggleFollow,
     addReview,
+    voteReviewHelpful,
   } = useAtlas();
 
   const [rating, setRating] = useState(5);
@@ -62,9 +66,18 @@ export default function ProductProfilePage() {
   const productReviews = reviews.filter((r) => r.productId === product.id);
   const isSaved = savedProductIds.includes(product.id);
   const isFollowing = developer ? followedProfileIds.includes(developer.id) : false;
+  const isOwner = Boolean(
+    currentUser &&
+      (currentUser.id === product.developerId ||
+        currentUser.username === product.developerUsername)
+  );
+  const existingUserReview = currentUser
+    ? productReviews.find((r) => r.userId === currentUser.id)
+    : undefined;
 
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isOwner || existingUserReview) return;
     if (!reviewTitle.trim() || !reviewBody.trim()) return;
     addReview(product.id, rating, reviewTitle, reviewBody);
     setReviewTitle("");
@@ -300,67 +313,109 @@ export default function ProductProfilePage() {
             <p className="text-xs text-[#5F6368] mt-1 mb-5">
               Share your verified experience to help inform the PLAZZA Global Index.
             </p>
-            <form
-              onSubmit={handleReviewSubmit}
-              className="p-5 rounded-2xl google-card space-y-4"
-            >
-              <div>
-                <label className="text-xs font-semibold text-[#5F6368] block mb-2">
-                  Rating
-                </label>
-                <div className="flex items-center gap-1.5">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setRating(star)}
-                      className="p-1"
-                      aria-label={`Rate ${star} stars`}
-                    >
+            {isOwner ? (
+              <div className="p-6 rounded-2xl google-card space-y-2 border border-amber-200/80 bg-amber-50/50">
+                <p className="text-sm font-semibold text-[#202124]">
+                  App Owner Restriction
+                </p>
+                <p className="text-xs text-[#5F6368] leading-relaxed">
+                  As the owner of <strong>{product.name}</strong>, you cannot submit reviews or vote on review helpfulness for your own app.
+                </p>
+              </div>
+            ) : existingUserReview ? (
+              <div className="p-6 rounded-2xl google-card space-y-3 border border-[#1D4ED8]/20 bg-[#EEF2FF]/40">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-[#202124]">
+                    Review Already Submitted
+                  </span>
+                  <div className="flex items-center gap-0.5">
+                    {Array.from({ length: 5 }).map((_, i) => (
                       <Star
-                        className={`w-6 h-6 transition-colors ${
-                          star <= rating
+                        key={i}
+                        className={`w-3.5 h-3.5 ${
+                          i < existingUserReview.rating
                             ? "fill-[#FBBC04] text-[#FBBC04]"
                             : "text-[#DADCE0]"
                         }`}
                       />
-                    </button>
-                  ))}
+                    ))}
+                  </div>
+                </div>
+                <p className="text-xs text-[#5F6368]">
+                  Each account can submit a maximum of one review per app.
+                </p>
+                <div className="p-3.5 rounded-xl bg-white border border-[#E8EAED] space-y-1">
+                  <p className="text-xs font-semibold text-[#202124]">
+                    {existingUserReview.title}
+                  </p>
+                  <p className="text-xs text-[#3C4043] leading-relaxed">
+                    {existingUserReview.body}
+                  </p>
                 </div>
               </div>
-              <div>
-                <label className="text-xs font-semibold text-[#5F6368] block mb-1.5">
-                  Headline
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={reviewTitle}
-                  onChange={(e) => setReviewTitle(e.target.value)}
-                  placeholder="Summarize your verdict..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] placeholder:text-[#80868B] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-[#5F6368] block mb-1.5">
-                  Detailed Review
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  value={reviewBody}
-                  onChange={(e) => setReviewBody(e.target.value)}
-                  placeholder="What stands out? Performance, UX, pricing, reliability..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] placeholder:text-[#80868B] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full py-2.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-colors"
+            ) : (
+              <form
+                onSubmit={handleReviewSubmit}
+                className="p-5 rounded-2xl google-card space-y-4"
               >
-                Publish Review
-              </button>
-            </form>
+                <div>
+                  <label className="text-xs font-semibold text-[#5F6368] block mb-2">
+                    Rating
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRating(star)}
+                        className="p-1"
+                        aria-label={`Rate ${star} stars`}
+                      >
+                        <Star
+                          className={`w-6 h-6 transition-colors ${
+                            star <= rating
+                              ? "fill-[#FBBC04] text-[#FBBC04]"
+                              : "text-[#DADCE0]"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-[#5F6368] block mb-1.5">
+                    Headline
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={reviewTitle}
+                    onChange={(e) => setReviewTitle(e.target.value)}
+                    placeholder="Summarize your verdict..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] placeholder:text-[#80868B] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-[#5F6368] block mb-1.5">
+                    Detailed Review
+                  </label>
+                  <textarea
+                    rows={4}
+                    required
+                    value={reviewBody}
+                    onChange={(e) => setReviewBody(e.target.value)}
+                    placeholder="What stands out? Performance, UX, pricing, reliability..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] placeholder:text-[#80868B] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-colors"
+                >
+                  Publish Review
+                </button>
+              </form>
+            )}
           </div>
 
           <div className="lg:col-span-7 space-y-4">
@@ -373,44 +428,89 @@ export default function ProductProfilePage() {
                 Be the first to publish a review for {product.name}.
               </div>
             ) : (
-              productReviews.map((rev) => (
-                <div
-                  key={rev.id}
-                  className="p-5 rounded-2xl google-card space-y-2.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-[#202124]">
-                        {rev.authorName}
-                      </span>
-                      {rev.authorVerified && (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                      )}
-                      <span className="text-xs text-[#5F6368]">
-                        @{rev.authorUsername}
-                      </span>
+              productReviews.map((rev) => {
+                const userVote = reviewVotes[rev.id];
+                const notHelpfulCount = rev.notHelpfulCount ?? 0;
+                return (
+                  <div
+                    key={rev.id}
+                    className="p-5 rounded-2xl google-card space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-[#202124]">
+                          {rev.authorName}
+                        </span>
+                        {rev.authorVerified && (
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                        )}
+                        <span className="text-xs text-[#5F6368]">
+                          @{rev.authorUsername}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-3.5 h-3.5 ${
+                              i < rev.rating
+                                ? "fill-[#FBBC04] text-[#FBBC04]"
+                                : "text-[#DADCE0]"
+                            }`}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-0.5">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-3.5 h-3.5 ${
-                            i < rev.rating
-                              ? "fill-[#FBBC04] text-[#FBBC04]"
-                              : "text-[#DADCE0]"
-                          }`}
-                        />
-                      ))}
+                    <h3 className="text-sm font-semibold text-[#202124]">{rev.title}</h3>
+                    <p className="text-sm text-[#3C4043] leading-relaxed">{rev.body}</p>
+                    <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                      <span className="text-xs text-[#5F6368] font-semibold">
+                        Was this review helpful?
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isOwner}
+                        onClick={() => voteReviewHelpful(rev.id, "helpful")}
+                        title={
+                          isOwner
+                            ? "App owners cannot vote on reviews for their own app"
+                            : "Mark as helpful"
+                        }
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold transition-colors ${
+                          isOwner
+                            ? "opacity-50 cursor-not-allowed bg-[#F8F9FA] border-[#E8EAED] text-[#5F6368]"
+                            : userVote === "helpful"
+                            ? "bg-[#EEF2FF] border-[#1D4ED8]/40 text-[#1D4ED8]"
+                            : "bg-white border-[#DADCE0] text-[#3C4043] hover:bg-[#F8F9FA]"
+                        }`}
+                      >
+                        <ThumbsUp className="w-3.5 h-3.5" />
+                        <span>Helpful ({rev.helpfulCount})</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isOwner}
+                        onClick={() => voteReviewHelpful(rev.id, "not_helpful")}
+                        title={
+                          isOwner
+                            ? "App owners cannot vote on reviews for their own app"
+                            : "Mark as not helpful"
+                        }
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold transition-colors ${
+                          isOwner
+                            ? "opacity-50 cursor-not-allowed bg-[#F8F9FA] border-[#E8EAED] text-[#5F6368]"
+                            : userVote === "not_helpful"
+                            ? "bg-rose-50 border-rose-300 text-rose-700"
+                            : "bg-white border-[#DADCE0] text-[#3C4043] hover:bg-[#F8F9FA]"
+                        }`}
+                      >
+                        <ThumbsDown className="w-3.5 h-3.5" />
+                        <span>Not Helpful ({notHelpfulCount})</span>
+                      </button>
                     </div>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#202124]">{rev.title}</h3>
-                  <p className="text-sm text-[#3C4043] leading-relaxed">{rev.body}</p>
-                  <div className="pt-2 flex items-center gap-2 text-xs text-[#5F6368]">
-                    <ThumbsUp className="w-3.5 h-3.5" />
-                    <span>{rev.helpfulCount} found this helpful</span>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </section>

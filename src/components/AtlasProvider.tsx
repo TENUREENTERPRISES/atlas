@@ -34,6 +34,7 @@ interface AtlasContextValue {
   likedVideoIds: string[];
   savedProductIds: string[];
   followedProfileIds: string[];
+  reviewVotes: Record<string, "helpful" | "not_helpful">;
   toastMessage: string | null;
   theatreTheme: "dark" | "light";
   toggleTheatreTheme: () => void;
@@ -52,6 +53,7 @@ interface AtlasContextValue {
   toggleFollow: (profileId: string) => void;
   addComment: (videoId: string, body: string) => void;
   addReview: (productId: string, rating: number, title: string, body: string) => void;
+  voteReviewHelpful: (reviewId: string, vote: "helpful" | "not_helpful") => void;
   submitProduct: (data: {
     name: string;
     tagline: string;
@@ -117,6 +119,9 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     "prof-2",
     "prof-4",
   ]);
+  const [reviewVotes, setReviewVotes] = useState<
+    Record<string, "helpful" | "not_helpful">
+  >({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [theatreTheme, setTheatreTheme] = useState<"dark" | "light">("dark");
   const isSupabaseLive = isSupabaseConfigured();
@@ -149,6 +154,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         if (parsed.likedVideoIds) setLikedVideoIds(parsed.likedVideoIds);
         if (parsed.savedProductIds) setSavedProductIds(parsed.savedProductIds);
         if (parsed.followedProfileIds) setFollowedProfileIds(parsed.followedProfileIds);
+        if (parsed.reviewVotes) setReviewVotes(parsed.reviewVotes);
         if (parsed.currentUser !== undefined) setCurrentUser(parsed.currentUser);
       }
       const savedTheme = localStorage.getItem("atlas_theatre_theme");
@@ -191,6 +197,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       likedVideoIds?: string[];
       savedProductIds?: string[];
       followedProfileIds?: string[];
+      reviewVotes?: Record<string, "helpful" | "not_helpful">;
       currentUser?: Profile | null;
     }) => {
       try {
@@ -198,6 +205,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
           likedVideoIds,
           savedProductIds,
           followedProfileIds,
+          reviewVotes,
           currentUser,
           ...next,
         };
@@ -206,7 +214,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         // ignore
       }
     },
-    [likedVideoIds, savedProductIds, followedProfileIds, currentUser]
+    [likedVideoIds, savedProductIds, followedProfileIds, reviewVotes, currentUser]
   );
 
   const signInDemo = (role: "user" | "developer" | "admin" = "user") => {
@@ -372,6 +380,22 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     body: string
   ) => {
     const author = currentUser || SEED_PROFILES[6];
+    const targetProduct = products.find((p) => p.id === productId);
+    if (
+      targetProduct &&
+      (author.id === targetProduct.developerId ||
+        author.username === targetProduct.developerUsername)
+    ) {
+      showToast("App owners cannot review their own app");
+      return;
+    }
+    const alreadyReviewed = reviews.some(
+      (r) => r.productId === productId && r.userId === author.id
+    );
+    if (alreadyReviewed) {
+      showToast("You can only submit one review per app");
+      return;
+    }
     const newReview: Review = {
       id: `rev-${Date.now()}`,
       productId,
@@ -382,7 +406,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       rating,
       title: title.trim(),
       body: body.trim(),
-      helpfulCount: 1,
+      helpfulCount: 0,
+      notHelpfulCount: 0,
       createdAt: new Date().toISOString(),
     };
     setReviews((prev) => [newReview, ...prev]);
@@ -399,6 +424,58 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       })
     );
     showToast("Review published to PLAZZA");
+  };
+
+  const voteReviewHelpful = (
+    reviewId: string,
+    vote: "helpful" | "not_helpful"
+  ) => {
+    const voter = currentUser || SEED_PROFILES[6];
+    const targetReview = reviews.find((r) => r.id === reviewId);
+    if (!targetReview) return;
+    const targetProduct = products.find(
+      (p) => p.id === targetReview.productId
+    );
+    if (
+      targetProduct &&
+      (voter.id === targetProduct.developerId ||
+        voter.username === targetProduct.developerUsername)
+    ) {
+      showToast("App owners cannot vote on reviews for their own app");
+      return;
+    }
+
+    const prevVote = reviewVotes[reviewId];
+    const nextVotes = { ...reviewVotes };
+    if (prevVote === vote) {
+      delete nextVotes[reviewId];
+    } else {
+      nextVotes[reviewId] = vote;
+    }
+    setReviewVotes(nextVotes);
+    persist({ reviewVotes: nextVotes });
+
+    setReviews((prev) =>
+      prev.map((r) => {
+        if (r.id !== reviewId) return r;
+        let helpful = r.helpfulCount;
+        let notHelpful = r.notHelpfulCount ?? 0;
+
+        if (prevVote === "helpful") helpful = Math.max(0, helpful - 1);
+        if (prevVote === "not_helpful") notHelpful = Math.max(0, notHelpful - 1);
+
+        if (prevVote !== vote) {
+          if (vote === "helpful") helpful += 1;
+          if (vote === "not_helpful") notHelpful += 1;
+        }
+
+        return {
+          ...r,
+          helpfulCount: helpful,
+          notHelpfulCount: notHelpful,
+        };
+      })
+    );
   };
 
   const submitProduct: AtlasContextValue["submitProduct"] = (data) => {
@@ -571,6 +648,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         likedVideoIds,
         savedProductIds,
         followedProfileIds,
+        reviewVotes,
         toastMessage,
         theatreTheme,
         toggleTheatreTheme,
@@ -584,6 +662,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         toggleFollow,
         addComment,
         addReview,
+        voteReviewHelpful,
         submitProduct,
         moderateProduct,
         createCampaign,
