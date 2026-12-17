@@ -15,10 +15,12 @@ import {
   ChevronUp,
   LogIn,
   BookOpen,
+  Zap,
 } from "lucide-react";
 import { useAtlas } from "./AtlasProvider";
 import { AtlasLogo } from "./AtlasLogo";
 import { VideoFeed } from "./VideoFeed";
+import TrendingPage from "@/app/trending/page";
 import RankingsPage from "@/app/rankings/page";
 import LaunchpadPage from "@/app/launchpad/page";
 import SubmitProductPage from "@/app/submit/page";
@@ -27,6 +29,7 @@ import RaisePage from "@/app/raise/page";
 
 const ISLAND_NAV = [
   { href: "/theatre", desktopHref: "/theatre", label: "Theatre", mobileLabel: "Theatre", icon: Video },
+  { href: "/trending", desktopHref: "/trending", label: "Trending", mobileLabel: "Trending", icon: Zap },
   { href: "/rankings", desktopHref: "/rankings", label: "Rankings", mobileLabel: "Rankings", icon: Trophy },
   { href: "/magazines", desktopHref: "/magazines", label: "Magazines", mobileLabel: "Magazines", icon: BookOpen },
   { href: "/submit", desktopHref: "/submit", label: "Submit", mobileLabel: "Submit", icon: Plus, isCircle: true },
@@ -221,56 +224,67 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <VideoFeed isActive={mobileTabIdx === 0} />
             </div>
 
-            {/* Panel 1: Rankings */}
+            {/* Panel 1: Trending */}
             <div
               ref={(el) => {
                 panelRefs.current[1] = el;
               }}
               data-panel-index={1}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F5F7FC] [contain:layout_paint]"
             >
-              <RankingsPage />
+              <TrendingPage />
             </div>
 
-            {/* Panel 2: Magazines */}
+            {/* Panel 2: Rankings */}
             <div
               ref={(el) => {
                 panelRefs.current[2] = el;
               }}
               data-panel-index={2}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F4F7FC] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
             >
-              <MagazinesPage />
+              <RankingsPage />
             </div>
 
-            {/* Panel 3: Submit */}
+            {/* Panel 3: Magazines */}
             <div
               ref={(el) => {
                 panelRefs.current[3] = el;
               }}
               data-panel-index={3}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F4F7FC] [contain:layout_paint]"
             >
-              <SubmitProductPage />
+              <MagazinesPage />
             </div>
 
-            {/* Panel 4: Launchpad */}
+            {/* Panel 4: Submit */}
             <div
               ref={(el) => {
                 panelRefs.current[4] = el;
               }}
               data-panel-index={4}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
             >
-              <LaunchpadPage />
+              <SubmitProductPage />
             </div>
 
-            {/* Panel 5: Raise */}
+            {/* Panel 5: Launchpad */}
             <div
               ref={(el) => {
                 panelRefs.current[5] = el;
               }}
               data-panel-index={5}
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC]"
+            >
+              <LaunchpadPage />
+            </div>
+
+            {/* Panel 6: Raise */}
+            <div
+              ref={(el) => {
+                panelRefs.current[6] = el;
+              }}
+              data-panel-index={6}
               className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
             >
               <RaisePage />
