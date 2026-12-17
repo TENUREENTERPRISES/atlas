@@ -317,7 +317,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {pathname !== "/" && (
         <nav
           aria-label="Mobile Bottom Navigation"
-          className={`md:hidden fixed bottom-0 inset-x-0 z-50 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] opacity-100 border-t grid grid-cols-7 place-items-center transition-colors touch-none ${
+          className={`md:hidden fixed bottom-0 inset-x-0 z-50 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] opacity-100 border-t grid grid-cols-8 place-items-center transition-colors touch-none ${
             isFeedDark
               ? "bg-[#060608] border-white/[0.1]"
               : "bg-white border-[#E8EAED] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
@@ -328,13 +328,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           const activeSlot = isMainTabRoute
             ? mobileTabIdx
             : pathname.startsWith("/profile") || pathname.startsWith("/auth")
-            ? 6
+            ? 7
             : -1;
-          if (activeSlot === -1 || activeSlot === 3) return null;
+          if (activeSlot === -1 || activeSlot === 4) return null;
           return (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-0 h-14 grid grid-cols-7"
+              className="pointer-events-none absolute top-0 inset-x-0 h-14 grid grid-cols-8"
             >
               <div
                 className="h-full flex flex-col items-center justify-between py-1 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform"
