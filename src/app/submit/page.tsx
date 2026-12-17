@@ -13,7 +13,6 @@ import {
   Trophy,
   Rocket,
   Play,
-  ArrowRight,
   ArrowUpRight,
   Star,
   ShieldCheck,
@@ -264,6 +263,125 @@ export default function CampaignCreatorPage() {
     (isWebsite
       ? "Your website description appears here."
       : "Your app description appears here.");
+
+  const liveMagazineDesign = useMemo<MagazineDesign>(() => {
+    if (savedMagazineDesign) return savedMagazineDesign;
+    const titleText = productName.trim() || "AppFinder";
+    const ctaLabel =
+      ctaText.trim() && ctaText.trim() !== "Open App"
+        ? ctaText.trim()
+        : `Explore ${titleText}`;
+    const bgGradient =
+      cardTheme === "violet"
+        ? "linear-gradient(135deg, #190B33 0%, #3B0764 52%, #6D28D9 100%)"
+        : cardTheme === "emerald"
+        ? "linear-gradient(135deg, #032118 0%, #064E3B 52%, #047857 100%)"
+        : cardTheme === "obsidian"
+        ? "linear-gradient(135deg, #111827 0%, #1F2937 52%, #374151 100%)"
+        : "linear-gradient(135deg, #0B1220 0%, #13294B 52%, #1D4ED8 100%)";
+
+    return {
+      id: "preview-magazine",
+      authorName: developerName.trim() || "PLAZZA Builder",
+      title: titleText,
+      subtitle: displayHook,
+      category,
+      productType: productKind ?? "app",
+      websiteUrl: websiteUrl.trim() || iosStoreUrl.trim() || "https://plazza.app",
+      background: { type: "gradient", value: bgGradient },
+      elements: [
+        {
+          id: "el-badge",
+          kind: "shape",
+          shapeType: "pill",
+          x: 48,
+          y: 20,
+          width: 132,
+          height: 26,
+          rotation: 0,
+          zIndex: 1,
+          fillColor: "rgba(255,255,255,0.14)",
+          borderColor: "rgba(255,255,255,0.28)",
+          borderWidth: 1,
+        },
+        {
+          id: "el-title",
+          kind: "text",
+          text: titleText,
+          x: 48,
+          y: 56,
+          width: 440,
+          height: 52,
+          rotation: 0,
+          zIndex: 2,
+          fontSize: 38,
+          fontWeight: "extrabold",
+          color: "#FFFFFF",
+          align: "left",
+        },
+        {
+          id: "el-sub",
+          kind: "text",
+          text: displayHook,
+          x: 48,
+          y: 114,
+          width: 430,
+          height: 56,
+          rotation: 0,
+          zIndex: 3,
+          fontSize: 15,
+          fontWeight: "semibold",
+          color: "#CBD5E1",
+          align: "left",
+        },
+        {
+          id: "el-cta",
+          kind: "button",
+          text: ctaLabel,
+          href: websiteUrl.trim() || iosStoreUrl.trim() || "https://plazza.app",
+          x: 48,
+          y: 180,
+          width: 190,
+          height: 40,
+          rotation: 0,
+          zIndex: 4,
+          bgColor: "#FFFFFF",
+          textColor: "#0F172A",
+          borderRadius: 999,
+          fontSize: 13,
+          fontWeight: "bold",
+        },
+        {
+          id: "el-card",
+          kind: "shape",
+          shapeType: "rounded",
+          x: 520,
+          y: 20,
+          width: 392,
+          height: 200,
+          rotation: 0,
+          zIndex: 1,
+          fillColor: "rgba(255,255,255,0.1)",
+          borderColor: "rgba(255,255,255,0.22)",
+          borderWidth: 1,
+        },
+      ],
+      status: "published",
+      createdAt: "",
+      updatedAt: "",
+    };
+  }, [
+    savedMagazineDesign,
+    productName,
+    ctaText,
+    cardTheme,
+    developerName,
+    displayHook,
+    category,
+    productKind,
+    websiteUrl,
+    iosStoreUrl,
+  ]);
 
   const handleLaunch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1041,17 +1159,6 @@ export default function CampaignCreatorPage() {
                 )}
               </div>
 
-              {/* Carry On CTA */}
-              <div className="pt-3 border-t border-[#E2E8F0] flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => scrollToStage(2)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
-                >
-                  <span>Carry On to Subscription</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
             </div>
 
             {/* Right: Live Preview Panel */}
@@ -1201,98 +1308,8 @@ export default function CampaignCreatorPage() {
                   </div>
                 </div>
               ) : (
-                <div
-                  className={`w-full rounded-[24px] overflow-hidden relative text-white p-5 shadow-xl space-y-4 transition-all duration-300 ${
-                    cardTheme === "violet"
-                      ? "bg-gradient-to-br from-[#190B33] via-[#3B0764] to-[#6D28D9]"
-                      : cardTheme === "emerald"
-                      ? "bg-gradient-to-br from-[#032118] via-[#064E3B] to-[#047857]"
-                      : cardTheme === "obsidian"
-                      ? "bg-gradient-to-br from-[#111827] via-[#1F2937] to-[#374151]"
-                      : "bg-gradient-to-br from-[#071124] via-[#0E2447] to-[#1D4ED8]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 min-h-[24px]">
-                      {showPricingBadge && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold">
-                          {pricing}
-                        </span>
-                      )}
-                      {showCategoryBadge && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-xs">
-                          {category}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-xs text-sky-200">
-                      {isWebsite
-                        ? displayUrl
-                        : `v${versionNumber || "1.0.0"} · ${appSize || "45 MB"}`}
-                    </span>
-                  </div>
-
-                  <div className="rounded-2xl overflow-hidden bg-black/30 border border-white/15 flex items-center justify-center relative">
-                    {savedMagazineDesign ? (
-                      <div className="w-full">
-                        <MagazineCanvasRenderer
-                          design={savedMagazineDesign}
-                          interactive
-                        />
-                      </div>
-                    ) : bannerUrl ? (
-                      <img
-                        src={bannerUrl}
-                        alt={productName}
-                        className="w-full h-36 object-cover"
-                      />
-                    ) : videoUrl ? (
-                      <video
-                        src={videoUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-36 object-cover"
-                      />
-                    ) : (
-                      <div className="h-36 flex flex-col items-center justify-center text-center px-4">
-                        <div className="text-sm font-bold text-white/90">
-                          {productName || "AppFinder"}
-                        </div>
-                        <div className="text-xs text-sky-200 mt-1">
-                          16:9 Magazine Showcase Banner
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-lg font-extrabold truncate">
-                        {productName || "AppFinder"}
-                      </h3>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold">
-                        <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]" />
-                        4.9
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-200 line-clamp-2">
-                      {displayHook}
-                    </p>
-                    <div className="pt-1 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewModalOpen(true)}
-                        style={{ color: accentColor }}
-                        className="px-4 py-1.5 rounded-full bg-white hover:bg-slate-100 active:scale-[0.98] text-xs font-bold transition-all duration-200 cursor-pointer shadow-sm"
-                      >
-                        {ctaText === "Open App"
-                          ? `Explore ${productName || "App"} ↗`
-                          : `${ctaText} ↗`}
-                      </button>
-                    </div>
-                  </div>
+                <div className="w-full rounded-[24px] overflow-hidden shadow-[0_20px_50px_-14px_rgba(15,23,42,0.45)]">
+                  <MagazineCanvasRenderer design={liveMagazineDesign} interactive />
                 </div>
               )}
 
@@ -1956,70 +1973,10 @@ export default function CampaignCreatorPage() {
               </div>
             )}
 
-            {/* 2. Magazine Card Preview */}
+            {/* 2. Magazine Card Preview (Exact Published 4:1 Spread) */}
             {previewModalView === "magazine" && (
-              <div className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-[#FAFBFD]">
-                <div className="relative bg-[#0B1426] flex items-center justify-center overflow-hidden">
-                  {savedMagazineDesign ? (
-                    <div className="w-full">
-                      <MagazineCanvasRenderer
-                        design={savedMagazineDesign}
-                        interactive
-                      />
-                    </div>
-                  ) : bannerUrl ? (
-                    <img
-                      src={bannerUrl}
-                      alt={productName || "AppFinder"}
-                      className="w-full h-56 object-cover"
-                    />
-                  ) : videoUrl ? (
-                    <video
-                      src={videoUrl}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      controls
-                      className="w-full h-56 object-cover"
-                    />
-                  ) : (
-                    <div
-                      className="w-full h-56 flex flex-col items-center justify-center text-white p-6"
-                      style={{
-                        background: `linear-gradient(135deg, #0B1426 0%, ${accentColor} 100%)`,
-                      }}
-                    >
-                      <BookOpen className="w-8 h-8 mb-2 opacity-90" />
-                      <span className="text-xs font-semibold opacity-85">
-                        PLAZZA Magazine Feature Cover
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="p-5 space-y-3 bg-white">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#1D4ED8] text-xs font-semibold">
-                      {category} · {pricing}
-                    </span>
-                    <span className="text-xs font-semibold text-[#64748B]">
-                      {displayUrl}
-                    </span>
-                  </div>
-                  <h4 className="text-lg font-extrabold text-[#0B1426]">
-                    {productName || "AppFinder"}
-                  </h4>
-                  <p className="text-xs text-[#475569] leading-relaxed">
-                    {description || tagline || "Your full app description will appear here."}
-                  </p>
-                  <span
-                    style={{ backgroundColor: accentColor }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-xs font-semibold"
-                  >
-                    <span>{ctaText || "Open App"}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
+              <div className="w-full rounded-[24px] overflow-hidden shadow-[0_20px_50px_-14px_rgba(15,23,42,0.45)]">
+                <MagazineCanvasRenderer design={liveMagazineDesign} interactive />
               </div>
             )}
 
