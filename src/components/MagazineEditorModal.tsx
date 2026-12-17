@@ -440,26 +440,22 @@ export function MagazineEditorModal({
   );
 
   const handleUndo = useCallback(() => {
-    setHistory((h) => {
-      if (h.length === 0) return h;
-      const previous = h[h.length - 1];
-      setFuture((f) => [designRef.current, ...f]);
-      setDesign(previous);
-      setSelectedId(null);
-      return h.slice(0, -1);
-    });
-  }, []);
+    if (history.length === 0) return;
+    const previous = history[history.length - 1];
+    setFuture((f) => [designRef.current, ...f]);
+    setDesign(previous);
+    setHistory((h) => h.slice(0, -1));
+    setSelectedId(null);
+  }, [history]);
 
   const handleRedo = useCallback(() => {
-    setFuture((f) => {
-      if (f.length === 0) return f;
-      const next = f[0];
-      setHistory((h) => [...h, designRef.current]);
-      setDesign(next);
-      setSelectedId(null);
-      return f.slice(1);
-    });
-  }, []);
+    if (future.length === 0) return;
+    const next = future[0];
+    setHistory((h) => [...h, designRef.current]);
+    setDesign(next);
+    setFuture((f) => f.slice(1));
+    setSelectedId(null);
+  }, [future]);
 
   const selectedElement =
     design.elements.find((el) => el.id === selectedId) || null;

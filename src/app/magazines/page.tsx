@@ -447,6 +447,9 @@ export default function MagazinesPage() {
                     <Sparkles className="w-3 h-3 text-sky-300" />
                     <span>Custom Magazine</span>
                   </span>
+                  <span className="text-sm font-extrabold text-white">
+                    {design.title}
+                  </span>
                   <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/90">
                     {design.category}
                   </span>
