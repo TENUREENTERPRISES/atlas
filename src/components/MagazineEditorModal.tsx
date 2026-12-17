@@ -41,7 +41,7 @@ import { useAtlas } from "@/components/AtlasProvider";
 import { createClient } from "@/lib/supabase/client";
 
 export const CANVAS_W = 960;
-export const CANVAS_H = 320;
+export const CANVAS_H = 240;
 
 const PRESET_BACKGROUNDS: {
   id: string;
@@ -132,9 +132,9 @@ function createStarterDesign(
         kind: "shape",
         shapeType: "pill",
         x: 48,
-        y: 26,
-        width: 140,
-        height: 30,
+        y: 20,
+        width: 132,
+        height: 26,
         rotation: 0,
         zIndex: 1,
         fillColor: "rgba(255,255,255,0.14)",
@@ -146,12 +146,12 @@ function createStarterDesign(
         kind: "text",
         text: titleText,
         x: 48,
-        y: 72,
+        y: 56,
         width: 440,
-        height: 64,
+        height: 52,
         rotation: 0,
         zIndex: 2,
-        fontSize: 44,
+        fontSize: 38,
         fontWeight: "extrabold",
         color: "#FFFFFF",
         align: "left",
@@ -161,12 +161,12 @@ function createStarterDesign(
         kind: "text",
         text: subText,
         x: 48,
-        y: 146,
+        y: 114,
         width: 430,
-        height: 70,
+        height: 56,
         rotation: 0,
         zIndex: 3,
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: "semibold",
         color: "#CBD5E1",
         align: "left",
@@ -177,15 +177,15 @@ function createStarterDesign(
         text: ctaLabel,
         href: seed?.websiteUrl?.trim() || "https://plazza.app",
         x: 48,
-        y: 234,
-        width: 200,
-        height: 44,
+        y: 180,
+        width: 190,
+        height: 40,
         rotation: 0,
         zIndex: 4,
         bgColor: "#FFFFFF",
         textColor: "#0F172A",
         borderRadius: 999,
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: "bold",
       },
       {
@@ -193,9 +193,9 @@ function createStarterDesign(
         kind: "shape",
         shapeType: "rounded",
         x: 520,
-        y: 28,
+        y: 20,
         width: 392,
-        height: 264,
+        height: 200,
         rotation: 0,
         zIndex: 1,
         fillColor: "rgba(255,255,255,0.1)",
@@ -244,7 +244,7 @@ export function MagazineCanvasRenderer({
   return (
     <div
       ref={containerRef}
-      className="relative w-full aspect-[3/1] overflow-hidden select-none"
+      className="relative w-full aspect-[4/1] overflow-hidden select-none"
       style={bgStyle}
     >
       <div
@@ -2149,7 +2149,7 @@ export function MagazineEditorModal({
                 setSelectedId(null);
                 setEditingTextId(null);
               }}
-              className="relative w-full aspect-[3/1] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner select-none"
+              className="relative w-full aspect-[4/1] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner select-none"
             >
               <div
                 data-magazine-canvas="true"
