@@ -435,214 +435,37 @@ export default function MagazinesPage() {
 
         {/* Stacked Full-Width Magazine Spreads */}
         <div className="mt-5 space-y-6">
-          {/* Published Custom Canvas Magazines */}
+          {/* Published Custom Canvas Magazines — Full-Width Customizable Spread */}
           {publishedDesigns.map((design) => (
             <section
               key={design.id}
-              className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-br from-[#0B1220] via-[#13294B] to-[#1D4ED8] text-white p-4 sm:p-6 lg:p-8 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.45)]"
+              className="relative group overflow-hidden rounded-[24px] sm:rounded-[28px] shadow-[0_24px_60px_-16px_rgba(15,23,42,0.45)]"
             >
-              {/* Luminous Planetary Halo Behind Center Mockup */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/4 -translate-y-1/2 w-[520px] h-[520px] rounded-full blur-3xl opacity-75"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, transparent 68%)",
-                }}
-              />
-              {/* Subtle Dark Planetary Ground Horizon */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent"
-              />
+              <MagazineCanvasRenderer design={design} interactive />
 
-              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.05fr_1.15fr_0.55fr] gap-3.5 sm:gap-5 lg:gap-7 items-center">
-                {/* LEFT COLUMN: Identity, Metrics & CTAs */}
-                <div className="space-y-2.5 sm:space-y-4 lg:space-y-5">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-xs font-semibold text-white">
-                      <Sparkles className="w-3 h-3 text-sky-300" />
-                      <span>Custom Magazine</span>
-                    </span>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/90">
-                      {design.category}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-white/20 shadow-xl flex items-center justify-center shrink-0">
-                      <span className="font-serif font-black text-3xl sm:text-4xl text-[#0F172A] leading-none">
-                        {(design.title || "M").slice(0, 1).toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-none truncate">
-                        {design.title}
-                      </h2>
-                      <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-white/85 leading-snug max-w-sm line-clamp-2 sm:line-clamp-none">
-                        {design.subtitle || "Designed in PLAZZA Magazine Studio"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-3 pt-1">
-                    <div className="flex items-center gap-2">
-                      <Star className="w-5 h-5 fill-[#FACC15] text-[#FACC15] shrink-0" />
-                      <div>
-                        <div className="text-sm sm:text-base font-bold leading-none">
-                          5.0
-                        </div>
-                        <div className="text-xs text-white/70 mt-0.5 truncate">
-                          (Featured)
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Eye className="w-5 h-5 text-white/85 shrink-0" />
-                      <div>
-                        <div className="text-sm sm:text-base font-bold leading-none">
-                          {(design.viewsCount ?? 120).toLocaleString()}
-                        </div>
-                        <div className="text-xs text-white/70 mt-0.5">
-                          Views
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Users className="w-5 h-5 text-white/85 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="text-sm sm:text-base font-bold leading-none truncate">
-                          {design.authorName || "Builder"}
-                        </div>
-                        <div className="text-xs text-white/70 mt-0.5 truncate">
-                          {design.productType}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-0.5 sm:pt-1">
-                    {design.websiteUrl && (
-                      <a
-                        href={design.websiteUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white hover:bg-white/90 text-[#0F172A] text-xs sm:text-sm font-bold shadow-lg transition-colors"
-                      >
-                        <span>Explore {design.title}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      </a>
-                    )}
-                    {(!design.userId || design.userId === currentUser?.id) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingDesign(design);
-                          setEditorOpen(true);
-                        }}
-                        className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        <span>Edit Design</span>
-                      </button>
-                    )}
-                  </div>
+              {(!design.userId || design.userId === currentUser?.id) && (
+                <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-2 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingDesign(design);
+                      setEditorOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-lg transition-colors cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Edit Magazine</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteMagazineDesign(design.id)}
+                    aria-label="Delete magazine"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/65 hover:bg-rose-600/90 backdrop-blur-md border border-white/20 text-white shadow-lg transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-
-                {/* CENTER COLUMN: Exact Same Size Laptop Frame Rendering Custom Canvas */}
-                <div className="relative flex items-center justify-center py-2 lg:py-0">
-                  <div className="w-full max-w-[440px] rounded-2xl bg-gradient-to-br from-[#0B1426] via-[#112240] to-[#1E3A8A] border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden">
-                    <div className="px-3.5 py-2 border-b border-white/10 flex items-center justify-between bg-black/25">
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-rose-400/80" />
-                        <span className="w-2 h-2 rounded-full bg-amber-400/80" />
-                        <span className="w-2 h-2 rounded-full bg-emerald-400/80" />
-                      </div>
-                      <span className="text-xs font-semibold text-white/75 truncate">
-                        {design.title}
-                      </span>
-                      <span className="w-8" />
-                    </div>
-                    <div className="w-full">
-                      <MagazineCanvasRenderer design={design} interactive />
-                    </div>
-                  </div>
-                </div>
-
-                {/* RIGHT COLUMN: Editor's Choice + Growth + Engagement + Platforms */}
-                <div className="grid grid-cols-2 lg:flex lg:flex-col gap-2.5 lg:gap-3">
-                  <div className="hidden lg:flex items-center justify-center gap-2 py-1 text-center">
-                    <Award className="w-5 h-5 text-white/90" />
-                    <div>
-                      <div className="text-xs font-bold tracking-wide text-white">
-                        Editor&apos;s Choice
-                      </div>
-                      <div className="text-xs font-mono tracking-[0.2em] uppercase text-white/70">
-                        PLAZZA
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl bg-white/8 border border-white/15 px-4 py-3 flex items-center justify-between gap-2">
-                    <div>
-                      <div className="text-xl font-extrabold text-[#4ADE80] leading-none">
-                        +100%
-                      </div>
-                      <div className="text-xs text-white/75 mt-1">
-                        Growth (30d)
-                      </div>
-                    </div>
-                    <svg
-                      viewBox="0 0 56 24"
-                      className="w-14 h-6 shrink-0"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M2,20 C12,18 20,12 30,13 C39,14 46,7 54,3"
-                        fill="none"
-                        stroke="#38BDF8"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </div>
-
-                  <div className="rounded-2xl bg-white/8 border border-white/15 px-4 py-3 space-y-2 text-xs">
-                    <div className="flex items-center gap-2.5 text-white/90">
-                      <Eye className="w-3.5 h-3.5 text-white/70 shrink-0" />
-                      <span className="font-semibold">
-                        {(design.viewsCount ?? 120).toLocaleString()} views
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5 text-white/90">
-                      <MousePointerClick className="w-3.5 h-3.5 text-white/70 shrink-0" />
-                      <span className="font-semibold">
-                        {(design.likesCount ?? 12).toLocaleString()} clicks
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5 text-white/90">
-                      <Bookmark className="w-3.5 h-3.5 text-white/70 shrink-0" />
-                      <span className="font-semibold">
-                        {(design.savesCount ?? 4).toLocaleString()} saves
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="hidden lg:block rounded-2xl bg-white/8 border border-white/15 px-4 py-3">
-                    <div className="text-xs text-white/70 mb-2">
-                      Available on
-                    </div>
-                    <div className="flex items-center justify-between text-white/90">
-                      <span className="text-xs font-bold"></span>
-                      <Monitor className="w-3.5 h-3.5" />
-                      <Globe className="w-3.5 h-3.5" />
-                      <Smartphone className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                </div>
-              </div>
+              )}
             </section>
           ))}
 
