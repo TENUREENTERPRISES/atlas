@@ -258,12 +258,16 @@ export default function MagazinesPage() {
 
   const allSpreads = useMemo<DisplaySpread[]>(() => {
     const staticSlugs = new Set(MAGAZINE_SPREADS.map((s) => s.slug));
+    const publishedTitles = new Set(
+      publishedDesigns.map((d) => d.title.trim().toLowerCase())
+    );
     const seenSlugs = new Set<string>();
     const customMagazineProducts = products.filter((p) => {
       if (
         p.status !== "approved" ||
         staticSlugs.has(p.slug) ||
         seenSlugs.has(p.slug) ||
+        publishedTitles.has(p.name.trim().toLowerCase()) ||
         (p.adFormat !== "magazine" && p.adFormat !== "combined")
       ) {
         return false;
@@ -275,7 +279,7 @@ export default function MagazinesPage() {
       productToMagazineSpread(p, idx)
     );
     return [...dynamicSpreads, ...MAGAZINE_SPREADS];
-  }, [products]);
+  }, [products, publishedDesigns]);
 
   const filteredSpreads = useMemo(() => {
     let list = [...allSpreads];
@@ -610,6 +614,89 @@ export default function MagazinesPage() {
                         <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white" />
                         <span>Watch Demo</span>
                       </Link>
+                      {currentUser && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingDesign({
+                              id:
+                                typeof crypto !== "undefined" &&
+                                typeof crypto.randomUUID === "function"
+                                  ? crypto.randomUUID()
+                                  : `mag-${Date.now()}`,
+                              authorName:
+                                currentUser.displayName || "PLAZZA Builder",
+                              title: spread.name,
+                              subtitle: spread.tagline,
+                              category: spread.category,
+                              productType: spread.type,
+                              websiteUrl: `/product/${spread.slug}`,
+                              background: {
+                                type: "gradient",
+                                value:
+                                  "linear-gradient(135deg, #0B1220 0%, #13294B 52%, #1D4ED8 100%)",
+                              },
+                              elements: [
+                                {
+                                  id: "el-title",
+                                  kind: "text",
+                                  text: spread.name,
+                                  x: 56,
+                                  y: 110,
+                                  width: 460,
+                                  height: 76,
+                                  rotation: 0,
+                                  zIndex: 2,
+                                  fontSize: 52,
+                                  fontWeight: "extrabold",
+                                  color: "#FFFFFF",
+                                  align: "left",
+                                },
+                                {
+                                  id: "el-sub",
+                                  kind: "text",
+                                  text: spread.tagline,
+                                  x: 56,
+                                  y: 200,
+                                  width: 440,
+                                  height: 84,
+                                  rotation: 0,
+                                  zIndex: 3,
+                                  fontSize: 18,
+                                  fontWeight: "semibold",
+                                  color: "#CBD5E1",
+                                  align: "left",
+                                },
+                                {
+                                  id: "el-cta",
+                                  kind: "button",
+                                  text: `Explore ${spread.name}`,
+                                  href: `/product/${spread.slug}`,
+                                  x: 56,
+                                  y: 315,
+                                  width: 220,
+                                  height: 52,
+                                  rotation: 0,
+                                  zIndex: 4,
+                                  bgColor: "#FFFFFF",
+                                  textColor: "#0F172A",
+                                  borderRadius: 999,
+                                  fontSize: 15,
+                                  fontWeight: "bold",
+                                },
+                              ],
+                              status: "published",
+                              createdAt: new Date().toISOString(),
+                              updatedAt: new Date().toISOString(),
+                            });
+                            setEditorOpen(true);
+                          }}
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit Magazine</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 

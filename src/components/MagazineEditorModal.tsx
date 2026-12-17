@@ -87,9 +87,21 @@ const PRESET_BACKGROUNDS: {
   },
 ];
 
+export interface MagazineStarterSeed {
+  title?: string;
+  subtitle?: string;
+  category?: Category;
+  productType?: ProductType;
+  websiteUrl?: string;
+  ctaText?: string;
+  accentColor?: string;
+  imageUrl?: string | null;
+}
+
 function createStarterDesign(
   initial?: MagazineDesign | null,
-  authorName?: string
+  authorName?: string,
+  seed?: MagazineStarterSeed
 ): MagazineDesign {
   if (initial) return JSON.parse(JSON.stringify(initial)) as MagazineDesign;
   const now = new Date().toISOString();
@@ -97,14 +109,19 @@ function createStarterDesign(
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? crypto.randomUUID()
       : `mag-${Date.now()}`;
+  const titleText = seed?.title?.trim() || "Your App Name";
+  const subText =
+    seed?.subtitle?.trim() ||
+    "Tell the world what makes your product remarkable. Drag, resize, rotate, or add images & buttons.";
+  const ctaLabel = seed?.ctaText?.trim() || `Explore ${titleText}`;
   return {
     id,
     authorName: authorName || "PLAZZA Builder",
-    title: "Untitled Magazine",
-    subtitle: "Designed in PLAZZA Magazine Studio",
-    category: "AI",
-    productType: "app",
-    websiteUrl: "https://plazza.app",
+    title: seed?.title?.trim() || "Untitled Magazine",
+    subtitle: seed?.subtitle?.trim() || "Designed in PLAZZA Magazine Studio",
+    category: seed?.category || "AI",
+    productType: seed?.productType || "app",
+    websiteUrl: seed?.websiteUrl?.trim() || "https://plazza.app",
     background: {
       type: "gradient",
       value: PRESET_BACKGROUNDS[0].value,
@@ -127,7 +144,7 @@ function createStarterDesign(
       {
         id: "el-title",
         kind: "text",
-        text: "Your App Name",
+        text: titleText,
         x: 56,
         y: 120,
         width: 440,
@@ -142,7 +159,7 @@ function createStarterDesign(
       {
         id: "el-sub",
         kind: "text",
-        text: "Tell the world what makes your product remarkable. Drag, resize, rotate, or add images & buttons.",
+        text: subText,
         x: 56,
         y: 210,
         width: 420,
@@ -157,8 +174,8 @@ function createStarterDesign(
       {
         id: "el-cta",
         kind: "button",
-        text: "Explore Product",
-        href: "https://plazza.app",
+        text: ctaLabel,
+        href: seed?.websiteUrl?.trim() || "https://plazza.app",
         x: 56,
         y: 325,
         width: 210,
@@ -366,11 +383,13 @@ type LeftTab = "add" | "background" | "templates" | "details";
 export function MagazineEditorModal({
   isOpen,
   initialDesign,
+  seedValues,
   onClose,
   onDone,
 }: {
   isOpen: boolean;
   initialDesign?: MagazineDesign | null;
+  seedValues?: MagazineStarterSeed;
   onClose: () => void;
   onDone?: (savedDesign: MagazineDesign) => void;
 }) {
@@ -383,7 +402,7 @@ export function MagazineEditorModal({
   } = useAtlas();
 
   const [design, setDesign] = useState<MagazineDesign>(() =>
-    createStarterDesign(initialDesign, currentUser?.displayName)
+    createStarterDesign(initialDesign, currentUser?.displayName, seedValues)
   );
   const [history, setHistory] = useState<MagazineDesign[]>([]);
   const [future, setFuture] = useState<MagazineDesign[]>([]);
@@ -404,7 +423,11 @@ export function MagazineEditorModal({
 
   useEffect(() => {
     if (isOpen) {
-      const next = createStarterDesign(initialDesign, currentUser?.displayName);
+      const next = createStarterDesign(
+        initialDesign,
+        currentUser?.displayName,
+        seedValues
+      );
       setDesign(next);
       setHistory([]);
       setFuture([]);

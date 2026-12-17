@@ -2328,6 +2328,16 @@ export default function CampaignCreatorPage() {
       <MagazineEditorModal
         isOpen={magEditorOpen}
         initialDesign={savedMagazineDesign}
+        seedValues={{
+          title: productName.trim() || undefined,
+          subtitle: displayHook,
+          category,
+          productType: productKind ?? "app",
+          websiteUrl: websiteUrl.trim() || iosStoreUrl.trim() || undefined,
+          ctaText: ctaText.trim() || undefined,
+          accentColor,
+          imageUrl: bannerUrl,
+        }}
         onClose={() => setMagEditorOpen(false)}
         onDone={(saved) => {
           setSavedMagazineDesign(saved);
