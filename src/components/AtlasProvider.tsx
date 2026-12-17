@@ -535,7 +535,9 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore storage errors
     } finally {
-      setIsHydrated(true);
+      if (!isSupabaseConfigured()) {
+        setIsHydrated(true);
+      }
     }
   }, []);
 
@@ -824,6 +826,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         }
       } catch {
         // fallback gracefully to local state if tables aren't migrated yet
+      } finally {
+        setIsHydrated(true);
       }
     };
 
@@ -1028,8 +1032,33 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       showToast(`Welcome back, ${existing.profile.displayName}`);
       return {};
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: error.message };
+    if (data?.user) {
+      const meta = (data.user.user_metadata || {}) as Record<string, unknown>;
+      const name =
+        (typeof meta.display_name === "string" && meta.display_name) ||
+        (typeof meta.full_name === "string" && meta.full_name) ||
+        data.user.email?.split("@")[0] ||
+        "Member";
+      const uname =
+        (typeof meta.username === "string" && meta.username) ||
+        data.user.email?.split("@")[0] ||
+        "member";
+      setCurrentUser({
+        id: data.user.id,
+        username: uname,
+        displayName: name,
+        avatarColor: "from-amber-400 to-yellow-600",
+        avatarInitials: name.slice(0, 2).toUpperCase(),
+        bio: (typeof meta.bio === "string" && meta.bio) || "PLAZZA verified member.",
+        role: (meta.role as Profile["role"]) || "user",
+        verified: true,
+        followersCount: 0,
+        followingCount: 0,
+      });
+      setCurrentEmail(data.user.email ?? email);
+    }
     showToast("Welcome back to PLAZZA");
     return {};
   };
@@ -1088,6 +1117,21 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       options: { data: { display_name: displayName, username }, emailRedirectTo },
     });
     if (error) return { error: error.message };
+    if (data?.user && data?.session) {
+      setCurrentUser({
+        id: data.user.id,
+        username: username.trim().replace(/^@/, "") || email.split("@")[0] || "member",
+        displayName: displayName.trim() || email.split("@")[0] || "Member",
+        avatarColor: "from-amber-400 to-yellow-600",
+        avatarInitials: (displayName.trim() || email).slice(0, 2).toUpperCase(),
+        bio: "PLAZZA verified member.",
+        role: "user",
+        verified: true,
+        followersCount: 0,
+        followingCount: 0,
+      });
+      setCurrentEmail(data.user.email ?? email);
+    }
     showToast(
       data?.session
         ? "Welcome to PLAZZA! Your account is ready."
