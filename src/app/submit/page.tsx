@@ -102,11 +102,13 @@ export default function CampaignCreatorPage() {
   const [languages, setLanguages] = useState("English");
   const [releaseNotes, setReleaseNotes] = useState("");
 
-  // Media Upload & Live Preview
-  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
-  const [mediaKind, setMediaKind] = useState<"video" | "image" | null>(null);
-  const [mediaFileName, setMediaFileName] = useState<string | null>(null);
-  const [mediaFile, setMediaFile] = useState<File | null>(null);
+  // Media Upload & Live Preview (separate Banner + Video so both can be edited independently)
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);
+  const [bannerFileName, setBannerFileName] = useState<string | null>(null);
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoFileName, setVideoFileName] = useState<string | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
   const [previewTab, setPreviewTab] = useState<"theatre" | "magazine">("theatre");
 
   // Live Preview Customization
@@ -189,29 +191,50 @@ export default function CampaignCreatorPage() {
 
   useEffect(() => {
     return () => {
-      if (mediaUrl && !publishedMediaRef.current) URL.revokeObjectURL(mediaUrl);
+      if (bannerUrl && !publishedMediaRef.current) URL.revokeObjectURL(bannerUrl);
     };
-  }, [mediaUrl]);
+  }, [bannerUrl]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    return () => {
+      if (videoUrl && !publishedMediaRef.current) URL.revokeObjectURL(videoUrl);
+    };
+  }, [videoUrl]);
+
+  const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (mediaUrl && !publishedMediaRef.current) URL.revokeObjectURL(mediaUrl);
+    if (bannerUrl && !publishedMediaRef.current) URL.revokeObjectURL(bannerUrl);
     publishedMediaRef.current = false;
-    const nextUrl = URL.createObjectURL(file);
-    setMediaUrl(nextUrl);
-    setMediaKind(file.type.startsWith("video/") ? "video" : "image");
-    setMediaFileName(file.name);
-    setMediaFile(file);
+    setBannerUrl(URL.createObjectURL(file));
+    setBannerFileName(file.name);
+    setBannerFile(file);
   };
 
-  const clearMedia = () => {
-    if (mediaUrl && !publishedMediaRef.current) URL.revokeObjectURL(mediaUrl);
+  const clearBanner = () => {
+    if (bannerUrl && !publishedMediaRef.current) URL.revokeObjectURL(bannerUrl);
     publishedMediaRef.current = false;
-    setMediaUrl(null);
-    setMediaKind(null);
-    setMediaFileName(null);
-    setMediaFile(null);
+    setBannerUrl(null);
+    setBannerFileName(null);
+    setBannerFile(null);
+  };
+
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (videoUrl && !publishedMediaRef.current) URL.revokeObjectURL(videoUrl);
+    publishedMediaRef.current = false;
+    setVideoUrl(URL.createObjectURL(file));
+    setVideoFileName(file.name);
+    setVideoFile(file);
+  };
+
+  const clearVideo = () => {
+    if (videoUrl && !publishedMediaRef.current) URL.revokeObjectURL(videoUrl);
+    publishedMediaRef.current = false;
+    setVideoUrl(null);
+    setVideoFileName(null);
+    setVideoFile(null);
   };
 
   const placement = useMemo(
@@ -274,8 +297,8 @@ export default function CampaignCreatorPage() {
       autoApprove: false,
       isSponsored: monthlySpend > 0,
       developerName: developerName.trim() || undefined,
-      videoUrl: mediaKind === "video" && mediaUrl ? mediaUrl : undefined,
-      imageUrl: mediaKind === "image" && mediaUrl ? mediaUrl : undefined,
+      videoUrl: videoUrl || undefined,
+      imageUrl: bannerUrl || undefined,
       iconUrl: iconUrl || undefined,
       accentColor,
       ctaText: ctaText.trim() || undefined,
@@ -286,7 +309,7 @@ export default function CampaignCreatorPage() {
         .filter(Boolean),
       rankPosition: placement.worldRank || undefined,
       monthlySpend,
-      mediaFile,
+      mediaFile: videoFile ?? bannerFile,
       iconFile,
     });
     const id = `CMP-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -988,43 +1011,152 @@ export default function CampaignCreatorPage() {
                 )}
               </div>
 
-              {/* Media Upload Dropzone */}
-              <div className="pt-2 border-t border-[#E2E8F0]">
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-semibold text-[#334155]">
-                    Upload Video or Promotional Banner
-                  </label>
-                  {mediaFileName && (
-                    <button
-                      type="button"
-                      onClick={clearMedia}
-                      className="inline-flex items-center gap-1 text-xs text-[#1D4ED8] font-semibold hover:underline"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      Remove
-                    </button>
-                  )}
+              {/* Simple Banner & Video Editor */}
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[#0B1426]">
+                    Edit Banner &amp; Video
+                  </h3>
+                  <span className="text-xs text-[#64748B]">
+                    Upload or edit each one, then carry on
+                  </span>
                 </div>
 
-                <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#CBD5E1] hover:border-[#1D4ED8] bg-[#F8FAFD] hover:bg-[#F0F6FF] p-5 text-center cursor-pointer transition-colors">
-                  <div className="w-10 h-10 rounded-full bg-[#EEF2FF] text-[#1D4ED8] flex items-center justify-center">
-                    <Upload className="w-4 h-4" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* 1. Edit Banner Card */}
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFD] p-4 flex flex-col justify-between gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#1D4ED8] flex items-center justify-center">
+                          <BookOpen className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-[#0B1426]">
+                            Banner
+                          </div>
+                          <div className="text-xs text-[#64748B]">
+                            16:9 Magazine Cover
+                          </div>
+                        </div>
+                      </div>
+                      {bannerFileName && (
+                        <button
+                          type="button"
+                          onClick={clearBanner}
+                          className="inline-flex items-center gap-1 text-xs text-[#1D4ED8] font-semibold hover:underline cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Remove
+                        </button>
+                      )}
+                    </div>
+
+                    {bannerUrl ? (
+                      <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#0B1426]">
+                        <img
+                          src={bannerUrl}
+                          alt="Banner preview"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-[16/9] rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 flex items-center justify-center text-xs text-[#64748B] px-3 text-center">
+                        {bannerFileName || "PNG / JPG promotional banner"}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-semibold text-[#0B1426] cursor-pointer transition-colors">
+                        <Upload className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                        <span>{bannerUrl ? "Replace Banner" : "Upload Banner"}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleBannerChange}
+                          className="hidden"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setMagEditorOpen(true)}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-xs font-semibold text-[#1D4ED8] transition-colors cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Edit Studio</span>
+                      </button>
+                    </div>
                   </div>
-                  <div className="text-xs sm:text-sm font-semibold text-[#0B1426]">
-                    {mediaFileName
-                      ? `Loaded: ${mediaFileName}`
-                      : "Drop MP4 video or landscape banner image"}
+
+                  {/* 2. Edit Video Card */}
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFD] p-4 flex flex-col justify-between gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#1D4ED8] flex items-center justify-center">
+                          <Video className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-[#0B1426]">
+                            Theatre Video
+                          </div>
+                          <div className="text-xs text-[#64748B]">
+                            9:16 MP4 / MOV Showcase
+                          </div>
+                        </div>
+                      </div>
+                      {videoFileName && (
+                        <button
+                          type="button"
+                          onClick={clearVideo}
+                          className="inline-flex items-center gap-1 text-xs text-[#1D4ED8] font-semibold hover:underline cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Remove
+                        </button>
+                      )}
+                    </div>
+
+                    {videoUrl ? (
+                      <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#0B1426]">
+                        <video
+                          src={videoUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          controls
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-[16/9] rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 flex items-center justify-center text-xs text-[#64748B] px-3 text-center">
+                        {videoFileName || "MP4 / MOV video for Theatre"}
+                      </div>
+                    )}
+
+                    <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-semibold text-[#0B1426] cursor-pointer transition-colors">
+                      <Upload className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                      <span>{videoUrl ? "Replace Video" : "Upload Video"}</span>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        onChange={handleVideoChange}
+                        className="hidden"
+                      />
+                    </label>
                   </div>
-                  <div className="text-xs text-[#64748B]">
-                    MP4 / MOV (9:16 for Theatre) or PNG / JPG (16:9 for Magazines)
-                  </div>
-                  <input
-                    type="file"
-                    accept="video/*,image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-                </label>
+                </div>
+
+                {/* Carry On CTA */}
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => scrollToStage(2)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                  >
+                    <span>Carry On to Subscription</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1082,18 +1214,18 @@ export default function CampaignCreatorPage() {
                       : "bg-gradient-to-br from-[#071124] via-[#0B1E3D] to-[#050B16]"
                   }`}
                 >
-                  {mediaUrl && mediaKind === "video" ? (
+                  {videoUrl ? (
                     <video
-                      src={mediaUrl}
+                      src={videoUrl}
                       autoPlay
                       loop
                       muted
                       playsInline
                       className="absolute inset-0 w-full h-full object-cover"
                     />
-                  ) : mediaUrl && mediaKind === "image" ? (
+                  ) : bannerUrl ? (
                     <img
-                      src={mediaUrl}
+                      src={bannerUrl}
                       alt={productName}
                       className="absolute inset-0 w-full h-full object-cover opacity-85"
                     />
@@ -1207,15 +1339,15 @@ export default function CampaignCreatorPage() {
                   </div>
 
                   <div className="h-36 rounded-2xl overflow-hidden bg-black/30 border border-white/15 flex items-center justify-center relative">
-                    {mediaUrl && mediaKind === "image" ? (
+                    {bannerUrl ? (
                       <img
-                        src={mediaUrl}
+                        src={bannerUrl}
                         alt={productName}
                         className="w-full h-full object-cover"
                       />
-                    ) : mediaUrl && mediaKind === "video" ? (
+                    ) : videoUrl ? (
                       <video
-                        src={mediaUrl}
+                        src={videoUrl}
                         autoPlay
                         loop
                         muted
@@ -1797,9 +1929,9 @@ export default function CampaignCreatorPage() {
               <div className="flex justify-center">
                 <div className="relative w-full max-w-[340px] aspect-[9/16] rounded-[28px] overflow-hidden bg-[#090B14] text-white shadow-[0_20px_50px_-12px_rgba(11,20,38,0.5)] border border-[#1E293B]">
                   {/* Actual Uploaded Video / Image or Animated Stage */}
-                  {mediaUrl && mediaKind === "video" ? (
+                  {videoUrl ? (
                     <video
-                      src={mediaUrl}
+                      src={videoUrl}
                       autoPlay
                       loop
                       muted
@@ -1807,9 +1939,9 @@ export default function CampaignCreatorPage() {
                       controls
                       className="absolute inset-0 w-full h-full object-cover"
                     />
-                  ) : mediaUrl && mediaKind === "image" ? (
+                  ) : bannerUrl ? (
                     <img
-                      src={mediaUrl}
+                      src={bannerUrl}
                       alt={productName || "AppFinder"}
                       className="absolute inset-0 w-full h-full object-cover"
                     />
@@ -1927,20 +2059,20 @@ export default function CampaignCreatorPage() {
             {previewModalView === "magazine" && (
               <div className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-[#FAFBFD]">
                 <div className="relative h-56 bg-[#0B1426] flex items-center justify-center overflow-hidden">
-                  {mediaUrl && mediaKind === "video" ? (
+                  {bannerUrl ? (
+                    <img
+                      src={bannerUrl}
+                      alt={productName || "AppFinder"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : videoUrl ? (
                     <video
-                      src={mediaUrl}
+                      src={videoUrl}
                       autoPlay
                       loop
                       muted
                       playsInline
                       controls
-                      className="w-full h-full object-cover"
-                    />
-                  ) : mediaUrl && mediaKind === "image" ? (
-                    <img
-                      src={mediaUrl}
-                      alt={productName || "AppFinder"}
                       className="w-full h-full object-cover"
                     />
                   ) : (
