@@ -13,6 +13,7 @@ import {
   Trophy,
   Rocket,
   Play,
+  ArrowRight,
   ArrowUpRight,
   Star,
   ShieldCheck,
