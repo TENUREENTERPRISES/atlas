@@ -255,7 +255,8 @@ export default function AuthPage() {
           </button>
         </form>
 
-        {/* Social / OAuth Sign-In */}
+        {/* Social / OAuth Sign-In (set SHOW_OAUTH_PROVIDERS to true after configuring providers in Supabase) */}
+        {false && (
         <div className="space-y-3 pt-2">
           <div className="relative flex items-center justify-center">
             <div className="border-t border-[#E8EAED] w-full" />
@@ -335,6 +336,7 @@ export default function AuthPage() {
             </button>
           </div>
         </div>
+        )}
 
         {!isSupabaseLive && (
           <div className="pt-4 border-t border-[#E8EAED] space-y-2.5">
