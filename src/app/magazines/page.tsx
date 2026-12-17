@@ -25,6 +25,9 @@ import {
   CheckSquare,
   FolderKanban,
   Database,
+  Plus,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import {
   MAGAZINE_SPREADS,
@@ -32,7 +35,11 @@ import {
   MagazineSpread,
 } from "@/lib/magazines-data";
 import { useAtlas } from "@/components/AtlasProvider";
-import { Product } from "@/lib/types";
+import { MagazineDesign, Product } from "@/lib/types";
+import {
+  MagazineCanvasRenderer,
+  MagazineEditorModal,
+} from "@/components/MagazineEditorModal";
 
 type DisplaySpread = MagazineSpread & {
   iconUrl?: string;
@@ -219,9 +226,35 @@ function FeatureIcon({ idx }: { idx: number }) {
 }
 
 export default function MagazinesPage() {
-  const { products } = useAtlas();
+  const { products, magazineDesigns, currentUser, deleteMagazineDesign } = useAtlas();
   const [activeFilter, setActiveFilter] = useState<MagazineFilter>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingDesign, setEditingDesign] = useState<MagazineDesign | null>(null);
+
+  const savedDrafts = useMemo(
+    () => magazineDesigns.filter((d) => d.status === "draft"),
+    [magazineDesigns]
+  );
+
+  const publishedDesigns = useMemo(() => {
+    let list = magazineDesigns.filter((d) => d.status === "published");
+    if (activeFilter === "Apps") {
+      list = list.filter((d) => d.productType === "app");
+    } else if (activeFilter === "Websites") {
+      list = list.filter((d) => d.productType === "website");
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (d) =>
+          d.title.toLowerCase().includes(q) ||
+          d.subtitle.toLowerCase().includes(q) ||
+          d.category.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [magazineDesigns, activeFilter, searchQuery]);
 
   const allSpreads = useMemo<DisplaySpread[]>(() => {
     const staticSlugs = new Set(MAGAZINE_SPREADS.map((s) => s.slug));
@@ -291,7 +324,7 @@ export default function MagazinesPage() {
           </div>
         </div>
 
-        {/* Sub-Header: Title + Divider + Subtitle + Promote CTA */}
+        {/* Sub-Header: Title + Divider + Subtitle + Create Magazine CTA */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
           <div>
             <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#1D4ED8] mb-0.5">
@@ -309,14 +342,70 @@ export default function MagazinesPage() {
             </div>
           </div>
 
-          <Link
-            href="/submit"
-            className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-semibold shadow-[0_10px_26px_-6px_rgba(29,78,216,0.5)] transition-colors shrink-0"
-          >
-            <Upload className="w-4 h-4" />
-            <span>Promote on PLAZZA</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingDesign(null);
+                setEditorOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-semibold shadow-[0_10px_26px_-6px_rgba(29,78,216,0.5)] transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create Magazine</span>
+            </button>
+
+            <Link
+              href="/submit"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-[#F8FAFF] border border-[#E2E8F0] text-[#0F172A] text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+            >
+              <Upload className="w-4 h-4 text-[#1D4ED8]" />
+              <span>Promote on PLAZZA</span>
+            </Link>
+          </div>
         </div>
+
+        {/* Saved Drafts Bar */}
+        {savedDrafts.length > 0 && (
+          <div className="mt-4 rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-xs">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="text-xs font-bold text-[#0F172A]">
+                Saved Magazine Drafts ({savedDrafts.length})
+              </span>
+              <span className="text-xs text-[#64748B]">
+                Click a draft to continue editing
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {savedDrafts.map((draft) => (
+                <div
+                  key={draft.id}
+                  className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingDesign(draft);
+                      setEditorOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 hover:text-[#1D4ED8] cursor-pointer"
+                  >
+                    <Pencil className="w-3 h-3 text-[#1D4ED8]" />
+                    <span>{draft.title}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteMagazineDesign(draft.id)}
+                    aria-label={`Delete ${draft.title}`}
+                    className="p-1 rounded-full hover:bg-[#FCE8E6] text-[#64748B] hover:text-[#C5221F] cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Filter Pills Row */}
         <div
@@ -346,7 +435,48 @@ export default function MagazinesPage() {
 
         {/* Stacked Full-Width Magazine Spreads */}
         <div className="mt-5 space-y-6">
-          {filteredSpreads.length === 0 ? (
+          {/* Published Custom Canvas Magazines */}
+          {publishedDesigns.map((design) => (
+            <section
+              key={design.id}
+              className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-br from-[#0B1220] via-[#13294B] to-[#1D4ED8] text-white p-4 sm:p-6 lg:p-8 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.45)] space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-xs font-semibold text-white">
+                    <Sparkles className="w-3 h-3 text-sky-300" />
+                    <span>Custom Magazine</span>
+                  </span>
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/90">
+                    {design.category}
+                  </span>
+                  <span className="text-xs font-semibold text-white/75">
+                    by {design.authorName || "PLAZZA Builder"}
+                  </span>
+                </div>
+
+                {(!design.userId || design.userId === currentUser?.id) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingDesign(design);
+                      setEditorOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Edit Design</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="rounded-2xl overflow-hidden border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+                <MagazineCanvasRenderer design={design} interactive />
+              </div>
+            </section>
+          ))}
+
+          {filteredSpreads.length === 0 && publishedDesigns.length === 0 ? (
             <div className="p-12 rounded-[28px] bg-white border border-white text-center text-sm text-[#64748B] shadow-sm">
               No magazine showcases match your current filter.
             </div>
@@ -677,6 +807,12 @@ export default function MagazinesPage() {
           )}
         </div>
       </div>
+
+      <MagazineEditorModal
+        isOpen={editorOpen}
+        initialDesign={editingDesign}
+        onClose={() => setEditorOpen(false)}
+      />
     </div>
   );
 }

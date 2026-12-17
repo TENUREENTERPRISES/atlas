@@ -303,3 +303,36 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to anon, authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
 
+-- 10. MAGAZINE DESIGNS (Canva-style Magazine Editor)
+create table if not exists public.magazine_designs (
+  id uuid default uuid_generate_v4() primary key,
+  user_id uuid references public.profiles(id) on delete cascade,
+  author_name text default 'PLAZZA Builder',
+  title text not null,
+  subtitle text default '',
+  category text not null default 'AI',
+  product_type text not null default 'app' check (product_type in ('app', 'website')),
+  website_url text,
+  background jsonb not null default '{"type":"gradient","value":"linear-gradient(135deg, #0B1220 0%, #13294B 52%, #1D4ED8 100%)"}'::jsonb,
+  elements jsonb not null default '[]'::jsonb,
+  status text not null default 'draft' check (status in ('draft', 'published')),
+  views_count integer not null default 120,
+  likes_count integer not null default 12,
+  saves_count integer not null default 4,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.magazine_designs enable row level security;
+
+create policy "Published magazines viewable by everyone" on public.magazine_designs
+  for select using (status = 'published' or auth.uid() = user_id);
+create policy "Authenticated users can create magazines" on public.magazine_designs
+  for insert with check (auth.role() = 'authenticated');
+create policy "Owners can update own magazines" on public.magazine_designs
+  for update using (auth.uid() = user_id);
+create policy "Owners can delete own magazines" on public.magazine_designs
+  for delete using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.magazine_designs to anon, authenticated;
+

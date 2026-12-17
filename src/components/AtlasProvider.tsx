@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
 import {
+  MagazineDesign,
   Product,
   ProductSubscription,
   Profile,
@@ -163,6 +164,10 @@ interface AtlasContextValue {
     category: RaiseIdea["category"];
     goalUsd: number;
   }) => void;
+  magazineDesigns: MagazineDesign[];
+  saveMagazineDesign: (design: MagazineDesign) => Promise<MagazineDesign>;
+  publishMagazineDesign: (design: MagazineDesign) => Promise<MagazineDesign>;
+  deleteMagazineDesign: (id: string) => Promise<void>;
 }
 
 const AtlasContext = createContext<AtlasContextValue | null>(null);
@@ -259,6 +264,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
   const [comments, setComments] = useState<VideoComment[]>(SEED_COMMENTS);
   const [campaigns, setCampaigns] = useState<SponsorshipCampaign[]>(SEED_CAMPAIGNS);
   const [raiseIdeas, setRaiseIdeas] = useState<RaiseIdea[]>(SEED_RAISE_IDEAS);
+  const [magazineDesigns, setMagazineDesigns] = useState<MagazineDesign[]>([]);
   const [likedVideoIds, setLikedVideoIds] = useState<string[]>(["vid-1"]);
   const [savedProductIds, setSavedProductIds] = useState<string[]>(["prod-1", "prod-2"]);
   const [followedProfileIds, setFollowedProfileIds] = useState<string[]>([
@@ -578,6 +584,18 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("plazza_magazine_designs_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setMagazineDesigns(parsed);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   // Sync Supabase auth session & live database tables if configured
   useEffect(() => {
     const supabase = createClient();
@@ -588,23 +606,57 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         const videoCutoffIso = new Date(
           Date.now() - 180 * 24 * 60 * 60 * 1000
         ).toISOString();
-        const [{ data: authData }, { data: dbProducts }, { data: dbVideos }, { data: dbReviews }] =
-          await Promise.all([
-            supabase.auth.getUser(),
-            supabase
-              .from("products")
-              .select("*")
-              .order("created_at", { ascending: false }),
-            supabase
-              .from("videos")
-              .select("*")
-              .gte("created_at", videoCutoffIso)
-              .order("created_at", { ascending: false }),
-            supabase
-              .from("reviews")
-              .select("*")
-              .order("created_at", { ascending: false }),
-          ]);
+        const [
+          { data: authData },
+          { data: dbProducts },
+          { data: dbVideos },
+          { data: dbReviews },
+          { data: dbMagazines },
+        ] = await Promise.all([
+          supabase.auth.getUser(),
+          supabase
+            .from("products")
+            .select("*")
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("videos")
+            .select("*")
+            .or(`is_sponsored.eq.true,created_at.gte.${videoCutoffIso}`)
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("reviews")
+            .select("*")
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("magazine_designs")
+            .select("*")
+            .order("updated_at", { ascending: false }),
+        ]);
+
+        if (Array.isArray(dbMagazines) && dbMagazines.length > 0) {
+          const mappedMags: MagazineDesign[] = dbMagazines.map((row) => ({
+            id: row.id,
+            userId: row.user_id || undefined,
+            authorName: row.author_name || "PLAZZA Builder",
+            title: row.title,
+            subtitle: row.subtitle || "",
+            category: row.category || "AI",
+            productType: row.product_type || "app",
+            websiteUrl: row.website_url || undefined,
+            background: row.background || {
+              type: "gradient",
+              value: "linear-gradient(135deg, #0B1220 0%, #13294B 52%, #1D4ED8 100%)",
+            },
+            elements: Array.isArray(row.elements) ? row.elements : [],
+            status: row.status === "published" ? "published" : "draft",
+            viewsCount: Number(row.views_count ?? 120),
+            likesCount: Number(row.likes_count ?? 12),
+            savesCount: Number(row.saves_count ?? 4),
+            createdAt: row.created_at,
+            updatedAt: row.updated_at || row.created_at,
+          }));
+          setMagazineDesigns((prev) => mergeById(mappedMags, prev));
+        }
 
         if (Array.isArray(dbProducts) && dbProducts.length > 0) {
           const mappedProds: Product[] = dbProducts.map((row) => ({
@@ -1801,6 +1853,103 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     showToast(`Launched raise for ${data.title}`);
   };
 
+  const persistMagazines = (list: MagazineDesign[]) => {
+    try {
+      localStorage.setItem("plazza_magazine_designs_v1", JSON.stringify(list));
+    } catch {
+      // ignore quota errors
+    }
+  };
+
+  const upsertMagazineDesign = async (
+    design: MagazineDesign,
+    targetStatus: "draft" | "published"
+  ): Promise<MagazineDesign> => {
+    const now = new Date().toISOString();
+    const authorId = design.userId || currentUser?.id;
+    const authorName =
+      design.authorName || currentUser?.displayName || "PLAZZA Builder";
+    const resolved: MagazineDesign = {
+      ...design,
+      userId: authorId,
+      authorName,
+      status: targetStatus,
+      createdAt: design.createdAt || now,
+      updatedAt: now,
+    };
+
+    setMagazineDesigns((prev) => {
+      const next = [resolved, ...prev.filter((d) => d.id !== resolved.id)];
+      persistMagazines(next);
+      return next;
+    });
+
+    const supabase = createClient();
+    if (supabase && authorId) {
+      try {
+        await supabase.from("magazine_designs").upsert(
+          {
+            id: resolved.id,
+            user_id: authorId,
+            author_name: authorName,
+            title: resolved.title,
+            subtitle: resolved.subtitle,
+            category: resolved.category,
+            product_type: resolved.productType,
+            website_url: resolved.websiteUrl || null,
+            background: resolved.background,
+            elements: resolved.elements,
+            status: targetStatus,
+            views_count: resolved.viewsCount ?? 120,
+            likes_count: resolved.likesCount ?? 12,
+            saves_count: resolved.savesCount ?? 4,
+            updated_at: now,
+          },
+          { onConflict: "id" }
+        );
+      } catch {
+        // local state already saved
+      }
+    }
+
+    return resolved;
+  };
+
+  const saveMagazineDesign = async (design: MagazineDesign) => {
+    const saved = await upsertMagazineDesign(design, design.status === "published" ? "published" : "draft");
+    showToast(`Saved "${saved.title}"`);
+    return saved;
+  };
+
+  const publishMagazineDesign = async (design: MagazineDesign) => {
+    const published = await upsertMagazineDesign(design, "published");
+    pushNotification({
+      kind: "owned_app",
+      title: `${published.title} published to Magazines`,
+      message: `Your custom magazine is now live on PLAZZA Magazines.`,
+      href: "/magazines",
+    });
+    showToast(`Published "${published.title}" to PLAZZA Magazines!`);
+    return published;
+  };
+
+  const deleteMagazineDesign = async (id: string) => {
+    setMagazineDesigns((prev) => {
+      const next = prev.filter((d) => d.id !== id);
+      persistMagazines(next);
+      return next;
+    });
+    const supabase = createClient();
+    if (supabase) {
+      try {
+        await supabase.from("magazine_designs").delete().eq("id", id);
+      } catch {
+        // ignore
+      }
+    }
+    showToast("Magazine design deleted");
+  };
+
   const activeVideos = videos.filter(
     (v) =>
       SEED_VIDEO_IDS.has(v.id) ||
@@ -1859,6 +2008,10 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         updateCampaignStatus,
         donateToIdea,
         createRaiseIdea,
+        magazineDesigns,
+        saveMagazineDesign,
+        publishMagazineDesign,
+        deleteMagazineDesign,
       }}
     >
       {/* Color-blindness SVG filter definitions for optional accessibility modes */}

@@ -163,3 +163,52 @@ export interface SponsorshipCampaign {
   startDate: string;
   endDate: string;
 }
+
+export interface MagazineCanvasElement {
+  id: string;
+  kind: "text" | "image" | "button" | "shape";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  zIndex: number;
+  opacity?: number;
+  text?: string;
+  fontSize?: number;
+  fontWeight?: "normal" | "semibold" | "bold" | "extrabold";
+  color?: string;
+  align?: "left" | "center" | "right";
+  src?: string;
+  objectFit?: "cover" | "contain";
+  borderRadius?: number;
+  href?: string;
+  bgColor?: string;
+  textColor?: string;
+  shapeType?: "rect" | "rounded" | "circle" | "pill";
+  fillColor?: string;
+  borderColor?: string;
+  borderWidth?: number;
+}
+
+export interface MagazineDesign {
+  id: string;
+  userId?: string;
+  authorName?: string;
+  title: string;
+  subtitle: string;
+  category: Exclude<Category, "All">;
+  productType: ProductType;
+  websiteUrl?: string;
+  background: {
+    type: "gradient" | "solid" | "image";
+    value: string;
+  };
+  elements: MagazineCanvasElement[];
+  status: "draft" | "published";
+  viewsCount?: number;
+  likesCount?: number;
+  savesCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
