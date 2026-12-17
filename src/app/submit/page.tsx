@@ -510,7 +510,7 @@ export default function CampaignCreatorPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 items-start">
             {/* Left: Accessible Form Panel */}
-            <div className="rounded-[28px] bg-white border border-[#E2E8F0]/80 p-5 sm:p-7 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.08)] space-y-7">
+            <div className="min-w-0 rounded-[28px] bg-white border border-[#E2E8F0]/80 p-5 sm:p-7 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.08)] space-y-7">
               {/* Optional Product Type Selector */}
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -1054,7 +1054,7 @@ export default function CampaignCreatorPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* 1. Edit Banner Card */}
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFD] p-4 flex flex-col justify-between gap-3">
+                  <div className="min-w-0 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFD] p-4 flex flex-col justify-between gap-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#1D4ED8] flex items-center justify-center">
@@ -1208,7 +1208,7 @@ export default function CampaignCreatorPage() {
             </div>
 
             {/* Right: Live Preview Panel */}
-            <div className="rounded-[28px] bg-white border border-[#E2E8F0]/80 p-5 sm:p-6 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.08)] space-y-4 lg:sticky lg:top-6">
+            <div className="min-w-0 rounded-[28px] bg-white border border-[#E2E8F0]/80 p-5 sm:p-6 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.08)] space-y-4 lg:sticky lg:top-6">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
