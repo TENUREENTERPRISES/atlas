@@ -277,6 +277,11 @@ export default function CampaignCreatorPage() {
       iconUrl: iconUrl || undefined,
       accentColor,
       ctaText: ctaText.trim() || undefined,
+      adFormat,
+      features: features
+        .split(",")
+        .map((f) => f.trim())
+        .filter(Boolean),
       rankPosition: placement.worldRank || undefined,
       monthlySpend,
       mediaFile,

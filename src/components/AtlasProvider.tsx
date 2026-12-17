@@ -130,6 +130,8 @@ interface AtlasContextValue {
     iconUrl?: string;
     accentColor?: string;
     ctaText?: string;
+    adFormat?: "video" | "magazine" | "combined";
+    features?: string[];
     rankPosition?: number;
     monthlySpend?: number;
     nextBillingDate?: string;
@@ -636,6 +638,11 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
             platforms: Array.isArray(row.platforms) ? row.platforms : ["Web"],
             accentColor: row.accent_color || "#1D4ED8",
             ctaText: row.cta_text || undefined,
+            adFormat:
+              Array.isArray(dbVideos) &&
+              dbVideos.some((v) => v.product_id === row.id)
+                ? "combined"
+                : "magazine",
             subscription: row.subscription || undefined,
             createdAt: row.created_at,
           }));
@@ -1399,6 +1406,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       platforms: data.platforms.length ? data.platforms : ["Web"],
       accentColor: data.accentColor || "#1D4ED8",
       ctaText: data.ctaText,
+      adFormat: data.adFormat || "combined",
+      features: data.features,
       subscription: {
         monthlySpend: initialSpend,
         nextBillingDate: initialBillingDate,
@@ -1408,26 +1417,32 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     const nextProducts = [newProd, ...products];
     setProducts(nextProducts);
 
-    const newVid: VideoShowcase = {
-      id: `vid-${Date.now()}`,
-      productId: newProd.id,
-      creatorId: author.id,
-      title: data.videoTitle || `Introducing ${data.name}`,
-      caption: data.videoCaption || data.tagline,
-      videoUrl: data.videoUrl,
-      imageUrl: data.imageUrl,
-      visualTheme: "neural",
-      durationSeconds: 25,
-      likesCount: 1,
-      commentsCount: 0,
-      sharesCount: 0,
-      savesCount: 0,
-      isSponsored: data.isSponsored ?? initialSpend > 0,
-      feedTags: data.isSponsored ? ["Sponsored", "New"] : ["New"],
-      createdAt: new Date().toISOString(),
-    };
-    const nextVideos = [newVid, ...videos];
-    setVideos(nextVideos);
+    const includeTheatreVideo = (data.adFormat || "combined") !== "magazine";
+    const newVid: VideoShowcase | null = includeTheatreVideo
+      ? {
+          id: `vid-${Date.now()}`,
+          productId: newProd.id,
+          creatorId: author.id,
+          title: data.videoTitle || `Introducing ${data.name}`,
+          caption: data.videoCaption || data.tagline,
+          videoUrl: data.videoUrl,
+          imageUrl: data.imageUrl,
+          visualTheme: "neural",
+          durationSeconds: 25,
+          likesCount: 1,
+          commentsCount: 0,
+          sharesCount: 0,
+          savesCount: 0,
+          isSponsored: data.isSponsored ?? initialSpend > 0,
+          feedTags: data.isSponsored ? ["Sponsored", "New"] : ["New"],
+          createdAt: new Date().toISOString(),
+        }
+      : null;
+
+    const nextVideos = newVid ? [newVid, ...videos] : videos;
+    if (newVid) {
+      setVideos(nextVideos);
+    }
     persist({
       customProducts: nextProducts.filter((p) => !SEED_PRODUCT_IDS.has(p.id)),
       customVideos: nextVideos.filter((v) => !SEED_VIDEO_IDS.has(v.id)),
@@ -1437,7 +1452,9 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       const prevShared = readSharedTheatre();
       writeSharedTheatre({
         products: mergeById([newProd], prevShared.products),
-        videos: mergeById([newVid], prevShared.videos),
+        videos: newVid
+          ? mergeById([newVid], prevShared.videos)
+          : prevShared.videos,
       });
     }
 
@@ -1445,8 +1462,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     if (supabase) {
       (async () => {
         try {
-          let finalVideoUrl = newVid.videoUrl;
-          let finalImageUrl = newVid.imageUrl;
+          let finalVideoUrl = newVid?.videoUrl ?? data.videoUrl;
+          let finalImageUrl = newVid?.imageUrl ?? data.imageUrl;
           let finalIconUrl = newProd.iconUrl;
 
           if (data.mediaFile) {
@@ -1510,7 +1527,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
             .select()
             .single();
 
-          if (insertedProd) {
+          if (insertedProd && newVid) {
             await supabase.from("videos").insert({
               product_id: insertedProd.id,
               creator_id: author.id,

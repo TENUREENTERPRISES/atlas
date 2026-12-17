@@ -71,6 +71,8 @@ export interface Product {
   platforms: string[];
   accentColor: string;
   ctaText?: string;
+  adFormat?: "video" | "magazine" | "combined";
+  features?: string[];
   subscription?: ProductSubscription;
   createdAt: string;
 }

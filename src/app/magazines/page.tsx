@@ -31,6 +31,13 @@ import {
   MagazineFilter,
   MagazineSpread,
 } from "@/lib/magazines-data";
+import { useAtlas } from "@/components/AtlasProvider";
+import { Product } from "@/lib/types";
+
+type DisplaySpread = MagazineSpread & {
+  iconUrl?: string;
+  hasVideo?: boolean;
+};
 
 const FILTERS: {
   id: MagazineFilter;
@@ -45,7 +52,99 @@ const FILTERS: {
   { id: "Most Viewed", icon: Eye },
 ];
 
-function SpreadLogo({ spread }: { spread: MagazineSpread }) {
+const SPREAD_THEMES = [
+  {
+    themeGradient: "from-[#0B1220] via-[#13294B] to-[#1D4ED8]",
+    haloColor: "rgba(56, 189, 248, 0.35)",
+    mockupBg: "from-[#0B1426] via-[#112240] to-[#1E3A8A]",
+    sparkColor: "#38BDF8",
+  },
+  {
+    themeGradient: "from-[#140A2B] via-[#2E1065] to-[#6D28D9]",
+    haloColor: "rgba(167, 139, 250, 0.35)",
+    mockupBg: "from-[#190B33] via-[#2E1065] to-[#4C1D95]",
+    sparkColor: "#A78BFA",
+  },
+  {
+    themeGradient: "from-[#041F1A] via-[#064E3B] to-[#059669]",
+    haloColor: "rgba(52, 211, 153, 0.32)",
+    mockupBg: "from-[#032118] via-[#064E3B] to-[#047857]",
+    sparkColor: "#34D399",
+  },
+];
+
+function productToMagazineSpread(p: Product, idx: number): DisplaySpread {
+  const theme = SPREAD_THEMES[idx % SPREAD_THEMES.length];
+  const featList =
+    p.features && p.features.length > 0
+      ? p.features.slice(0, 5)
+      : [p.category, p.pricing || "Free", p.type === "app" ? "Mobile & Web" : "Web App"];
+  const views = p.viewsCount || 1200;
+  const likes = p.likesCount || 48;
+  const saves = p.savesCount || 24;
+
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    tagline: p.tagline || `Discover ${p.name} on PLAZZA.`,
+    description: p.description || p.tagline || `Featured ${p.category} showcase on PLAZZA.`,
+    type: p.type,
+    category: p.category,
+    badgeLabel: p.isSponsored ? "Sponsored" : "New",
+    isEditorsChoice: p.isSponsored,
+    isTrending: p.growthRate >= 50,
+    isNew: true,
+    rating: p.ratingAvg || 5.0,
+    reviewsLabel: `${p.reviewCount || 1} review${(p.reviewCount || 1) === 1 ? "" : "s"}`,
+    downloadsLabel: views >= 1000 ? `${(views / 1000).toFixed(1)}K` : `${views}`,
+    audienceTitle: p.developerName || "PLAZZA Builder",
+    audienceSub: p.pricing || "Free",
+    features: featList,
+    themeGradient: theme.themeGradient,
+    haloColor: theme.haloColor,
+    mockupBg: theme.mockupBg,
+    mockupSidebar: ["Overview", "Features", "Live Demo", "Reviews"],
+    mockupTitle: p.name,
+    mockupCards: featList.slice(0, 4).map((label, cIdx) => ({
+      label,
+      color:
+        cIdx % 4 === 0
+          ? "bg-blue-500/30 text-blue-100 border border-blue-400/30"
+          : cIdx % 4 === 1
+          ? "bg-violet-500/30 text-violet-100 border border-violet-400/30"
+          : cIdx % 4 === 2
+          ? "bg-emerald-500/30 text-emerald-100 border border-emerald-400/30"
+          : "bg-sky-500/30 text-sky-100 border border-sky-400/30",
+    })),
+    mockupRecent: [
+      { title: `${p.category} Showcase`, time: "Live", dot: "bg-emerald-400" },
+      { title: p.tagline.slice(0, 28) || "Featured Release", time: "New", dot: "bg-sky-400" },
+    ],
+    phoneTagline: p.category + "\n" + (p.pricing || "Featured"),
+    growthPct: p.growthRate || 100,
+    sparkColor: theme.sparkColor,
+    viewsCount: views,
+    viewsLabel: `${views.toLocaleString()} views`,
+    clicksLabel: `${likes.toLocaleString()} clicks`,
+    savesLabel: `${saves.toLocaleString()} saves`,
+    iconUrl: p.iconUrl,
+    hasVideo: p.adFormat === "combined",
+  };
+}
+
+function SpreadLogo({ spread }: { spread: DisplaySpread }) {
+  if (spread.iconUrl) {
+    return (
+      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-white/20 shadow-xl overflow-hidden shrink-0">
+        <img
+          src={spread.iconUrl}
+          alt={spread.name}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
   if (spread.id === "notion") {
     return (
       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-white/20 shadow-xl flex items-center justify-center shrink-0">
@@ -83,21 +182,30 @@ function SpreadLogo({ spread }: { spread: MagazineSpread }) {
       </div>
     );
   }
+  if (spread.id === "figma") {
+    return (
+      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 border border-white/25 shadow-xl flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 24 24" className="w-10 h-10">
+          <circle cx="14.5" cy="12" r="2.6" fill="#1ABCFE" />
+          <path d="M9.5 4.2h2.6v5.2H9.5a2.6 2.6 0 1 1 0-5.2Z" fill="#F24E1E" />
+          <path
+            d="M12.1 4.2h2.6a2.6 2.6 0 1 1 0 5.2h-2.6V4.2Z"
+            fill="#FF7262"
+          />
+          <path d="M9.5 9.4h2.6v5.2H9.5a2.6 2.6 0 1 1 0-5.2Z" fill="#A259FF" />
+          <path
+            d="M9.5 14.6h2.6v2.6a2.6 2.6 0 1 1-2.6-2.6Z"
+            fill="#0ACF83"
+          />
+        </svg>
+      </div>
+    );
+  }
   return (
-    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 border border-white/25 shadow-xl flex items-center justify-center shrink-0">
-      <svg viewBox="0 0 24 24" className="w-10 h-10">
-        <circle cx="14.5" cy="12" r="2.6" fill="#1ABCFE" />
-        <path d="M9.5 4.2h2.6v5.2H9.5a2.6 2.6 0 1 1 0-5.2Z" fill="#F24E1E" />
-        <path
-          d="M12.1 4.2h2.6a2.6 2.6 0 1 1 0 5.2h-2.6V4.2Z"
-          fill="#FF7262"
-        />
-        <path d="M9.5 9.4h2.6v5.2H9.5a2.6 2.6 0 1 1 0-5.2Z" fill="#A259FF" />
-        <path
-          d="M9.5 14.6h2.6v2.6a2.6 2.6 0 1 1-2.6-2.6Z"
-          fill="#0ACF83"
-        />
-      </svg>
+    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-white/20 shadow-xl flex items-center justify-center shrink-0">
+      <span className="font-serif font-black text-3xl sm:text-4xl text-[#0F172A] leading-none">
+        {spread.name.slice(0, 1).toUpperCase()}
+      </span>
     </div>
   );
 }
@@ -109,11 +217,26 @@ function FeatureIcon({ idx }: { idx: number }) {
 }
 
 export default function MagazinesPage() {
+  const { products } = useAtlas();
   const [activeFilter, setActiveFilter] = useState<MagazineFilter>("All");
   const [searchQuery, setSearchQuery] = useState("");
 
+  const allSpreads = useMemo<DisplaySpread[]>(() => {
+    const staticSlugs = new Set(MAGAZINE_SPREADS.map((s) => s.slug));
+    const customMagazineProducts = products.filter(
+      (p) =>
+        p.status === "approved" &&
+        !staticSlugs.has(p.slug) &&
+        (p.adFormat === "magazine" || p.adFormat === "combined")
+    );
+    const dynamicSpreads = customMagazineProducts.map((p, idx) =>
+      productToMagazineSpread(p, idx)
+    );
+    return [...dynamicSpreads, ...MAGAZINE_SPREADS];
+  }, [products]);
+
   const filteredSpreads = useMemo(() => {
-    let list = [...MAGAZINE_SPREADS];
+    let list = [...allSpreads];
 
     if (activeFilter === "Apps") {
       list = list.filter((s) => s.type === "app");
@@ -140,7 +263,7 @@ export default function MagazinesPage() {
     }
 
     return list;
-  }, [activeFilter, searchQuery]);
+  }, [allSpreads, activeFilter, searchQuery]);
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] text-[#0F172A] pb-28">
