@@ -393,7 +393,10 @@ export function MagazineEditorModal({
   const [saving, setSaving] = useState(false);
   const [canvasScale, setCanvasScale] = useState(1);
 
+  const [previewScale, setPreviewScale] = useState(0.85);
+
   const stageWrapperRef = useRef<HTMLDivElement | null>(null);
+  const previewStageRef = useRef<HTMLDivElement | null>(null);
   const designRef = useRef(design);
   designRef.current = design;
 
@@ -424,6 +427,20 @@ export function MagazineEditorModal({
     window.addEventListener("resize", updateScale);
     return () => window.removeEventListener("resize", updateScale);
   }, [isOpen, leftTab]);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const el = previewStageRef.current;
+    if (!el) return;
+    const updatePreviewScale = () => {
+      const w = el.clientWidth;
+      if (w > 0) setPreviewScale(w / CANVAS_W);
+    };
+    updatePreviewScale();
+    const ro = new ResizeObserver(updatePreviewScale);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [previewOpen]);
 
   const commitChange = useCallback(
     (updater: (prev: MagazineDesign) => MagazineDesign, recordHistory = true) => {
@@ -598,7 +615,9 @@ export function MagazineEditorModal({
     e: React.PointerEvent,
     el: MagazineCanvasElement,
     mode: "drag" | "resize" | "rotate",
-    corner?: "nw" | "ne" | "se" | "sw"
+    corner?: "nw" | "ne" | "se" | "sw",
+    activeScale = canvasScale,
+    containerEl: HTMLElement | null = stageWrapperRef.current
   ) => {
     e.stopPropagation();
     e.preventDefault();
@@ -610,20 +629,20 @@ export function MagazineEditorModal({
     const snapshot = designRef.current;
     let moved = false;
 
-    const canvasRect = stageWrapperRef.current
+    const canvasRect = containerEl
       ?.querySelector("[data-magazine-canvas='true']")
       ?.getBoundingClientRect();
     const centerX = canvasRect
-      ? canvasRect.left + (orig.x + orig.width / 2) * canvasScale
+      ? canvasRect.left + (orig.x + orig.width / 2) * activeScale
       : startX;
     const centerY = canvasRect
-      ? canvasRect.top + (orig.y + orig.height / 2) * canvasScale
+      ? canvasRect.top + (orig.y + orig.height / 2) * activeScale
       : startY;
 
     const onMove = (ev: PointerEvent) => {
       moved = true;
-      const dx = (ev.clientX - startX) / canvasScale;
-      const dy = (ev.clientY - startY) / canvasScale;
+      const dx = (ev.clientX - startX) / activeScale;
+      const dy = (ev.clientY - startY) / activeScale;
 
       if (mode === "drag") {
         setDesign((prev) => ({
@@ -1782,39 +1801,566 @@ export function MagazineEditorModal({
         </main>
       </div>
 
-      {/* Preview Modal */}
+      {/* Interactive Editable Preview Modal */}
       {previewOpen && (
         <div
           onClick={() => setPreviewOpen(false)}
-          className="fixed inset-0 z-[120] bg-[#0B1426]/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-[120] bg-[#0B1426]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl rounded-3xl bg-white p-4 sm:p-6 shadow-2xl space-y-4"
+            className="w-full max-w-5xl rounded-3xl bg-white p-4 sm:p-6 shadow-2xl space-y-3 my-auto"
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-extrabold text-[#0F172A]">
-                  {design.title} — Magazine Preview
-                </h3>
-                <p className="text-xs text-[#64748B]">
-                  {design.category} · {design.productType} · {design.subtitle}
-                </p>
+            {/* Header with editable Title & Subtitle + Undo/Redo */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex-1 min-w-[200px] space-y-1">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={design.title}
+                    onChange={(e) =>
+                      commitChange(
+                        (prev) => ({ ...prev, title: e.target.value }),
+                        false
+                      )
+                    }
+                    aria-label="Preview magazine title"
+                    className="text-base font-extrabold text-[#0F172A] bg-[#F8FAFC] hover:bg-[#F1F5F9] focus:bg-white border border-transparent focus:border-[#1D4ED8] rounded-lg px-2 py-0.5 focus:outline-none"
+                  />
+                  <span className="text-xs font-semibold text-[#1D4ED8] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full">
+                    Editable Preview
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                  <span>{design.category}</span>
+                  <span>·</span>
+                  <span>{design.productType}</span>
+                  <span>·</span>
+                  <input
+                    type="text"
+                    value={design.subtitle}
+                    onChange={(e) =>
+                      commitChange(
+                        (prev) => ({ ...prev, subtitle: e.target.value }),
+                        false
+                      )
+                    }
+                    aria-label="Preview magazine subtitle"
+                    placeholder="Subtitle / tagline"
+                    className="flex-1 min-w-[160px] bg-transparent hover:bg-[#F8FAFC] focus:bg-white border border-transparent focus:border-[#1D4ED8] rounded px-1.5 py-0.5 text-xs text-[#475569] focus:outline-none"
+                  />
+                </div>
               </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleUndo}
+                  disabled={history.length === 0}
+                  title="Undo"
+                  className="p-2 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Undo2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRedo}
+                  disabled={future.length === 0}
+                  title="Redo"
+                  className="p-2 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Redo2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(false)}
+                  aria-label="Close preview"
+                  className="w-8 h-8 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] flex items-center justify-center text-[#334155] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Contextual Element Edit Bar */}
+            <div className="min-h-[44px] rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-1.5 flex flex-wrap items-center gap-2">
+              {selectedElement ? (
+                <>
+                  {(selectedElement.kind === "text" ||
+                    selectedElement.kind === "button") && (
+                    <>
+                      <input
+                        type="text"
+                        value={selectedElement.text || ""}
+                        onChange={(e) =>
+                          updateSelectedElement({ text: e.target.value }, false)
+                        }
+                        aria-label="Preview element text"
+                        className="w-36 sm:w-44 px-2.5 py-1 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0F172A]"
+                      />
+                      <input
+                        type="number"
+                        min={10}
+                        max={120}
+                        value={selectedElement.fontSize ?? 24}
+                        onChange={(e) =>
+                          updateSelectedElement({
+                            fontSize: Number(e.target.value) || 16,
+                          })
+                        }
+                        title="Font size"
+                        className="w-16 px-2 py-1 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0F172A]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateSelectedElement({
+                            fontWeight:
+                              selectedElement.fontWeight === "bold" ||
+                              selectedElement.fontWeight === "extrabold"
+                                ? "normal"
+                                : "bold",
+                          })
+                        }
+                        title="Toggle Bold"
+                        className={`p-1.5 rounded-lg border text-xs cursor-pointer ${
+                          selectedElement.fontWeight === "bold" ||
+                          selectedElement.fontWeight === "extrabold"
+                            ? "bg-[#0F172A] text-white border-[#0F172A]"
+                            : "bg-white text-[#334155] border-[#E2E8F0]"
+                        }`}
+                      >
+                        <Bold className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
+
+                  {selectedElement.kind === "text" && (
+                    <>
+                      <input
+                        type="color"
+                        value={selectedElement.color || "#FFFFFF"}
+                        onChange={(e) =>
+                          updateSelectedElement({ color: e.target.value })
+                        }
+                        title="Text color"
+                        className="w-7 h-7 rounded border border-[#E2E8F0] cursor-pointer"
+                      />
+                      <div className="inline-flex rounded-lg border border-[#E2E8F0] overflow-hidden">
+                        {(
+                          [
+                            { id: "left", icon: AlignLeft },
+                            { id: "center", icon: AlignCenter },
+                            { id: "right", icon: AlignRight },
+                          ] as const
+                        ).map((a) => {
+                          const Icon = a.icon;
+                          return (
+                            <button
+                              key={a.id}
+                              type="button"
+                              onClick={() =>
+                                updateSelectedElement({ align: a.id })
+                              }
+                              className={`p-1.5 cursor-pointer ${
+                                (selectedElement.align || "left") === a.id
+                                  ? "bg-[#EEF2FF] text-[#1D4ED8]"
+                                  : "bg-white text-[#64748B]"
+                              }`}
+                            >
+                              <Icon className="w-3.5 h-3.5" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {selectedElement.kind === "button" && (
+                    <>
+                      <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B]">
+                        <span>Bg</span>
+                        <input
+                          type="color"
+                          value={selectedElement.bgColor || "#1D4ED8"}
+                          onChange={(e) =>
+                            updateSelectedElement({ bgColor: e.target.value })
+                          }
+                          className="w-6 h-6 rounded border border-[#E2E8F0] cursor-pointer"
+                        />
+                      </label>
+                      <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B]">
+                        <span>Text</span>
+                        <input
+                          type="color"
+                          value={selectedElement.textColor || "#FFFFFF"}
+                          onChange={(e) =>
+                            updateSelectedElement({ textColor: e.target.value })
+                          }
+                          className="w-6 h-6 rounded border border-[#E2E8F0] cursor-pointer"
+                        />
+                      </label>
+                      <input
+                        type="url"
+                        value={selectedElement.href || ""}
+                        onChange={(e) =>
+                          updateSelectedElement(
+                            { href: e.target.value },
+                            false
+                          )
+                        }
+                        placeholder="https://..."
+                        className="w-32 sm:w-40 px-2.5 py-1 rounded-lg bg-white border border-[#CBD5E1] text-xs text-[#0F172A]"
+                      />
+                    </>
+                  )}
+
+                  {selectedElement.kind === "shape" && (
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#64748B]">
+                      <span>Fill</span>
+                      <input
+                        type="color"
+                        value={
+                          selectedElement.fillColor?.startsWith("#")
+                            ? selectedElement.fillColor
+                            : "#1D4ED8"
+                        }
+                        onChange={(e) =>
+                          updateSelectedElement({ fillColor: e.target.value })
+                        }
+                        className="w-6 h-6 rounded border border-[#E2E8F0] cursor-pointer"
+                      />
+                    </label>
+                  )}
+
+                  {selectedElement.kind === "image" && (
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#64748B]">
+                      <span>Radius</span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={48}
+                        value={selectedElement.borderRadius ?? 16}
+                        onChange={(e) =>
+                          updateSelectedElement({
+                            borderRadius: Number(e.target.value),
+                          })
+                        }
+                        className="w-20 accent-[#1D4ED8]"
+                      />
+                    </label>
+                  )}
+
+                  <div className="ml-auto flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSelectedElement({ zIndex: maxZ + 1 })
+                      }
+                      title="Bring Forward"
+                      className="p-1.5 rounded-lg hover:bg-white text-[#334155] cursor-pointer"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSelectedElement({
+                          zIndex: Math.max(1, selectedElement.zIndex - 1),
+                        })
+                      }
+                      title="Send Backward"
+                      className="p-1.5 rounded-lg hover:bg-white text-[#334155] cursor-pointer"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addElement({
+                          ...selectedElement,
+                          x: selectedElement.x + 24,
+                          y: selectedElement.y + 24,
+                        })
+                      }
+                      title="Duplicate"
+                      className="p-1.5 rounded-lg hover:bg-white text-[#334155] cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={deleteSelected}
+                      title="Delete"
+                      className="p-1.5 rounded-lg hover:bg-[#FCE8E6] text-[#C5221F] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <span className="text-xs text-[#64748B]">
+                  Click any element on the preview below to select, drag, resize, rotate, or edit it directly.
+                </span>
+              )}
+            </div>
+
+            {/* Interactive Selectable & Editable Preview Canvas */}
+            <div
+              ref={previewStageRef}
+              onPointerDown={() => {
+                setSelectedId(null);
+                setEditingTextId(null);
+              }}
+              className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner select-none"
+            >
+              <div
+                data-magazine-canvas="true"
+                style={{
+                  width: CANVAS_W,
+                  height: CANVAS_H,
+                  transform: `scale(${previewScale})`,
+                  transformOrigin: "top left",
+                  ...(design.background.type === "image"
+                    ? {
+                        backgroundImage: `url(${design.background.value})`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                      }
+                    : { background: design.background.value }),
+                }}
+                className="relative"
+              >
+                {[...design.elements]
+                  .sort((a, b) => a.zIndex - b.zIndex)
+                  .map((el) => {
+                    const isSelected = el.id === selectedId;
+                    const isEditing = el.id === editingTextId;
+                    return (
+                      <div
+                        key={el.id}
+                        onPointerDown={(e) => {
+                          if (isEditing) {
+                            e.stopPropagation();
+                            return;
+                          }
+                          startPointerInteraction(
+                            e,
+                            el,
+                            "drag",
+                            undefined,
+                            previewScale,
+                            previewStageRef.current
+                          );
+                        }}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          if (el.kind === "text" || el.kind === "button") {
+                            setSelectedId(el.id);
+                            setEditingTextId(el.id);
+                          }
+                        }}
+                        style={{
+                          position: "absolute",
+                          left: el.x,
+                          top: el.y,
+                          width: el.width,
+                          height: el.height,
+                          transform: `rotate(${el.rotation || 0}deg)`,
+                          zIndex: el.zIndex,
+                        }}
+                        className={`cursor-move select-none ${
+                          isSelected
+                            ? "ring-2 ring-[#38BDF8] shadow-[0_0_0_1px_#1D4ED8]"
+                            : "hover:ring-1 hover:ring-white/60"
+                        }`}
+                      >
+                        {el.kind === "text" &&
+                          (isEditing ? (
+                            <textarea
+                              autoFocus
+                              value={el.text || ""}
+                              onChange={(e) =>
+                                updateSelectedElement(
+                                  { text: e.target.value },
+                                  false
+                                )
+                              }
+                              onBlur={() => setEditingTextId(null)}
+                              style={{
+                                fontSize: el.fontSize ?? 28,
+                                fontWeight:
+                                  el.fontWeight === "extrabold"
+                                    ? 800
+                                    : el.fontWeight === "bold"
+                                    ? 700
+                                    : el.fontWeight === "semibold"
+                                    ? 600
+                                    : 400,
+                                color: el.color ?? "#FFFFFF",
+                                textAlign: el.align ?? "left",
+                                lineHeight: 1.2,
+                              }}
+                              className="w-full h-full bg-black/20 text-inherit resize-none focus:outline-none p-1"
+                            />
+                          ) : (
+                            <div
+                              style={{
+                                fontSize: el.fontSize ?? 28,
+                                fontWeight:
+                                  el.fontWeight === "extrabold"
+                                    ? 800
+                                    : el.fontWeight === "bold"
+                                    ? 700
+                                    : el.fontWeight === "semibold"
+                                    ? 600
+                                    : 400,
+                                color: el.color ?? "#FFFFFF",
+                                textAlign: el.align ?? "left",
+                                lineHeight: 1.2,
+                              }}
+                              className="w-full h-full flex items-center whitespace-pre-wrap break-words px-1"
+                            >
+                              <span className="w-full">{el.text}</span>
+                            </div>
+                          ))}
+
+                        {el.kind === "image" && (
+                          <div
+                            style={{ borderRadius: el.borderRadius ?? 16 }}
+                            className="w-full h-full overflow-hidden bg-black/20"
+                          >
+                            {el.src && (
+                              <img
+                                src={el.src}
+                                alt=""
+                                draggable={false}
+                                style={{ objectFit: el.objectFit ?? "cover" }}
+                                className="w-full h-full"
+                              />
+                            )}
+                          </div>
+                        )}
+
+                        {el.kind === "button" &&
+                          (isEditing ? (
+                            <input
+                              autoFocus
+                              type="text"
+                              value={el.text || ""}
+                              onChange={(e) =>
+                                updateSelectedElement(
+                                  { text: e.target.value },
+                                  false
+                                )
+                              }
+                              onBlur={() => setEditingTextId(null)}
+                              style={{
+                                backgroundColor: el.bgColor ?? "#1D4ED8",
+                                color: el.textColor ?? "#FFFFFF",
+                                borderRadius: el.borderRadius ?? 999,
+                                fontSize: el.fontSize ?? 15,
+                              }}
+                              className="w-full h-full text-center font-bold px-3 focus:outline-none"
+                            />
+                          ) : (
+                            <div
+                              style={{
+                                backgroundColor: el.bgColor ?? "#1D4ED8",
+                                color: el.textColor ?? "#FFFFFF",
+                                borderRadius: el.borderRadius ?? 999,
+                                fontSize: el.fontSize ?? 15,
+                              }}
+                              className="w-full h-full flex items-center justify-center font-bold px-4 shadow-lg"
+                            >
+                              <span className="truncate">
+                                {el.text || "Open App"}
+                              </span>
+                            </div>
+                          ))}
+
+                        {el.kind === "shape" && (
+                          <div
+                            style={{
+                              backgroundColor:
+                                el.fillColor ?? "rgba(255,255,255,0.16)",
+                              borderColor:
+                                el.borderColor ?? "rgba(255,255,255,0.3)",
+                              borderWidth: el.borderWidth ?? 1,
+                              borderStyle: "solid",
+                              borderRadius:
+                                el.shapeType === "circle" ||
+                                el.shapeType === "pill"
+                                  ? 9999
+                                  : el.shapeType === "rounded"
+                                  ? 20
+                                  : 0,
+                            }}
+                            className="w-full h-full"
+                          />
+                        )}
+
+                        {isSelected && !isEditing && (
+                          <>
+                            <button
+                              type="button"
+                              aria-label="Rotate preview element"
+                              onPointerDown={(e) =>
+                                startPointerInteraction(
+                                  e,
+                                  el,
+                                  "rotate",
+                                  undefined,
+                                  previewScale,
+                                  previewStageRef.current
+                                )
+                              }
+                              className="absolute -top-8 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white border-2 border-[#1D4ED8] text-[#1D4ED8] flex items-center justify-center shadow cursor-grab active:cursor-grabbing"
+                            >
+                              <RotateCw className="w-3 h-3" />
+                            </button>
+
+                            {(["nw", "ne", "se", "sw"] as const).map((corner) => (
+                              <span
+                                key={corner}
+                                onPointerDown={(e) =>
+                                  startPointerInteraction(
+                                    e,
+                                    el,
+                                    "resize",
+                                    corner,
+                                    previewScale,
+                                    previewStageRef.current
+                                  )
+                                }
+                                className={`absolute w-3.5 h-3.5 rounded-full bg-white border-2 border-[#1D4ED8] shadow ${
+                                  corner === "nw"
+                                    ? "-top-1.5 -left-1.5 cursor-nwse-resize"
+                                    : corner === "ne"
+                                    ? "-top-1.5 -right-1.5 cursor-nesw-resize"
+                                    : corner === "se"
+                                    ? "-bottom-1.5 -right-1.5 cursor-nwse-resize"
+                                    : "-bottom-1.5 -left-1.5 cursor-nesw-resize"
+                                }`}
+                              />
+                            ))}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setPreviewOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] flex items-center justify-center text-[#334155] cursor-pointer"
+                onClick={handleSave}
+                disabled={saving}
+                className="px-4 py-2 rounded-full bg-[#EEF2FF] text-xs font-semibold text-[#1D4ED8] cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                Save Draft
               </button>
-            </div>
-
-            <div className="rounded-2xl overflow-hidden border border-[#E2E8F0]">
-              <MagazineCanvasRenderer design={design} interactive />
-            </div>
-
-            <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setPreviewOpen(false)}
