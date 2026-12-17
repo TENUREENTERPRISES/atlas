@@ -194,6 +194,9 @@ create policy "Users can update own profile" on public.profiles for update using
 create policy "Approved products are viewable by everyone" on public.products for select using (status = 'approved' or auth.uid() = developer_id);
 create policy "Authenticated users can submit products" on public.products for insert with check (auth.role() = 'authenticated');
 create policy "Owners can update own products" on public.products for update using (auth.uid() = developer_id);
+create policy "Admins can update any product" on public.products for update using (
+  exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
+);
 
 create policy "Videos are viewable by everyone" on public.videos for select using (true);
 create policy "Authenticated users can publish videos" on public.videos for insert with check (auth.role() = 'authenticated');

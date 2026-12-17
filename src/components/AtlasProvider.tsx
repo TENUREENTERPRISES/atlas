@@ -1439,96 +1439,98 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         products: mergeById([newProd], prevShared.products),
         videos: mergeById([newVid], prevShared.videos),
       });
+    }
 
-      const supabase = createClient();
-      if (supabase) {
-        (async () => {
-          try {
-            let finalVideoUrl = newVid.videoUrl;
-            let finalImageUrl = newVid.imageUrl;
-            let finalIconUrl = newProd.iconUrl;
+    const supabase = createClient();
+    if (supabase) {
+      (async () => {
+        try {
+          let finalVideoUrl = newVid.videoUrl;
+          let finalImageUrl = newVid.imageUrl;
+          let finalIconUrl = newProd.iconUrl;
 
-            if (data.mediaFile) {
-              const ext = data.mediaFile.name.split(".").pop() || "mp4";
-              const path = `media/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-              const { error: upErr } = await supabase.storage
+          if (data.mediaFile) {
+            const ext = data.mediaFile.name.split(".").pop() || "mp4";
+            const path = `media/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+            const { error: upErr } = await supabase.storage
+              .from("theatre-media")
+              .upload(path, data.mediaFile, { upsert: true });
+            if (!upErr) {
+              const { data: pub } = supabase.storage
                 .from("theatre-media")
-                .upload(path, data.mediaFile, { upsert: true });
-              if (!upErr) {
-                const { data: pub } = supabase.storage
-                  .from("theatre-media")
-                  .getPublicUrl(path);
-                if (data.mediaFile.type.startsWith("video/")) {
-                  finalVideoUrl = pub.publicUrl;
-                } else {
-                  finalImageUrl = pub.publicUrl;
-                }
+                .getPublicUrl(path);
+              if (data.mediaFile.type.startsWith("video/")) {
+                finalVideoUrl = pub.publicUrl;
+              } else {
+                finalImageUrl = pub.publicUrl;
               }
             }
-
-            if (data.iconFile) {
-              const ext = data.iconFile.name.split(".").pop() || "png";
-              const path = `icons/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-              const { error: iconErr } = await supabase.storage
-                .from("theatre-media")
-                .upload(path, data.iconFile, { upsert: true });
-              if (!iconErr) {
-                const { data: pub } = supabase.storage
-                  .from("theatre-media")
-                  .getPublicUrl(path);
-                finalIconUrl = pub.publicUrl;
-              }
-            }
-
-            const { data: insertedProd } = await supabase
-              .from("products")
-              .insert({
-                slug: newProd.slug,
-                name: newProd.name,
-                tagline: newProd.tagline,
-                description: newProd.description,
-                type: newProd.type,
-                category: newProd.category,
-                icon_url: finalIconUrl,
-                website_url: newProd.websiteUrl,
-                download_url: newProd.downloadUrl,
-                developer_id: author.id,
-                developer_name: newProd.developerName,
-                developer_username: newProd.developerUsername,
-                rating_avg: newProd.ratingAvg,
-                review_count: newProd.reviewCount,
-                rank_position: newProd.rankPosition,
-                is_sponsored: newProd.isSponsored,
-                status: newProd.status,
-                pricing: newProd.pricing,
-                platforms: newProd.platforms,
-                accent_color: newProd.accentColor,
-                cta_text: newProd.ctaText,
-                subscription: newProd.subscription,
-              })
-              .select()
-              .single();
-
-            if (insertedProd) {
-              await supabase.from("videos").insert({
-                product_id: insertedProd.id,
-                creator_id: author.id,
-                title: newVid.title,
-                caption: newVid.caption,
-                video_url: finalVideoUrl,
-                image_url: finalImageUrl,
-                visual_theme: newVid.visualTheme,
-                duration_seconds: newVid.durationSeconds,
-                is_sponsored: newVid.isSponsored,
-                feed_tags: newVid.feedTags,
-              });
-            }
-          } catch {
-            // keep local state if Supabase write fails
           }
-        })();
-      }
 
+          if (data.iconFile) {
+            const ext = data.iconFile.name.split(".").pop() || "png";
+            const path = `icons/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+            const { error: iconErr } = await supabase.storage
+              .from("theatre-media")
+              .upload(path, data.iconFile, { upsert: true });
+            if (!iconErr) {
+              const { data: pub } = supabase.storage
+                .from("theatre-media")
+                .getPublicUrl(path);
+              finalIconUrl = pub.publicUrl;
+            }
+          }
+
+          const { data: insertedProd } = await supabase
+            .from("products")
+            .insert({
+              slug: newProd.slug,
+              name: newProd.name,
+              tagline: newProd.tagline,
+              description: newProd.description,
+              type: newProd.type,
+              category: newProd.category,
+              icon_url: finalIconUrl,
+              website_url: newProd.websiteUrl,
+              download_url: newProd.downloadUrl,
+              developer_id: author.id,
+              developer_name: newProd.developerName,
+              developer_username: newProd.developerUsername,
+              rating_avg: newProd.ratingAvg,
+              review_count: newProd.reviewCount,
+              rank_position: newProd.rankPosition,
+              is_sponsored: newProd.isSponsored,
+              status: newProd.status,
+              pricing: newProd.pricing,
+              platforms: newProd.platforms,
+              accent_color: newProd.accentColor,
+              cta_text: newProd.ctaText,
+              subscription: newProd.subscription,
+            })
+            .select()
+            .single();
+
+          if (insertedProd) {
+            await supabase.from("videos").insert({
+              product_id: insertedProd.id,
+              creator_id: author.id,
+              title: newVid.title,
+              caption: newVid.caption,
+              video_url: finalVideoUrl,
+              image_url: finalImageUrl,
+              visual_theme: newVid.visualTheme,
+              duration_seconds: newVid.durationSeconds,
+              is_sponsored: newVid.isSponsored,
+              feed_tags: newVid.feedTags,
+            });
+          }
+        } catch {
+          // keep local state if Supabase write fails
+        }
+      })();
+    }
+
+    if (data.autoApprove) {
       const formData = new FormData();
       formData.append(
         "payload",
@@ -1575,15 +1577,15 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       kind: "owned_app",
       title: data.autoApprove
         ? `${data.name} is live on Theatre`
-        : `${data.name} submitted for review`,
-      message: `Rank #${newProd.rankPosition} · £${initialSpend.toLocaleString()}/mo · Next billing ${initialBillingDate}`,
-      href: `/product/${newProd.slug}`,
+        : `${data.name} sent for admin approval`,
+      message: `Payment completed (£${initialSpend.toLocaleString()}/mo) · Rank #${newProd.rankPosition} · Pending admin review`,
+      href: data.autoApprove ? `/product/${newProd.slug}` : "/admin",
     });
 
     showToast(
       data.autoApprove
         ? `${data.name} published live to Theatre!`
-        : "Product submitted for editorial review"
+        : `${data.name} payment completed — awaiting admin approval`
     );
     return newProd;
   };
@@ -1629,10 +1631,64 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
   };
 
   const moderateProduct = (productId: string, status: "approved" | "rejected") => {
-    setProducts((prev) =>
-      prev.map((p) => (p.id === productId ? { ...p, status } : p))
+    const target = products.find((p) => p.id === productId);
+    const nextProducts = products.map((p) =>
+      p.id === productId ? { ...p, status } : p
     );
-    showToast(`Product ${status === "approved" ? "approved & published" : "rejected"}`);
+    setProducts(nextProducts);
+    persist({
+      customProducts: nextProducts.filter((p) => !SEED_PRODUCT_IDS.has(p.id)),
+    });
+
+    if (target) {
+      const supabase = createClient();
+      if (supabase) {
+        supabase
+          .from("products")
+          .update({ status })
+          .eq("slug", target.slug)
+          .then(() => {});
+      }
+
+      if (status === "approved") {
+        const approvedProd: Product = { ...target, status: "approved" };
+        const matchingVid = videos.find((v) => v.productId === target.id);
+        const prevShared = readSharedTheatre();
+        writeSharedTheatre({
+          products: mergeById([approvedProd], prevShared.products),
+          videos: matchingVid
+            ? mergeById([matchingVid], prevShared.videos)
+            : prevShared.videos,
+        });
+        if (matchingVid) {
+          const formData = new FormData();
+          formData.append(
+            "payload",
+            JSON.stringify({ product: approvedProd, video: matchingVid })
+          );
+          fetch("/api/theatre-ads", { method: "POST", body: formData }).catch(
+            () => {}
+          );
+        }
+      }
+
+      pushNotification({
+        kind: "owned_app",
+        title:
+          status === "approved"
+            ? `${target.name} approved & live!`
+            : `${target.name} was not approved`,
+        message:
+          status === "approved"
+            ? "Your advertisement is now live across Theatre, Magazines & Rankings."
+            : "Please review your advertisement details and resubmit.",
+        href: status === "approved" ? `/product/${target.slug}` : "/advertise",
+      });
+    }
+
+    showToast(
+      `Advertisement ${status === "approved" ? "approved & published live" : "rejected"}`
+    );
   };
 
   const createCampaign: AtlasContextValue["createCampaign"] = (data) => {

@@ -269,7 +269,7 @@ export default function CampaignCreatorPage() {
         : ["Web"],
       videoTitle: `${productName.trim()} — Live Showcase`,
       videoCaption: displayHook,
-      autoApprove: true,
+      autoApprove: false,
       isSponsored: monthlySpend > 0,
       developerName: developerName.trim() || undefined,
       videoUrl: mediaKind === "video" && mediaUrl ? mediaUrl : undefined,
@@ -290,18 +290,20 @@ export default function CampaignCreatorPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#F4F8FF] via-[#F8FAFD] to-white text-[#0B1426] flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-xl rounded-[32px] bg-white/95 border border-white p-8 sm:p-10 shadow-[0_24px_60px_-14px_rgba(29,78,216,0.18)] text-center space-y-6">
-          <div className="w-16 h-16 rounded-full bg-[#EEF2FF] text-[#1D4ED8] flex items-center justify-center mx-auto shadow-inner">
+          <div className="w-16 h-16 rounded-full bg-[#FEF7E0] text-[#B06000] flex items-center justify-center mx-auto shadow-inner">
             <CheckCircle2 className="w-9 h-9" />
           </div>
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6F4EA] text-[#137333] text-xs font-semibold">
-              Live · {launchedId}
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF7E0] text-[#B06000] text-xs font-semibold">
+              Payment Completed · Pending Admin Approval · {launchedId}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1426] mt-3">
-              Submission &amp; Campaign Launched
+              Advertisement Sent for Approval
             </h1>
             <p className="text-sm text-[#475569] mt-2 leading-relaxed">
-              <strong>{productName}</strong> ({pricing} · v{versionNumber || "1.0.0"}) is now scheduled across{" "}
+              <strong>{productName}</strong> has completed payment and is now in{" "}
+              <span className="font-semibold text-[#0B1426]">Pending Advertisements</span>.
+              Once approved by an admin on the Admin Dashboard, it will go live across{" "}
               <span className="font-semibold text-[#0B1426]">
                 {adFormat === "combined"
                   ? "PLAZZA Theatre & Magazines"
@@ -342,18 +344,18 @@ export default function CampaignCreatorPage() {
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Link
-              href="/theatre"
+              href="/admin"
               className="flex-1 py-3 px-5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_-6px_rgba(29,78,216,0.45)]"
             >
-              <span>View Theatre</span>
+              <span>Open Admin Dashboard</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
             <button
               type="button"
               onClick={() => setLaunchedId(null)}
-              className="py-3 px-5 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0B1426] font-semibold text-sm transition-colors"
+              className="py-3 px-5 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0B1426] font-semibold text-sm transition-colors cursor-pointer"
             >
-              Add Another App
+              Submit Another
             </button>
           </div>
         </div>

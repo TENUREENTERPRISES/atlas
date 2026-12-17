@@ -114,15 +114,15 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Moderation Queue */}
+        {/* Pending Advertisements Queue */}
         <section className="rounded-3xl google-card overflow-hidden">
           <div className="px-6 py-4 border-b border-[#E8EAED] flex items-center justify-between">
             <div>
               <h2 className="font-serif text-xl font-semibold text-[#202124]">
-                Submission Moderation Queue
+                Pending Advertisements
               </h2>
               <p className="text-xs text-[#5F6368]">
-                Approved products appear immediately in Global Rankings & Discover.
+                Completed ad payments awaiting admin approval before going live on Theatre, Magazines &amp; Rankings.
               </p>
             </div>
             <span className="px-3 py-1 rounded-full bg-[#FEF7E0] text-[#B06000] text-xs font-mono font-semibold">
@@ -132,7 +132,7 @@ export default function AdminDashboardPage() {
 
           {pendingProducts.length === 0 ? (
             <div className="p-10 text-center text-sm text-[#5F6368]">
-              All developer submissions have been reviewed.
+              No pending advertisements right now. All paid submissions have been reviewed.
             </div>
           ) : (
             <div className="divide-y divide-[#E8EAED]">
@@ -142,11 +142,19 @@ export default function AdminDashboardPage() {
                   className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-4">
-                    <div
-                      className={`w-11 h-11 rounded-xl ${product.logoBg} flex items-center justify-center font-serif font-bold text-white text-sm shrink-0`}
-                    >
-                      {product.logoText}
-                    </div>
+                    {product.iconUrl ? (
+                      <img
+                        src={product.iconUrl}
+                        alt={product.name}
+                        className="w-11 h-11 rounded-xl object-cover shrink-0 border border-[#E8EAED]"
+                      />
+                    ) : (
+                      <div
+                        className={`w-11 h-11 rounded-xl ${product.logoBg} flex items-center justify-center font-serif font-bold text-white text-sm shrink-0`}
+                      >
+                        {product.logoText}
+                      </div>
+                    )}
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-[#202124]">
@@ -157,6 +165,9 @@ export default function AdminDashboardPage() {
                         </span>
                         <span className="text-xs uppercase px-2 py-0.5 rounded bg-[#EEF2FF] text-[#1D4ED8] font-semibold">
                           {product.category}
+                        </span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-[#E6F4EA] text-[#137333] font-semibold">
+                          Paid · £{(product.subscription?.monthlySpend ?? 0).toLocaleString()}/mo
                         </span>
                       </div>
                       <p className="text-xs text-[#3C4043] mt-1">{product.tagline}</p>
@@ -169,14 +180,14 @@ export default function AdminDashboardPage() {
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => moderateProduct(product.id, "approved")}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E6F4EA] hover:bg-[#CEEAD6] text-[#137333] text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E6F4EA] hover:bg-[#CEEAD6] text-[#137333] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Approve</span>
                     </button>
                     <button
                       onClick={() => moderateProduct(product.id, "rejected")}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FCE8E6] hover:bg-[#FAD2CF] text-[#C5221F] text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FCE8E6] hover:bg-[#FAD2CF] text-[#C5221F] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Reject</span>
