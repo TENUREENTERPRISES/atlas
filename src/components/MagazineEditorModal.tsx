@@ -244,7 +244,7 @@ export function MagazineCanvasRenderer({
   return (
     <div
       ref={containerRef}
-      className="relative w-full aspect-[16/9] overflow-hidden select-none"
+      className="relative w-full aspect-[3/1] overflow-hidden select-none"
       style={bgStyle}
     >
       <div
@@ -2149,7 +2149,7 @@ export function MagazineEditorModal({
                 setSelectedId(null);
                 setEditingTextId(null);
               }}
-              className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner select-none"
+              className="relative w-full aspect-[3/1] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner select-none"
             >
               <div
                 data-magazine-canvas="true"
