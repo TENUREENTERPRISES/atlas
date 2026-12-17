@@ -108,87 +108,87 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-12 bg-[#050A18]">
-      {/* Logo-Coloured High-Contrast Liquid Background */}
+    <div className="relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-12 bg-[#F4F7FF]">
+      {/* Light-Mode Logo-Coloured Liquid Glass Background */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        {/* Deep midnight contrast base */}
+        {/* Airy ice-white / pearl base */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(120% 90% at 50% 0%, #0F1B3D 0%, #070D21 52%, #040712 100%)",
+              "linear-gradient(145deg, #FAFCFF 0%, #EDF3FF 48%, #F4EEFF 100%)",
           }}
         />
 
         {/* Liquid Blob 1: Plazza Electric Violet / Magenta */}
         <div
-          className="absolute -top-[18%] -left-[14%] w-[64vw] h-[64vw] max-w-[820px] max-h-[820px] rounded-[44%_56%_62%_38%/48%_40%_60%_52%] opacity-85 blur-[72px] will-change-transform"
+          className="absolute -top-[18%] -left-[12%] w-[62vw] h-[62vw] max-w-[820px] max-h-[820px] rounded-[44%_56%_62%_38%/48%_40%_60%_52%] opacity-65 blur-[68px] will-change-transform"
           style={{
             background:
-              "radial-gradient(circle at 38% 38%, #D946EF 0%, #9333EA 45%, #4C1D95 85%, transparent 100%)",
+              "radial-gradient(circle at 38% 38%, #E879F9 0%, #A855F7 44%, #C4B5FD 78%, transparent 100%)",
             animation: "plazzaLiquidA 22s ease-in-out infinite alternate",
           }}
         />
 
         {/* Liquid Blob 2: Plazza Luminous Cyan / Aqua */}
         <div
-          className="absolute -top-[16%] -right-[12%] w-[58vw] h-[58vw] max-w-[760px] max-h-[760px] rounded-[58%_42%_38%_62%/42%_58%_42%_58%] opacity-85 blur-[68px] will-change-transform"
+          className="absolute -top-[14%] -right-[10%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-[58%_42%_38%_62%/42%_58%_42%_58%] opacity-70 blur-[64px] will-change-transform"
           style={{
             background:
-              "radial-gradient(circle at 60% 35%, #22D3EE 0%, #06B6D4 42%, #1D4ED8 82%, transparent 100%)",
+              "radial-gradient(circle at 60% 35%, #67E8F9 0%, #22D3EE 40%, #93C5FD 78%, transparent 100%)",
             animation: "plazzaLiquidB 26s ease-in-out infinite alternate",
           }}
         />
 
-        {/* Liquid Blob 3: Plazza Royal Cobalt Blue core */}
+        {/* Liquid Blob 3: Plazza Royal Cobalt Blue */}
         <div
-          className="absolute -bottom-[26%] left-[14%] w-[72vw] h-[58vw] max-w-[920px] max-h-[720px] rounded-[52%_48%_60%_40%/60%_42%_58%_40%] opacity-90 blur-[76px] will-change-transform"
+          className="absolute -bottom-[24%] left-[16%] w-[72vw] h-[58vw] max-w-[920px] max-h-[720px] rounded-[52%_48%_60%_40%/60%_42%_58%_40%] opacity-60 blur-[72px] will-change-transform"
           style={{
             background:
-              "radial-gradient(circle at 50% 50%, #3B82F6 0%, #1D4ED8 48%, #6D28D9 88%, transparent 100%)",
+              "radial-gradient(circle at 50% 50%, #60A5FA 0%, #3B82F6 44%, #A78BFA 80%, transparent 100%)",
             animation: "plazzaLiquidC 20s ease-in-out infinite alternate",
           }}
         />
 
-        {/* Glossy liquid wave ribbons */}
+        {/* Frosted liquid glass wave ribbons with specular white sheen */}
         <svg
-          className="absolute inset-0 w-full h-full opacity-55 mix-blend-screen"
+          className="absolute inset-0 w-full h-full opacity-75"
           viewBox="0 0 1440 900"
           preserveAspectRatio="none"
         >
           <defs>
-            <linearGradient id="plazzaWave1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.65" />
-              <stop offset="50%" stopColor="#2563EB" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#C026D3" stopOpacity="0.6" />
+            <linearGradient id="plazzaLightWave1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82" />
+              <stop offset="50%" stopColor="#BAE6FD" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#E9D5FF" stopOpacity="0.55" />
             </linearGradient>
-            <linearGradient id="plazzaWave2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#A855F7" stopOpacity="0.55" />
-              <stop offset="55%" stopColor="#1D4ED8" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.6" />
+            <linearGradient id="plazzaLightWave2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.78" />
+              <stop offset="55%" stopColor="#DBEAFE" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#CFFAFE" stopOpacity="0.55" />
             </linearGradient>
           </defs>
           <path
-            d="M-80,260 C240,110 520,410 860,230 C1150,75 1330,220 1520,140 L1520,960 L-80,960 Z"
-            fill="url(#plazzaWave1)"
-            opacity="0.34"
+            d="M-80,250 C240,105 530,395 870,220 C1160,70 1340,210 1520,135 L1520,960 L-80,960 Z"
+            fill="url(#plazzaLightWave1)"
+            opacity="0.55"
           />
           <path
-            d="M-60,540 C280,690 610,360 980,520 C1220,625 1370,460 1520,510 L1520,960 L-60,960 Z"
-            fill="url(#plazzaWave2)"
-            opacity="0.4"
+            d="M-60,550 C290,695 620,375 980,525 C1225,625 1375,465 1520,515 L1520,960 L-60,960 Z"
+            fill="url(#plazzaLightWave2)"
+            opacity="0.65"
           />
         </svg>
 
-        {/* Subtle radial vignette for crisp card contrast */}
+        {/* Soft frosted glass diffusion veil */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 backdrop-blur-[14px]"
           style={{
             background:
-              "radial-gradient(circle at 50% 48%, rgba(5,10,24,0.12) 0%, rgba(5,10,24,0.52) 100%)",
+              "radial-gradient(circle at 50% 45%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.14) 100%)",
           }}
         />
       </div>
@@ -220,7 +220,7 @@ export default function AuthPage() {
         }
       `}</style>
 
-      <div className="relative z-10 w-full max-w-md p-7 sm:p-8 rounded-3xl bg-white/95 backdrop-blur-2xl border border-white/70 shadow-[0_28px_90px_rgba(3,7,18,0.65)] space-y-6">
+      <div className="relative z-10 w-full max-w-md p-7 sm:p-8 rounded-3xl bg-white/85 backdrop-blur-2xl border border-white/95 shadow-[0_24px_70px_rgba(37,99,235,0.14),0_4px_24px_rgba(15,23,42,0.06)] space-y-6">
         <div className="text-center">
           <AtlasLogo size="lg" className="mx-auto mb-4" />
           <h1 className="font-serif text-3xl font-semibold text-[#202124]">
