@@ -1718,6 +1718,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
   const activeVideos = videos.filter(
     (v) =>
       SEED_VIDEO_IDS.has(v.id) ||
+      v.isSponsored ||
       !v.createdAt ||
       Date.now() - new Date(v.createdAt).getTime() <= 180 * 24 * 60 * 60 * 1000
   );

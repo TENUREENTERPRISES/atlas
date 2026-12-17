@@ -278,7 +278,7 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
--- 180-day Theatre video retention cleanup helper
+-- 180-day Theatre video retention cleanup helper (only expires free/non-sponsored videos)
 create or replace function public.cleanup_expired_videos()
 returns integer
 language plpgsql
@@ -288,7 +288,8 @@ declare
   deleted_count integer;
 begin
   delete from public.videos
-  where created_at < now() - interval '180 days';
+  where is_sponsored = false
+    and created_at < now() - interval '180 days';
   get diagnostics deleted_count = row_count;
   return deleted_count;
 end;
