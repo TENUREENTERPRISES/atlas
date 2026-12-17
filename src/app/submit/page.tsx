@@ -1082,7 +1082,10 @@ export default function CampaignCreatorPage() {
                     </div>
 
                     {savedMagazineDesign ? (
-                      <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#0B1426]">
+                      <div
+                        aria-label="Saved magazine banner preview"
+                        className="relative aspect-[16/9] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#0B1426]"
+                      >
                         <MagazineCanvasRenderer design={savedMagazineDesign} />
                       </div>
                     ) : bannerUrl ? (
