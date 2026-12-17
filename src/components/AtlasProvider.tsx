@@ -96,7 +96,7 @@ interface AtlasContextValue {
     password: string,
     displayName: string,
     username: string
-  ) => Promise<{ error?: string }>;
+  ) => Promise<{ error?: string; needsConfirmation?: boolean }>;
   signInWithOAuth: (
     provider: "google" | "apple" | "azure" | "github" | "discord",
     nextPath?: string
@@ -1093,7 +1093,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         ? "Welcome to PLAZZA! Your account is ready."
         : "Check your email to confirm your PLAZZA account"
     );
-    return {};
+    return { needsConfirmation: !data?.session };
   };
 
   const signInWithOAuth = async (

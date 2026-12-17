@@ -59,7 +59,7 @@ export default function AuthPage() {
     } else if (mode === "signup") {
       const res = await signUpWithEmail(email, password, displayName, username);
       if (res.error) setError(res.error);
-      else if (isSupabaseLive) {
+      else if (res.needsConfirmation) {
         setNotice("Account created! Check your email for the confirmation link.");
       } else {
         router.push(getNextPath("/profile"));

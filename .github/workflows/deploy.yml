@@ -28,5 +28,5 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NEXT_PUBLIC_SUPABASE_URL: https://lmmruoejffhcsimdbhdt.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxtbXJ1b2VqZmZoY3NpbWRiaGR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTczNjgsImV4cCI6MjExMjk5MzM2OH0.k0-UdQRIePf9x8CUe43AwfQnoodl7u0iODSUefXv6U
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_XkV74EWRFTX_BFB-Z1FwUw_VKEFh61J
         run: npm run deploy:vinext
