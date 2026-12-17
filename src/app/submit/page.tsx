@@ -315,7 +315,8 @@ export default function CampaignCreatorPage() {
         .filter(Boolean),
       rankPosition: placement.worldRank || undefined,
       monthlySpend,
-      mediaFile: videoFile ?? bannerFile,
+      mediaFile: videoFile,
+      bannerFile,
       iconFile,
     });
     if (

@@ -139,6 +139,7 @@ interface AtlasContextValue {
     monthlySpend?: number;
     nextBillingDate?: string;
     mediaFile?: File | null;
+    bannerFile?: File | null;
     iconFile?: File | null;
   }) => Product;
   updateProductSubscription: (
@@ -1623,6 +1624,20 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
               } else {
                 finalImageUrl = pub.publicUrl;
               }
+            }
+          }
+
+          if (data.bannerFile) {
+            const ext = data.bannerFile.name.split(".").pop() || "png";
+            const path = `banners/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+            const { error: banErr } = await supabase.storage
+              .from("theatre-media")
+              .upload(path, data.bannerFile, { upsert: true });
+            if (!banErr) {
+              const { data: pub } = supabase.storage
+                .from("theatre-media")
+                .getPublicUrl(path);
+              finalImageUrl = pub.publicUrl;
             }
           }
 
