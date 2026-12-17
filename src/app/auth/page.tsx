@@ -108,8 +108,119 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[#F8F9FA]">
-      <div className="w-full max-w-md p-7 sm:p-8 rounded-3xl google-card space-y-6">
+    <div className="relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-12 bg-[#050A18]">
+      {/* Logo-Coloured High-Contrast Liquid Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        {/* Deep midnight contrast base */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(120% 90% at 50% 0%, #0F1B3D 0%, #070D21 52%, #040712 100%)",
+          }}
+        />
+
+        {/* Liquid Blob 1: Plazza Electric Violet / Magenta */}
+        <div
+          className="absolute -top-[18%] -left-[14%] w-[64vw] h-[64vw] max-w-[820px] max-h-[820px] rounded-[44%_56%_62%_38%/48%_40%_60%_52%] opacity-85 blur-[72px] will-change-transform"
+          style={{
+            background:
+              "radial-gradient(circle at 38% 38%, #D946EF 0%, #9333EA 45%, #4C1D95 85%, transparent 100%)",
+            animation: "plazzaLiquidA 22s ease-in-out infinite alternate",
+          }}
+        />
+
+        {/* Liquid Blob 2: Plazza Luminous Cyan / Aqua */}
+        <div
+          className="absolute -top-[16%] -right-[12%] w-[58vw] h-[58vw] max-w-[760px] max-h-[760px] rounded-[58%_42%_38%_62%/42%_58%_42%_58%] opacity-85 blur-[68px] will-change-transform"
+          style={{
+            background:
+              "radial-gradient(circle at 60% 35%, #22D3EE 0%, #06B6D4 42%, #1D4ED8 82%, transparent 100%)",
+            animation: "plazzaLiquidB 26s ease-in-out infinite alternate",
+          }}
+        />
+
+        {/* Liquid Blob 3: Plazza Royal Cobalt Blue core */}
+        <div
+          className="absolute -bottom-[26%] left-[14%] w-[72vw] h-[58vw] max-w-[920px] max-h-[720px] rounded-[52%_48%_60%_40%/60%_42%_58%_40%] opacity-90 blur-[76px] will-change-transform"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 50%, #3B82F6 0%, #1D4ED8 48%, #6D28D9 88%, transparent 100%)",
+            animation: "plazzaLiquidC 20s ease-in-out infinite alternate",
+          }}
+        />
+
+        {/* Glossy liquid wave ribbons */}
+        <svg
+          className="absolute inset-0 w-full h-full opacity-55 mix-blend-screen"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="plazzaWave1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.65" />
+              <stop offset="50%" stopColor="#2563EB" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#C026D3" stopOpacity="0.6" />
+            </linearGradient>
+            <linearGradient id="plazzaWave2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#A855F7" stopOpacity="0.55" />
+              <stop offset="55%" stopColor="#1D4ED8" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.6" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-80,260 C240,110 520,410 860,230 C1150,75 1330,220 1520,140 L1520,960 L-80,960 Z"
+            fill="url(#plazzaWave1)"
+            opacity="0.34"
+          />
+          <path
+            d="M-60,540 C280,690 610,360 980,520 C1220,625 1370,460 1520,510 L1520,960 L-60,960 Z"
+            fill="url(#plazzaWave2)"
+            opacity="0.4"
+          />
+        </svg>
+
+        {/* Subtle radial vignette for crisp card contrast */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 48%, rgba(5,10,24,0.12) 0%, rgba(5,10,24,0.52) 100%)",
+          }}
+        />
+      </div>
+
+      <style jsx>{`
+        @keyframes plazzaLiquidA {
+          0% {
+            transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
+          }
+          100% {
+            transform: translate3d(12%, 10%, 0) scale(1.12) rotate(18deg);
+          }
+        }
+        @keyframes plazzaLiquidB {
+          0% {
+            transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
+          }
+          100% {
+            transform: translate3d(-14%, 12%, 0) scale(1.14) rotate(-16deg);
+          }
+        }
+        @keyframes plazzaLiquidC {
+          0% {
+            transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
+          }
+          100% {
+            transform: translate3d(6%, -12%, 0) scale(1.1) rotate(10deg);
+          }
+        }
+      `}</style>
+
+      <div className="relative z-10 w-full max-w-md p-7 sm:p-8 rounded-3xl bg-white/95 backdrop-blur-2xl border border-white/70 shadow-[0_28px_90px_rgba(3,7,18,0.65)] space-y-6">
         <div className="text-center">
           <AtlasLogo size="lg" className="mx-auto mb-4" />
           <h1 className="font-serif text-3xl font-semibold text-[#202124]">
