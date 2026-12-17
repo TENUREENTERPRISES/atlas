@@ -300,7 +300,7 @@ export default function CampaignCreatorPage() {
         : ["Web"],
       videoTitle: `${productName.trim()} — Live Showcase`,
       videoCaption: displayHook,
-      autoApprove: false,
+      autoApprove: true,
       isSponsored: monthlySpend > 0,
       developerName: developerName.trim() || undefined,
       videoUrl: videoUrl || undefined,
