@@ -50,6 +50,7 @@ export interface Product {
   logoBg: string;
   logoText: string;
   iconUrl?: string;
+  imageUrl?: string;
   websiteUrl: string;
   downloadUrl?: string;
   developerId: string;

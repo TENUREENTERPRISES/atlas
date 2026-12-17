@@ -29,6 +29,7 @@ create table if not exists public.products (
   category text not null,
   logo_url text,
   icon_url text,
+  image_url text,
   website_url text,
   download_url text,
   developer_id uuid references public.profiles(id) on delete set null,

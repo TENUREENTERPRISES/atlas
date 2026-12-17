@@ -36,6 +36,7 @@ import { Product } from "@/lib/types";
 
 type DisplaySpread = MagazineSpread & {
   iconUrl?: string;
+  imageUrl?: string;
   hasVideo?: boolean;
 };
 
@@ -129,6 +130,7 @@ function productToMagazineSpread(p: Product, idx: number): DisplaySpread {
     clicksLabel: `${likes.toLocaleString()} clicks`,
     savesLabel: `${saves.toLocaleString()} saves`,
     iconUrl: p.iconUrl,
+    imageUrl: p.imageUrl,
     hasVideo: p.adFormat === "combined",
   };
 }
@@ -508,65 +510,75 @@ export default function MagazinesPage() {
                       </div>
 
                       {/* Laptop App Body */}
-                      <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] min-h-[132px] sm:min-h-[225px]">
-                        {/* Sidebar */}
-                        <div className="hidden sm:block border-r border-white/10 p-2.5 space-y-1 bg-black/20">
-                          {spread.mockupSidebar.map((item, idx) => (
-                            <div
-                              key={item}
-                              className={`px-2 py-1 rounded-md text-xs truncate ${
-                                idx === 0
-                                  ? "bg-[#1D4ED8] text-white font-semibold"
-                                  : "text-white/65"
-                              }`}
-                            >
-                              {item}
-                            </div>
-                          ))}
+                      {spread.imageUrl ? (
+                        <div className="relative w-full h-[180px] sm:h-[225px] bg-black/30 overflow-hidden">
+                          <img
+                            src={spread.imageUrl}
+                            alt={spread.name}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-
-                        {/* Main Canvas */}
-                        <div className="p-3.5 pr-12 sm:pr-16 space-y-3">
-                          <div className="text-sm font-bold text-white">
-                            {spread.mockupTitle}
-                          </div>
-
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                            {spread.mockupCards.map((c) => (
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] min-h-[132px] sm:min-h-[225px]">
+                          {/* Sidebar */}
+                          <div className="hidden sm:block border-r border-white/10 p-2.5 space-y-1 bg-black/20">
+                            {spread.mockupSidebar.map((item, idx) => (
                               <div
-                                key={c.label}
-                                className={`px-2 py-2 rounded-lg text-xs font-semibold text-center shadow-xs ${c.color}`}
+                                key={item}
+                                className={`px-2 py-1 rounded-md text-xs truncate ${
+                                  idx === 0
+                                    ? "bg-[#1D4ED8] text-white font-semibold"
+                                    : "text-white/65"
+                                }`}
                               >
-                                {c.label}
+                                {item}
                               </div>
                             ))}
                           </div>
 
-                          <div className="space-y-1.5 pt-1">
-                            <div className="text-xs font-semibold text-white/70">
-                              Recent
+                          {/* Main Canvas */}
+                          <div className="p-3.5 pr-12 sm:pr-16 space-y-3">
+                            <div className="text-sm font-bold text-white">
+                              {spread.mockupTitle}
                             </div>
-                            {spread.mockupRecent.map((r) => (
-                              <div
-                                key={r.title}
-                                className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/8 text-xs"
-                              >
-                                <div className="flex items-center gap-1.5 truncate">
-                                  <span
-                                    className={`w-1.5 h-1.5 rounded-full ${r.dot}`}
-                                  />
-                                  <span className="text-white/90 truncate">
-                                    {r.title}
+
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                              {spread.mockupCards.map((c) => (
+                                <div
+                                  key={c.label}
+                                  className={`px-2 py-2 rounded-lg text-xs font-semibold text-center shadow-xs ${c.color}`}
+                                >
+                                  {c.label}
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="space-y-1.5 pt-1">
+                              <div className="text-xs font-semibold text-white/70">
+                                Recent
+                              </div>
+                              {spread.mockupRecent.map((r) => (
+                                <div
+                                  key={r.title}
+                                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/8 text-xs"
+                                >
+                                  <div className="flex items-center gap-1.5 truncate">
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full ${r.dot}`}
+                                    />
+                                    <span className="text-white/90 truncate">
+                                      {r.title}
+                                    </span>
+                                  </div>
+                                  <span className="text-white/50 text-xs shrink-0">
+                                    {r.time}
                                   </span>
                                 </div>
-                                <span className="text-white/50 text-xs shrink-0">
-                                  {r.time}
-                                </span>
-                              </div>
-                            ))}
+                              ))}
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      )}
                     </div>
 
                     {/* Overlapping Mobile Phone Frame */}

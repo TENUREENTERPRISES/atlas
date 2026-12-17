@@ -618,6 +618,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
             logoBg: "bg-gradient-to-br from-indigo-500 to-blue-700",
             logoText: String(row.name || "PL").slice(0, 2).toUpperCase(),
             iconUrl: row.icon_url || undefined,
+            imageUrl: row.image_url || undefined,
             websiteUrl: row.website_url || "https://plazza.app",
             downloadUrl: row.download_url || undefined,
             developerId: row.developer_id || "prof-demo",
@@ -1386,6 +1387,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       logoBg: "bg-gradient-to-br from-amber-400 to-yellow-700",
       logoText: data.name.slice(0, 2).toUpperCase(),
       iconUrl: data.iconUrl,
+      imageUrl: data.imageUrl,
       websiteUrl: data.websiteUrl,
       downloadUrl: data.downloadUrl,
       developerId: author.id,
@@ -1498,6 +1500,16 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
             }
           }
 
+          if (finalImageUrl !== newProd.imageUrl || finalIconUrl !== newProd.iconUrl) {
+            setProducts((prev) =>
+              prev.map((p) =>
+                p.id === newProd.id
+                  ? { ...p, imageUrl: finalImageUrl, iconUrl: finalIconUrl }
+                  : p
+              )
+            );
+          }
+
           const { data: insertedProd } = await supabase
             .from("products")
             .insert({
@@ -1508,6 +1520,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
               type: newProd.type,
               category: newProd.category,
               icon_url: finalIconUrl,
+              image_url: finalImageUrl,
               website_url: newProd.websiteUrl,
               download_url: newProd.downloadUrl,
               developer_id: author.id,
