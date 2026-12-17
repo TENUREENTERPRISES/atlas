@@ -27,7 +27,8 @@ import { CATEGORIES } from "@/lib/seed-data";
 import { Category } from "@/lib/types";
 
 type AdFormat = "video" | "magazine" | "combined";
-type PricingModel = "Free app" | "Freemium" | "Paid" | "Subscription";
+type PricingModel = "Free app" | "Free" | "Freemium" | "Paid" | "Subscription";
+type ProductKind = "app" | "website" | null;
 
 const QUICK_AMOUNTS = [0, 250, 1000, 5000, 10000, 25000];
 
@@ -57,8 +58,15 @@ function getLeaderboardPlacement(spend: number) {
   };
 }
 
-const PRICING_OPTIONS: PricingModel[] = [
+const APP_PRICING_OPTIONS: PricingModel[] = [
   "Free app",
+  "Freemium",
+  "Paid",
+  "Subscription",
+];
+
+const WEBSITE_PRICING_OPTIONS: PricingModel[] = [
+  "Free",
   "Freemium",
   "Paid",
   "Subscription",
@@ -71,6 +79,7 @@ export default function CampaignCreatorPage() {
 
   // Stage 1: App / Website Details & Media
   const [adFormat, setAdFormat] = useState<AdFormat>("combined");
+  const [productKind, setProductKind] = useState<ProductKind>(null);
   const [productName, setProductName] = useState("AppFinder");
   const [developerName, setDeveloperName] = useState("");
   const [tagline, setTagline] = useState("");
@@ -111,6 +120,24 @@ export default function CampaignCreatorPage() {
   const [previewModalView, setPreviewModalView] = useState<
     "theatre" | "magazine" | "details"
   >("theatre");
+
+  const isWebsite = productKind === "website";
+  const isApp = productKind === "app";
+  const pricingOptions = isWebsite ? WEBSITE_PRICING_OPTIONS : APP_PRICING_OPTIONS;
+
+  const handleSelectProductKind = (next: ProductKind) => {
+    setProductKind((prev) => {
+      const resolved = prev === next ? null : next;
+      if (resolved === "website") {
+        if (ctaText === "Open App" || ctaText === "Download") setCtaText("Visit Site");
+        if (pricing === "Free app") setPricing("Free");
+      } else {
+        if (ctaText === "Visit Site" || ctaText === "Open Site") setCtaText("Open App");
+        if (pricing === "Free") setPricing("Free app");
+      }
+      return resolved;
+    });
+  };
 
   // Stage 2: Monthly Subscription Amount (starts at £250, can go to £0, no upper limit)
   const [monthlySpend, setMonthlySpend] = useState<number>(250);
@@ -198,15 +225,25 @@ export default function CampaignCreatorPage() {
     ""
   );
   const displayHook =
-    tagline || description || "Your app description appears here.";
+    tagline ||
+    description ||
+    (isWebsite
+      ? "Your website description appears here."
+      : "Your app description appears here.");
 
   const handleLaunch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!productName.trim()) {
-      showToast("Please add your app or website name.");
+      showToast(
+        isWebsite
+          ? "Please add your website name."
+          : "Please add your app or website name."
+      );
       return;
     }
     publishedMediaRef.current = true;
+    const resolvedType =
+      productKind ?? (iosStoreUrl.trim() ? "app" : "website");
     submitProduct({
       name: productName.trim(),
       tagline:
@@ -217,13 +254,19 @@ export default function CampaignCreatorPage() {
         description.trim() ||
         tagline.trim() ||
         "Featured on PLAZZA",
-      type: iosStoreUrl.trim() ? "app" : "website",
+      type: resolvedType,
       category,
       websiteUrl:
         websiteUrl.trim() || iosStoreUrl.trim() || "https://plazza.app",
-      downloadUrl: iosStoreUrl.trim() || websiteUrl.trim() || undefined,
+      downloadUrl: isWebsite
+        ? websiteUrl.trim() || undefined
+        : iosStoreUrl.trim() || websiteUrl.trim() || undefined,
       pricing,
-      platforms: iosStoreUrl.trim() ? ["iOS", "Web"] : ["Web"],
+      platforms: isWebsite
+        ? ["Web"]
+        : iosStoreUrl.trim()
+        ? ["iOS", "Web"]
+        : ["Web"],
       videoTitle: `${productName.trim()} — Live Showcase`,
       videoCaption: displayHook,
       autoApprove: true,
@@ -346,7 +389,15 @@ export default function CampaignCreatorPage() {
             <div className="flex items-center gap-2 text-xs font-semibold overflow-x-auto no-scrollbar pb-1">
               {(
                 [
-                  { id: "stage-1", num: 1, label: "App Details" },
+                  {
+                    id: "stage-1",
+                    num: 1,
+                    label: isWebsite
+                      ? "Website Details"
+                      : isApp
+                      ? "App Details"
+                      : "Details",
+                  },
                   { id: "stage-2", num: 2, label: "Subscription" },
                   { id: "stage-3", num: 3, label: "Launch" },
                 ] as const
@@ -395,11 +446,16 @@ export default function CampaignCreatorPage() {
             </span>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#0B1426]">
-                App &amp; Website Details
+                {isWebsite
+                  ? "Website Details"
+                  : isApp
+                  ? "App Details"
+                  : "App & Website Details"}
               </h2>
               <p className="text-xs sm:text-sm text-[#475569]">
-                Simple, clear details so users can discover and download your
-                product.
+                {isWebsite
+                  ? "Simple, clear details so users can discover and visit your website."
+                  : "Simple, clear details so users can discover and download your product."}
               </p>
             </div>
           </div>
@@ -407,10 +463,85 @@ export default function CampaignCreatorPage() {
           <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 items-start">
             {/* Left: Accessible Form Panel */}
             <div className="rounded-[28px] bg-white border border-[#E2E8F0]/80 p-5 sm:p-7 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.08)] space-y-7">
-              {/* Placement Format */}
+              {/* Optional Product Type Selector */}
               <div>
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <label className="block text-xs font-semibold text-[#334155]">
+                    What are you advertising? (Optional)
+                  </label>
+                  {productKind !== null && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectProductKind(productKind)}
+                      className="text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+                    >
+                      Clear selection
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {(
+                    [
+                      {
+                        id: null,
+                        title: "Both / Flexible",
+                        sub: "Show all app & web fields",
+                        icon: Sparkles,
+                      },
+                      {
+                        id: "app",
+                        title: "App",
+                        sub: "iOS, Store & release layout",
+                        icon: Rocket,
+                      },
+                      {
+                        id: "website",
+                        title: "Website",
+                        sub: "Clean web-focused layout",
+                        icon: Globe,
+                      },
+                    ] as const
+                  ).map((kind) => {
+                    const Icon = kind.icon;
+                    const active = productKind === kind.id;
+                    return (
+                      <button
+                        key={String(kind.id)}
+                        type="button"
+                        onClick={() =>
+                          kind.id === null
+                            ? setProductKind(null)
+                            : handleSelectProductKind(kind.id)
+                        }
+                        className={`text-left p-3.5 rounded-2xl border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:scale-[0.98] will-change-transform cursor-pointer ${
+                          active
+                            ? "bg-[#0B1426] text-white border-[#0B1426] shadow-[0_10px_24px_-8px_rgba(11,20,38,0.45)]"
+                            : "bg-[#F8FAFD] text-[#0B1426] border-[#E2E8F0] hover:bg-white hover:border-[#1D4ED8]/40"
+                        }`}
+                      >
+                        <Icon
+                          className={`w-4 h-4 mb-1.5 ${
+                            active ? "text-[#38BDF8]" : "text-[#1D4ED8]"
+                          }`}
+                        />
+                        <div className="text-sm font-bold">{kind.title}</div>
+                        <div
+                          className={`text-xs mt-0.5 ${
+                            active ? "text-slate-300" : "text-[#64748B]"
+                          }`}
+                        >
+                          {kind.sub}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Placement Format */}
+              <div className="pt-2 border-t border-[#E2E8F0]">
                 <label className="block text-xs font-semibold text-[#334155] mb-2.5">
-                  Where should your app appear?
+                  Where should your {isWebsite ? "website" : isApp ? "app" : "product"} appear?
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {(
@@ -479,7 +610,7 @@ export default function CampaignCreatorPage() {
                 </div>
               </div>
 
-              {/* Basic App Details */}
+              {/* Basic Details */}
               <div className="space-y-4 pt-2 border-t border-[#E2E8F0]">
                 <h3 className="text-sm font-bold text-[#0B1426]">
                   Basic Information
@@ -491,7 +622,7 @@ export default function CampaignCreatorPage() {
                       htmlFor="app-name"
                       className="block text-xs font-semibold text-[#334155] mb-1.5"
                     >
-                      App name *
+                      {isWebsite ? "Website name *" : isApp ? "App name *" : "App or website name *"}
                     </label>
                     <input
                       id="app-name"
@@ -499,7 +630,7 @@ export default function CampaignCreatorPage() {
                       required
                       value={productName}
                       onChange={(e) => setProductName(e.target.value)}
-                      placeholder="AppFinder"
+                      placeholder={isWebsite ? "AppFinder Web" : "AppFinder"}
                       className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                     />
                   </div>
@@ -509,7 +640,7 @@ export default function CampaignCreatorPage() {
                       htmlFor="developer-name"
                       className="block text-xs font-semibold text-[#334155] mb-1.5"
                     >
-                      Developer / company name
+                      {isWebsite ? "Company / creator name" : "Developer / company name"}
                     </label>
                     <input
                       id="developer-name"
@@ -534,7 +665,11 @@ export default function CampaignCreatorPage() {
                     type="text"
                     value={tagline}
                     onChange={(e) => setTagline(e.target.value)}
-                    placeholder="Discover and compare the best apps in seconds"
+                    placeholder={
+                      isWebsite
+                        ? "Discover what makes your website stand out in seconds"
+                        : "Discover and compare the best apps in seconds"
+                    }
                     className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   />
                 </div>
@@ -551,46 +686,52 @@ export default function CampaignCreatorPage() {
                     rows={3}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Tell users what your app or website does and why they will love it..."
+                    placeholder={
+                      isWebsite
+                        ? "Tell visitors what your website offers and why they will love it..."
+                        : "Tell users what your app or website does and why they will love it..."
+                    }
                     className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors resize-y"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="version-number"
-                      className="block text-xs font-semibold text-[#334155] mb-1.5"
-                    >
-                      Version number
-                    </label>
-                    <input
-                      id="version-number"
-                      type="text"
-                      value={versionNumber}
-                      onChange={(e) => setVersionNumber(e.target.value)}
-                      placeholder="1.0.0"
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
-                    />
-                  </div>
+                {!isWebsite && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="version-number"
+                        className="block text-xs font-semibold text-[#334155] mb-1.5"
+                      >
+                        Version number
+                      </label>
+                      <input
+                        id="version-number"
+                        type="text"
+                        value={versionNumber}
+                        onChange={(e) => setVersionNumber(e.target.value)}
+                        placeholder="1.0.0"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
+                      />
+                    </div>
 
-                  <div>
-                    <label
-                      htmlFor="app-size"
-                      className="block text-xs font-semibold text-[#334155] mb-1.5"
-                    >
-                      App size
-                    </label>
-                    <input
-                      id="app-size"
-                      type="text"
-                      value={appSize}
-                      onChange={(e) => setAppSize(e.target.value)}
-                      placeholder="45 MB"
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
-                    />
+                    <div>
+                      <label
+                        htmlFor="app-size"
+                        className="block text-xs font-semibold text-[#334155] mb-1.5"
+                      >
+                        App size
+                      </label>
+                      <input
+                        id="app-size"
+                        type="text"
+                        value={appSize}
+                        onChange={(e) => setAppSize(e.target.value)}
+                        placeholder="45 MB"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Categories & Pricing */}
@@ -634,7 +775,7 @@ export default function CampaignCreatorPage() {
                       onChange={(e) => setPricing(e.target.value as PricingModel)}
                       className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                     >
-                      {PRICING_OPTIONS.map((opt) => (
+                      {pricingOptions.map((opt) => (
                         <option key={opt} value={opt}>
                           {opt}
                         </option>
@@ -647,33 +788,35 @@ export default function CampaignCreatorPage() {
               {/* Platforms & Store Links */}
               <div className="space-y-4 pt-2 border-t border-[#E2E8F0]">
                 <h3 className="text-sm font-bold text-[#0B1426]">
-                  Platforms &amp; Store Links
+                  {isWebsite ? "Website & Support Links" : "Platforms & Store Links"}
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="ios-url"
-                      className="block text-xs font-semibold text-[#334155] mb-1.5"
-                    >
-                      iOS App Store URL
-                    </label>
-                    <input
-                      id="ios-url"
-                      type="url"
-                      value={iosStoreUrl}
-                      onChange={(e) => setIosStoreUrl(e.target.value)}
-                      placeholder="https://apps.apple.com/…"
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
-                    />
-                  </div>
+                  {!isWebsite && (
+                    <div>
+                      <label
+                        htmlFor="ios-url"
+                        className="block text-xs font-semibold text-[#334155] mb-1.5"
+                      >
+                        iOS App Store URL
+                      </label>
+                      <input
+                        id="ios-url"
+                        type="url"
+                        value={iosStoreUrl}
+                        onChange={(e) => setIosStoreUrl(e.target.value)}
+                        placeholder="https://apps.apple.com/…"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
+                      />
+                    </div>
+                  )}
 
-                  <div>
+                  <div className={isWebsite ? "sm:col-span-2" : ""}>
                     <label
                       htmlFor="website-url"
                       className="block text-xs font-semibold text-[#334155] mb-1.5"
                     >
-                      Website (optional)
+                      {isWebsite ? "Website URL" : "Website (optional)"}
                     </label>
                     <div className="relative">
                       <Globe className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -735,39 +878,47 @@ export default function CampaignCreatorPage() {
                     htmlFor="features-input"
                     className="block text-xs font-semibold text-[#334155] mb-1.5"
                   >
-                    Features (comma separated)
+                    {isWebsite
+                      ? "Key highlights (comma separated)"
+                      : "Features (comma separated)"}
                   </label>
                   <input
                     id="features-input"
                     type="text"
                     value={features}
                     onChange={(e) => setFeatures(e.target.value)}
-                    placeholder="Offline mode, Dark mode, Cloud sync"
+                    placeholder={
+                      isWebsite
+                        ? "Fast web app, Dark mode, Free tier"
+                        : "Offline mode, Dark mode, Cloud sync"
+                    }
                     className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="age-rating"
-                      className="block text-xs font-semibold text-[#334155] mb-1.5"
-                    >
-                      Age rating
-                    </label>
-                    <select
-                      id="age-rating"
-                      value={ageRating}
-                      onChange={(e) => setAgeRating(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
-                    >
-                      {AGE_RATINGS.map((rating) => (
-                        <option key={rating} value={rating}>
-                          {rating}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                <div className={`grid grid-cols-1 ${!isWebsite ? "sm:grid-cols-2" : ""} gap-4`}>
+                  {!isWebsite && (
+                    <div>
+                      <label
+                        htmlFor="age-rating"
+                        className="block text-xs font-semibold text-[#334155] mb-1.5"
+                      >
+                        Age rating
+                      </label>
+                      <select
+                        id="age-rating"
+                        value={ageRating}
+                        onChange={(e) => setAgeRating(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
+                      >
+                        {AGE_RATINGS.map((rating) => (
+                          <option key={rating} value={rating}>
+                            {rating}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   <div>
                     <label
@@ -787,22 +938,24 @@ export default function CampaignCreatorPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="release-notes"
-                    className="block text-xs font-semibold text-[#334155] mb-1.5"
-                  >
-                    Release notes
-                  </label>
-                  <textarea
-                    id="release-notes"
-                    rows={2}
-                    value={releaseNotes}
-                    onChange={(e) => setReleaseNotes(e.target.value)}
-                    placeholder="What's new in this version..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors resize-y"
-                  />
-                </div>
+                {!isWebsite && (
+                  <div>
+                    <label
+                      htmlFor="release-notes"
+                      className="block text-xs font-semibold text-[#334155] mb-1.5"
+                    >
+                      Release notes
+                    </label>
+                    <textarea
+                      id="release-notes"
+                      rows={2}
+                      value={releaseNotes}
+                      onChange={(e) => setReleaseNotes(e.target.value)}
+                      placeholder="What's new in this version..."
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-sm text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors resize-y"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Media Upload Dropzone */}
@@ -854,7 +1007,7 @@ export default function CampaignCreatorPage() {
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F8FAFD] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#1D4ED8]/40 text-xs font-bold text-[#0B1426] hover:text-[#1D4ED8] transition-all duration-200 cursor-pointer"
                 >
                   <span className="w-2 h-2 rounded-full bg-[#34A853] animate-pulse" />
-                  <span>Preview App</span>
+                  <span>{isWebsite ? "Preview Website" : "Preview App"}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
 
@@ -1017,7 +1170,9 @@ export default function CampaignCreatorPage() {
                       )}
                     </div>
                     <span className="text-xs text-sky-200">
-                      v{versionNumber || "1.0.0"} · {appSize || "45 MB"}
+                      {isWebsite
+                        ? displayUrl
+                        : `v${versionNumber || "1.0.0"} · ${appSize || "45 MB"}`}
                     </span>
                   </div>
 
@@ -1101,7 +1256,10 @@ export default function CampaignCreatorPage() {
                     className="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] text-xs font-semibold text-[#0B1426] focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   />
                   <div className="flex flex-wrap gap-1.5">
-                    {["Open App", "Try Free", "Download", "Visit Site"].map(
+                    {(isWebsite
+                      ? ["Visit Site", "Try Free", "Explore", "Open Site"]
+                      : ["Open App", "Try Free", "Download", "Visit Site"]
+                    ).map(
                       (preset) => (
                         <button
                           key={preset}
@@ -1572,7 +1730,10 @@ export default function CampaignCreatorPage() {
                     [
                       { id: "theatre", label: "Theatre Video" },
                       { id: "magazine", label: "Magazine" },
-                      { id: "details", label: "App Details" },
+                      {
+                        id: "details",
+                        label: isWebsite ? "Website Details" : "App Details",
+                      },
                     ] as const
                   ).map((tab) => (
                     <button
@@ -1800,28 +1961,59 @@ export default function CampaignCreatorPage() {
                 </p>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                  <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
-                    <div className="text-[#64748B]">Version</div>
-                    <div className="font-bold text-[#0B1426] mt-0.5">
-                      {versionNumber || "1.0.0"}
-                    </div>
-                  </div>
-                  <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
-                    <div className="text-[#64748B]">Size</div>
-                    <div className="font-bold text-[#0B1426] mt-0.5">
-                      {appSize || "45 MB"}
-                    </div>
-                  </div>
-                  <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
-                    <div className="text-[#64748B]">Age Rating</div>
-                    <div className="font-bold text-[#0B1426] mt-0.5">{ageRating}</div>
-                  </div>
-                  <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
-                    <div className="text-[#64748B]">Languages</div>
-                    <div className="font-bold text-[#0B1426] mt-0.5 truncate">
-                      {languages || "English"}
-                    </div>
-                  </div>
+                  {isWebsite ? (
+                    <>
+                      <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                        <div className="text-[#64748B]">Website</div>
+                        <div className="font-bold text-[#0B1426] mt-0.5 truncate">
+                          {displayUrl}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                        <div className="text-[#64748B]">Category</div>
+                        <div className="font-bold text-[#0B1426] mt-0.5">
+                          {category}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                        <div className="text-[#64748B]">Pricing</div>
+                        <div className="font-bold text-[#0B1426] mt-0.5">
+                          {pricing}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                        <div className="text-[#64748B]">Languages</div>
+                        <div className="font-bold text-[#0B1426] mt-0.5 truncate">
+                          {languages || "English"}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                        <div className="text-[#64748B]">Version</div>
+                        <div className="font-bold text-[#0B1426] mt-0.5">
+                          {versionNumber || "1.0.0"}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                        <div className="text-[#64748B]">Size</div>
+                        <div className="font-bold text-[#0B1426] mt-0.5">
+                          {appSize || "45 MB"}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                        <div className="text-[#64748B]">Age Rating</div>
+                        <div className="font-bold text-[#0B1426] mt-0.5">{ageRating}</div>
+                      </div>
+                      <div className="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5">
+                        <div className="text-[#64748B]">Languages</div>
+                        <div className="font-bold text-[#0B1426] mt-0.5 truncate">
+                          {languages || "English"}
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {features.trim() && (
@@ -1841,7 +2033,7 @@ export default function CampaignCreatorPage() {
                   </div>
                 )}
 
-                {releaseNotes.trim() && (
+                {!isWebsite && releaseNotes.trim() && (
                   <div className="rounded-2xl bg-[#F8FAFD] border border-[#E2E8F0] p-3.5 space-y-1">
                     <div className="text-xs font-bold text-[#0B1426]">
                       Release Notes
