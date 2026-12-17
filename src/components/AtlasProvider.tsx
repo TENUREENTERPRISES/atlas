@@ -101,6 +101,8 @@ interface AtlasContextValue {
     provider: "google" | "apple" | "azure" | "github" | "discord",
     nextPath?: string
   ) => Promise<{ error?: string }>;
+  signInWithMagicLink: (email: string, nextPath?: string) => Promise<{ error?: string }>;
+  sendPasswordReset: (email: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Pick<Profile, "displayName" | "username" | "bio" | "location">>) => void;
   updateEmail: (newEmail: string) => Promise<{ error?: string }>;
@@ -1076,10 +1078,14 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       showToast(`Account created for ${created.displayName}`);
       return {};
     }
+    const emailRedirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/auth/callback?next=${encodeURIComponent("/profile")}`
+        : undefined;
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName, username } },
+      options: { data: { display_name: displayName, username }, emailRedirectTo },
     });
     if (error) return { error: error.message };
     showToast(
@@ -1098,9 +1104,10 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) {
       return { error: "Supabase is not configured for OAuth sign-in." };
     }
+    const safeNext = nextPath.startsWith("/") ? nextPath : "/profile";
     const redirectTo =
       typeof window !== "undefined"
-        ? `${window.location.origin}${nextPath.startsWith("/") ? nextPath : "/profile"}`
+        ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`
         : undefined;
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
@@ -1110,6 +1117,43 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       },
     });
     if (error) return { error: error.message };
+    return {};
+  };
+
+  const signInWithMagicLink = async (email: string, nextPath = "/profile") => {
+    const supabase = createClient();
+    if (!supabase) {
+      signInDemo("user");
+      return {};
+    }
+    const safeNext = nextPath.startsWith("/") ? nextPath : "/profile";
+    const emailRedirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`
+        : undefined;
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo },
+    });
+    if (error) return { error: error.message };
+    showToast("Magic sign-in link sent to your email");
+    return {};
+  };
+
+  const sendPasswordReset = async (email: string) => {
+    const supabase = createClient();
+    if (!supabase) {
+      return { error: "Password reset requires live Supabase configuration." };
+    }
+    const redirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/auth/callback?next=${encodeURIComponent("/profile?tab=settings")}`
+        : undefined;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo,
+    });
+    if (error) return { error: error.message };
+    showToast("Password reset link sent to your email");
     return {};
   };
 
@@ -1991,6 +2035,8 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         signInWithEmail,
         signUpWithEmail,
         signInWithOAuth,
+        signInWithMagicLink,
+        sendPasswordReset,
         signOut,
         updateProfile,
         updateEmail,

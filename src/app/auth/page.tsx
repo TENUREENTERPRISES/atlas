@@ -1,22 +1,39 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Shield, Sparkles } from "lucide-react";
+import { Mail, Shield, Sparkles } from "lucide-react";
 import { useAtlas } from "@/components/AtlasProvider";
 import { AtlasLogo } from "@/components/AtlasLogo";
 
 export default function AuthPage() {
   const router = useRouter();
-  const { signInWithEmail, signUpWithEmail, signInWithOAuth, signInDemo, isSupabaseLive } = useAtlas();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const {
+    signInWithEmail,
+    signUpWithEmail,
+    signInWithOAuth,
+    signInWithMagicLink,
+    sendPasswordReset,
+    signInDemo,
+    isSupabaseLive,
+  } = useAtlas();
+  const [mode, setMode] = useState<"signin" | "signup" | "magic">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "auth_callback_failed") {
+      setError("Authentication callback failed. Please try signing in again.");
+    }
+  }, []);
 
   const getNextPath = (fallback: string) => {
     if (typeof window === "undefined") return fallback;
@@ -24,19 +41,52 @@ export default function AuthPage() {
     return next && next.startsWith("/") ? next : fallback;
   };
 
+  const handleModeChange = (nextMode: "signin" | "signup" | "magic") => {
+    setMode(nextMode);
+    setError(null);
+    setNotice(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
     if (mode === "signin") {
       const res = await signInWithEmail(email, password);
       if (res.error) setError(res.error);
       else router.push(getNextPath("/profile"));
-    } else {
+    } else if (mode === "signup") {
       const res = await signUpWithEmail(email, password, displayName, username);
       if (res.error) setError(res.error);
-      else router.push(getNextPath("/profile"));
+      else if (isSupabaseLive) {
+        setNotice("Account created! Check your email for the confirmation link.");
+      } else {
+        router.push(getNextPath("/profile"));
+      }
+    } else {
+      const res = await signInWithMagicLink(email, getNextPath("/profile"));
+      if (res.error) setError(res.error);
+      else if (isSupabaseLive) {
+        setNotice("Magic sign-in link sent! Check your inbox.");
+      } else {
+        router.push(getNextPath("/profile"));
+      }
     }
+    setLoading(false);
+  };
+
+  const handleForgotPassword = async () => {
+    setError(null);
+    setNotice(null);
+    if (!email.trim()) {
+      setError("Enter your email address first to reset your password.");
+      return;
+    }
+    setLoading(true);
+    const res = await sendPasswordReset(email.trim());
+    if (res.error) setError(res.error);
+    else setNotice("Password reset link sent. Check your email.");
     setLoading(false);
   };
 
@@ -70,10 +120,10 @@ export default function AuthPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F1F3F4]">
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#F1F3F4]">
           <button
             type="button"
-            onClick={() => setMode("signin")}
+            onClick={() => handleModeChange("signin")}
             className={`py-2 rounded-full text-xs font-semibold transition-colors ${
               mode === "signin"
                 ? "bg-[#1D4ED8] text-white font-semibold shadow-xs"
@@ -84,7 +134,7 @@ export default function AuthPage() {
           </button>
           <button
             type="button"
-            onClick={() => setMode("signup")}
+            onClick={() => handleModeChange("signup")}
             className={`py-2 rounded-full text-xs font-semibold transition-colors ${
               mode === "signup"
                 ? "bg-[#1D4ED8] text-white font-semibold shadow-xs"
@@ -93,11 +143,28 @@ export default function AuthPage() {
           >
             Create Account
           </button>
+          <button
+            type="button"
+            onClick={() => handleModeChange("magic")}
+            className={`py-2 rounded-full text-xs font-semibold transition-colors ${
+              mode === "magic"
+                ? "bg-[#1D4ED8] text-white font-semibold shadow-xs"
+                : "text-[#5F6368] hover:text-[#202124]"
+            }`}
+          >
+            Magic Link
+          </button>
         </div>
 
         {error && (
           <div className="p-3 rounded-xl bg-[#FCE8E6] text-xs text-[#C5221F]">
             {error}
+          </div>
+        )}
+
+        {notice && (
+          <div className="p-3 rounded-xl bg-[#E6F4EA] text-xs text-[#137333]">
+            {notice}
           </div>
         )}
 
@@ -145,28 +212,46 @@ export default function AuthPage() {
             />
           </div>
 
-          <div>
-            <label className="text-xs text-[#5F6368] block mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
-            />
-          </div>
+          {mode !== "magic" && (
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs text-[#5F6368]">Password</label>
+                {mode === "signin" && (
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] text-sm text-[#202124] focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
+              />
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-all disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
           >
-            {loading
-              ? "Authenticating..."
-              : mode === "signin"
-              ? "Sign In"
-              : "Create PLAZZA Account"}
+            {mode === "magic" && <Mail className="w-4 h-4" />}
+            <span>
+              {loading
+                ? "Authenticating..."
+                : mode === "signin"
+                ? "Sign In"
+                : mode === "signup"
+                ? "Create PLAZZA Account"
+                : "Send Magic Link"}
+            </span>
           </button>
         </form>
 
