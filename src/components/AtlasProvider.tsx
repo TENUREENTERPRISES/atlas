@@ -96,6 +96,10 @@ interface AtlasContextValue {
     displayName: string,
     username: string
   ) => Promise<{ error?: string }>;
+  signInWithOAuth: (
+    provider: "google" | "apple" | "azure" | "github" | "discord",
+    nextPath?: string
+  ) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Pick<Profile, "displayName" | "username" | "bio" | "location">>) => void;
   updateEmail: (newEmail: string) => Promise<{ error?: string }>;
@@ -579,6 +583,9 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
 
     const loadSupabaseData = async () => {
       try {
+        const videoCutoffIso = new Date(
+          Date.now() - 180 * 24 * 60 * 60 * 1000
+        ).toISOString();
         const [{ data: authData }, { data: dbProducts }, { data: dbVideos }, { data: dbReviews }] =
           await Promise.all([
             supabase.auth.getUser(),
@@ -589,6 +596,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
             supabase
               .from("videos")
               .select("*")
+              .gte("created_at", videoCutoffIso)
               .order("created_at", { ascending: false }),
             supabase
               .from("reviews")
@@ -685,14 +693,38 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
 
           const displayName =
             profRow?.display_name ||
+            meta.full_name ||
+            meta.name ||
             meta.display_name ||
             u.email?.split("@")[0] ||
             "Member";
-          const username =
+          const rawBase = (
             profRow?.username ||
             meta.username ||
+            meta.user_name ||
+            meta.preferred_username ||
             u.email?.split("@")[0] ||
-            "member";
+            "member"
+          )
+            .toLowerCase()
+            .replace(/[^a-z0-9_]+/g, "_");
+          const username =
+            profRow?.username || `${rawBase}_${u.id.replace(/-/g, "").slice(0, 6)}`;
+
+          if (!profRow) {
+            await supabase
+              .from("profiles")
+              .upsert(
+                {
+                  id: u.id,
+                  username,
+                  display_name: displayName,
+                  avatar_url: meta.avatar_url || null,
+                  verified: true,
+                },
+                { onConflict: "id" }
+              );
+          }
 
           setCurrentUser({
             id: u.id,
@@ -984,13 +1016,40 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
       showToast(`Account created for ${created.displayName}`);
       return {};
     }
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { display_name: displayName, username } },
     });
     if (error) return { error: error.message };
-    showToast("Check your email to confirm your PLAZZA account");
+    showToast(
+      data?.session
+        ? "Welcome to PLAZZA! Your account is ready."
+        : "Check your email to confirm your PLAZZA account"
+    );
+    return {};
+  };
+
+  const signInWithOAuth = async (
+    provider: "google" | "apple" | "azure" | "github" | "discord",
+    nextPath = "/profile"
+  ) => {
+    const supabase = createClient();
+    if (!supabase) {
+      return { error: "Supabase is not configured for OAuth sign-in." };
+    }
+    const redirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}${nextPath.startsWith("/") ? nextPath : "/profile"}`
+        : undefined;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo,
+        scopes: provider === "azure" ? "email" : undefined,
+      },
+    });
+    if (error) return { error: error.message };
     return {};
   };
 
@@ -1656,6 +1715,13 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
     showToast(`Launched raise for ${data.title}`);
   };
 
+  const activeVideos = videos.filter(
+    (v) =>
+      SEED_VIDEO_IDS.has(v.id) ||
+      !v.createdAt ||
+      Date.now() - new Date(v.createdAt).getTime() <= 180 * 24 * 60 * 60 * 1000
+  );
+
   return (
     <AtlasContext.Provider
       value={{
@@ -1664,7 +1730,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         isHydrated,
         isSupabaseLive,
         products,
-        videos,
+        videos: activeVideos,
         profiles,
         reviews,
         comments,
@@ -1688,6 +1754,7 @@ export function AtlasProvider({ children }: { children: React.ReactNode }) {
         signInDemo,
         signInWithEmail,
         signUpWithEmail,
+        signInWithOAuth,
         signOut,
         updateProfile,
         updateEmail,

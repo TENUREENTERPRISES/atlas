@@ -224,3 +224,77 @@ create policy "Admins view all sponsorships" on public.sponsorship_campaigns for
 -- Storage policies for theatre-media bucket
 create policy "Public read theatre media" on storage.objects for select using (bucket_id = 'theatre-media');
 create policy "Authenticated upload theatre media" on storage.objects for insert with check (bucket_id = 'theatre-media' and auth.role() = 'authenticated');
+
+-- Auto-create profile row on Email or OAuth signup (Google, Apple, Microsoft, GitHub, etc.)
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  base_username text;
+  final_username text;
+  display text;
+begin
+  display := coalesce(
+    new.raw_user_meta_data->>'full_name',
+    new.raw_user_meta_data->>'name',
+    new.raw_user_meta_data->>'display_name',
+    split_part(coalesce(new.email, 'member'), '@', 1),
+    'PLAZZA Member'
+  );
+  base_username := regexp_replace(
+    lower(coalesce(
+      new.raw_user_meta_data->>'username',
+      new.raw_user_meta_data->>'user_name',
+      new.raw_user_meta_data->>'preferred_username',
+      split_part(coalesce(new.email, 'member'), '@', 1)
+    )),
+    '[^a-z0-9_]+',
+    '_',
+    'g'
+  );
+  if length(base_username) < 2 then
+    base_username := 'member';
+  end if;
+  final_username := base_username || '_' || substr(replace(new.id::text, '-', ''), 1, 6);
+
+  insert into public.profiles (id, username, display_name, avatar_url, verified)
+  values (
+    new.id,
+    final_username,
+    display,
+    new.raw_user_meta_data->>'avatar_url',
+    true
+  )
+  on conflict (id) do nothing;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
+-- 180-day Theatre video retention cleanup helper
+create or replace function public.cleanup_expired_videos()
+returns integer
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  deleted_count integer;
+begin
+  delete from public.videos
+  where created_at < now() - interval '180 days';
+  get diagnostics deleted_count = row_count;
+  return deleted_count;
+end;
+$$;
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
