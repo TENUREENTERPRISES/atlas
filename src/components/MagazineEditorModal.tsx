@@ -367,10 +367,12 @@ export function MagazineEditorModal({
   isOpen,
   initialDesign,
   onClose,
+  onDone,
 }: {
   isOpen: boolean;
   initialDesign?: MagazineDesign | null;
   onClose: () => void;
+  onDone?: (savedDesign: MagazineDesign) => void;
 }) {
   const {
     currentUser,
@@ -728,6 +730,14 @@ export function MagazineEditorModal({
 
   const handlePublish = async () => {
     setSaving(true);
+    if (onDone) {
+      const saved = await saveMagazineDesign(design);
+      setDesign(saved);
+      setSaving(false);
+      onDone(saved);
+      onClose();
+      return;
+    }
     const published = await publishMagazineDesign(design);
     setDesign(published);
     setSaving(false);
@@ -902,8 +912,12 @@ export function MagazineEditorModal({
             disabled={saving}
             className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-semibold text-white shadow-sm cursor-pointer disabled:opacity-50"
           >
-            <Rocket className="w-3.5 h-3.5" />
-            <span>Publish</span>
+            {onDone ? (
+              <Check className="w-3.5 h-3.5" />
+            ) : (
+              <Rocket className="w-3.5 h-3.5" />
+            )}
+            <span>{onDone ? "Done" : "Publish"}</span>
           </button>
 
           {draftsOpen && (
@@ -2373,7 +2387,7 @@ export function MagazineEditorModal({
                 onClick={handlePublish}
                 className="px-5 py-2 rounded-full bg-[#1D4ED8] text-xs font-semibold text-white cursor-pointer"
               >
-                Publish to Magazines
+                {onDone ? "Done" : "Publish to Magazines"}
               </button>
             </div>
           </div>

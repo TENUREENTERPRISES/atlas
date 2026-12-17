@@ -25,8 +25,9 @@ import {
 } from "lucide-react";
 import { useAtlas } from "@/components/AtlasProvider";
 import { CATEGORIES } from "@/lib/seed-data";
-import { Category } from "@/lib/types";
+import { Category, MagazineDesign } from "@/lib/types";
 import { MagazineEditorModal } from "@/components/MagazineEditorModal";
+import { VideoAdEditorModal } from "@/components/VideoAdEditorModal";
 
 type AdFormat = "video" | "magazine" | "combined";
 type PricingModel = "Free app" | "Free" | "Freemium" | "Paid" | "Subscription";
@@ -77,7 +78,7 @@ const WEBSITE_PRICING_OPTIONS: PricingModel[] = [
 const AGE_RATINGS = ["4+", "9+", "12+", "17+"];
 
 export default function CampaignCreatorPage() {
-  const { showToast, submitProduct } = useAtlas();
+  const { showToast, submitProduct, publishMagazineDesign } = useAtlas();
 
   // Stage 1: App / Website Details & Media
   const [adFormat, setAdFormat] = useState<AdFormat>("combined");
@@ -122,6 +123,10 @@ export default function CampaignCreatorPage() {
   const [iconFile, setIconFile] = useState<File | null>(null);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [magEditorOpen, setMagEditorOpen] = useState(false);
+  const [savedMagazineDesign, setSavedMagazineDesign] =
+    useState<MagazineDesign | null>(null);
+  const [videoEditorOpen, setVideoEditorOpen] = useState(false);
+  const [videoAdSaved, setVideoAdSaved] = useState(false);
   const [previewModalView, setPreviewModalView] = useState<
     "theatre" | "magazine" | "details"
   >("theatre");
@@ -257,7 +262,7 @@ export default function CampaignCreatorPage() {
       ? "Your website description appears here."
       : "Your app description appears here.");
 
-  const handleLaunch = (e: React.FormEvent) => {
+  const handleLaunch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!productName.trim()) {
       showToast(
@@ -313,6 +318,12 @@ export default function CampaignCreatorPage() {
       mediaFile: videoFile ?? bannerFile,
       iconFile,
     });
+    if (
+      savedMagazineDesign &&
+      (adFormat === "magazine" || adFormat === "combined")
+    ) {
+      await publishMagazineDesign(savedMagazineDesign);
+    }
     const id = `CMP-${Math.floor(100000 + Math.random() * 900000)}`;
     setLaunchedId(id);
   };
@@ -642,24 +653,38 @@ export default function CampaignCreatorPage() {
                   })}
                 </div>
 
-                {(adFormat === "magazine" || adFormat === "combined") && (
+                {(adFormat === "video" || adFormat === "magazine" || adFormat === "combined") && (
                   <div className="mt-3 rounded-2xl bg-[#EEF2FF] border border-[#C7D2FE] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div className="text-xs font-bold text-[#0B1426]">
-                        PLAZZA Magazine Studio
+                        PLAZZA Ad Studios
                       </div>
                       <div className="text-xs text-[#475569]">
-                        Design your custom magazine with images, text, buttons, shapes &amp; backdrops.
+                        Design your banner &amp; video ad, click Done to save, then carry on to pay &amp; publish.
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setMagEditorOpen(true)}
-                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Open Magazine Editor</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {(adFormat === "video" || adFormat === "combined") && (
+                        <button
+                          type="button"
+                          onClick={() => setVideoEditorOpen(true)}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#0B1426] hover:bg-[#1E293B] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                        >
+                          <Video className="w-3.5 h-3.5" />
+                          <span>{videoAdSaved ? "Video Saved ✓" : "Edit Video Ad"}</span>
+                        </button>
+                      )}
+                      {(adFormat === "magazine" || adFormat === "combined") && (
+                        <button
+                          type="button"
+                          onClick={() => setMagEditorOpen(true)}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>{savedMagazineDesign ? "Banner Saved ✓" : "Open Magazine Editor"}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -1080,10 +1105,10 @@ export default function CampaignCreatorPage() {
                       <button
                         type="button"
                         onClick={() => setMagEditorOpen(true)}
-                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-xs font-semibold text-[#1D4ED8] transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-semibold text-white transition-colors cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
-                        <span>Edit Studio</span>
+                        <span>{savedMagazineDesign ? "Saved ✓" : "Edit Banner"}</span>
                       </button>
                     </div>
                   </div>
@@ -1134,16 +1159,26 @@ export default function CampaignCreatorPage() {
                       </div>
                     )}
 
-                    <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-semibold text-[#0B1426] cursor-pointer transition-colors">
-                      <Upload className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                      <span>{videoUrl ? "Replace Video" : "Upload Video"}</span>
-                      <input
-                        type="file"
-                        accept="video/*"
-                        onChange={handleVideoChange}
-                        className="hidden"
-                      />
-                    </label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-semibold text-[#0B1426] cursor-pointer transition-colors">
+                        <Upload className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                        <span>{videoUrl ? "Replace Video" : "Upload Video"}</span>
+                        <input
+                          type="file"
+                          accept="video/*"
+                          onChange={handleVideoChange}
+                          className="hidden"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setVideoEditorOpen(true)}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-semibold text-white transition-colors cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>{videoAdSaved ? "Saved ✓" : "Edit Video Ad"}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -2267,7 +2302,36 @@ export default function CampaignCreatorPage() {
 
       <MagazineEditorModal
         isOpen={magEditorOpen}
+        initialDesign={savedMagazineDesign}
         onClose={() => setMagEditorOpen(false)}
+        onDone={(saved) => {
+          setSavedMagazineDesign(saved);
+          showToast("Magazine design saved — carry on to publish when ready");
+        }}
+      />
+
+      <VideoAdEditorModal
+        isOpen={videoEditorOpen}
+        productName={productName}
+        initialVideoUrl={videoUrl}
+        initialVideoFileName={videoFileName}
+        initialVideoFile={videoFile}
+        initialHook={tagline}
+        initialCtaText={ctaText}
+        initialAccentColor={accentColor}
+        initialCardTheme={cardTheme}
+        onClose={() => setVideoEditorOpen(false)}
+        onDone={(res) => {
+          setVideoUrl(res.videoUrl);
+          setVideoFileName(res.videoFileName);
+          setVideoFile(res.videoFile);
+          setTagline(res.hook);
+          setCtaText(res.ctaText);
+          setAccentColor(res.accentColor);
+          setCardTheme(res.cardTheme);
+          setVideoAdSaved(true);
+          showToast("Video ad saved — carry on to publish when ready");
+        }}
       />
     </div>
   );
