@@ -25,6 +25,7 @@ import {
 import { useAtlas } from "@/components/AtlasProvider";
 import { CATEGORIES } from "@/lib/seed-data";
 import { Category } from "@/lib/types";
+import { MagazineEditorModal } from "@/components/MagazineEditorModal";
 
 type AdFormat = "video" | "magazine" | "combined";
 type PricingModel = "Free app" | "Free" | "Freemium" | "Paid" | "Subscription";
@@ -117,6 +118,7 @@ export default function CampaignCreatorPage() {
   const [iconUrl, setIconUrl] = useState<string | null>(null);
   const [iconFile, setIconFile] = useState<File | null>(null);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [magEditorOpen, setMagEditorOpen] = useState(false);
   const [previewModalView, setPreviewModalView] = useState<
     "theatre" | "magazine" | "details"
   >("theatre");
@@ -615,6 +617,27 @@ export default function CampaignCreatorPage() {
                     );
                   })}
                 </div>
+
+                {(adFormat === "magazine" || adFormat === "combined") && (
+                  <div className="mt-3 rounded-2xl bg-[#EEF2FF] border border-[#C7D2FE] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="text-xs font-bold text-[#0B1426]">
+                        PLAZZA Magazine Studio
+                      </div>
+                      <div className="text-xs text-[#475569]">
+                        Design your custom magazine with images, text, buttons, shapes &amp; backdrops.
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMagEditorOpen(true)}
+                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Open Magazine Editor</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Basic Details */}
@@ -2108,6 +2131,11 @@ export default function CampaignCreatorPage() {
           </div>
         </div>
       )}
+
+      <MagazineEditorModal
+        isOpen={magEditorOpen}
+        onClose={() => setMagEditorOpen(false)}
+      />
     </div>
   );
 }
