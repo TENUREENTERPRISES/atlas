@@ -223,12 +223,19 @@ export default function MagazinesPage() {
 
   const allSpreads = useMemo<DisplaySpread[]>(() => {
     const staticSlugs = new Set(MAGAZINE_SPREADS.map((s) => s.slug));
-    const customMagazineProducts = products.filter(
-      (p) =>
-        p.status === "approved" &&
-        !staticSlugs.has(p.slug) &&
-        (p.adFormat === "magazine" || p.adFormat === "combined")
-    );
+    const seenSlugs = new Set<string>();
+    const customMagazineProducts = products.filter((p) => {
+      if (
+        p.status !== "approved" ||
+        staticSlugs.has(p.slug) ||
+        seenSlugs.has(p.slug) ||
+        (p.adFormat !== "magazine" && p.adFormat !== "combined")
+      ) {
+        return false;
+      }
+      seenSlugs.add(p.slug);
+      return true;
+    });
     const dynamicSpreads = customMagazineProducts.map((p, idx) =>
       productToMagazineSpread(p, idx)
     );
