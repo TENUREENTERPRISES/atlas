@@ -26,7 +26,10 @@ import {
 import { useAtlas } from "@/components/AtlasProvider";
 import { CATEGORIES } from "@/lib/seed-data";
 import { Category, MagazineDesign } from "@/lib/types";
-import { MagazineEditorModal } from "@/components/MagazineEditorModal";
+import {
+  MagazineCanvasRenderer,
+  MagazineEditorModal,
+} from "@/components/MagazineEditorModal";
 import { VideoAdEditorModal } from "@/components/VideoAdEditorModal";
 
 type AdFormat = "video" | "magazine" | "combined";
@@ -1078,7 +1081,11 @@ export default function CampaignCreatorPage() {
                       )}
                     </div>
 
-                    {bannerUrl ? (
+                    {savedMagazineDesign ? (
+                      <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#0B1426]">
+                        <MagazineCanvasRenderer design={savedMagazineDesign} />
+                      </div>
+                    ) : bannerUrl ? (
                       <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#0B1426]">
                         <img
                           src={bannerUrl}
@@ -1375,12 +1382,19 @@ export default function CampaignCreatorPage() {
                     </span>
                   </div>
 
-                  <div className="h-36 rounded-2xl overflow-hidden bg-black/30 border border-white/15 flex items-center justify-center relative">
-                    {bannerUrl ? (
+                  <div className="rounded-2xl overflow-hidden bg-black/30 border border-white/15 flex items-center justify-center relative">
+                    {savedMagazineDesign ? (
+                      <div className="w-full">
+                        <MagazineCanvasRenderer
+                          design={savedMagazineDesign}
+                          interactive
+                        />
+                      </div>
+                    ) : bannerUrl ? (
                       <img
                         src={bannerUrl}
                         alt={productName}
-                        className="w-full h-full object-cover"
+                        className="w-full h-36 object-cover"
                       />
                     ) : videoUrl ? (
                       <video
@@ -1389,10 +1403,10 @@ export default function CampaignCreatorPage() {
                         loop
                         muted
                         playsInline
-                        className="w-full h-full object-cover"
+                        className="w-full h-36 object-cover"
                       />
                     ) : (
-                      <div className="text-center px-4">
+                      <div className="h-36 flex flex-col items-center justify-center text-center px-4">
                         <div className="text-sm font-bold text-white/90">
                           {productName || "AppFinder"}
                         </div>
@@ -2095,12 +2109,19 @@ export default function CampaignCreatorPage() {
             {/* 2. Magazine Card Preview */}
             {previewModalView === "magazine" && (
               <div className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-[#FAFBFD]">
-                <div className="relative h-56 bg-[#0B1426] flex items-center justify-center overflow-hidden">
-                  {bannerUrl ? (
+                <div className="relative bg-[#0B1426] flex items-center justify-center overflow-hidden">
+                  {savedMagazineDesign ? (
+                    <div className="w-full">
+                      <MagazineCanvasRenderer
+                        design={savedMagazineDesign}
+                        interactive
+                      />
+                    </div>
+                  ) : bannerUrl ? (
                     <img
                       src={bannerUrl}
                       alt={productName || "AppFinder"}
-                      className="w-full h-full object-cover"
+                      className="w-full h-56 object-cover"
                     />
                   ) : videoUrl ? (
                     <video
@@ -2110,11 +2131,11 @@ export default function CampaignCreatorPage() {
                       muted
                       playsInline
                       controls
-                      className="w-full h-full object-cover"
+                      className="w-full h-56 object-cover"
                     />
                   ) : (
                     <div
-                      className="w-full h-full flex flex-col items-center justify-center text-white p-6"
+                      className="w-full h-56 flex flex-col items-center justify-center text-white p-6"
                       style={{
                         background: `linear-gradient(135deg, #0B1426 0%, ${accentColor} 100%)`,
                       }}
