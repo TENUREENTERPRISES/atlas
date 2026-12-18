@@ -564,7 +564,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="h-4 w-px bg-[#DADCE0] mx-0.5" />
 
-            {ISLAND_NAV.slice(0, 3).map((item) => {
+            {ISLAND_NAV.slice(0, 4).map((item) => {
               const Icon = item.icon;
               const targetHref = item.desktopHref;
               const active = pathname.startsWith(targetHref);
@@ -601,7 +601,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Right Wing: Magazines + Raise + Profile */}
           <div className="flex items-center justify-start gap-1">
-            {ISLAND_NAV.slice(4, 6).map((item) => {
+            {ISLAND_NAV.slice(5, 7).map((item) => {
               const Icon = item.icon;
               const targetHref = item.desktopHref;
               const active = pathname.startsWith(targetHref);
