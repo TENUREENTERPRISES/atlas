@@ -415,7 +415,7 @@ export default function TrendingPage() {
           {/* Right HQ Building Image */}
           <div className="absolute inset-y-0 right-0 w-full lg:w-[66%] pointer-events-none">
             <img
-              src="/trending-hq.jpg"
+              src="/trending-hq.jpg?v=2"
               alt="Plazza Headquarters"
               className="w-full h-full object-cover object-center"
             />
