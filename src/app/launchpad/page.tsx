@@ -119,9 +119,7 @@ function CardFireAura({
         style={{
           height: `${Math.round(20 + intensity * 32)}px`,
           opacity: 0.3 + intensity * 0.48,
-          background: isUltra
-            ? "radial-gradient(ellipse at 50% 70%, rgba(16,185,129,0.72) 0%, rgba(52,211,153,0.34) 45%, transparent 75%)"
-            : "radial-gradient(ellipse at 50% 70%, rgba(249,115,22,0.7) 0%, rgba(234,88,12,0.32) 45%, transparent 75%)",
+          background: "radial-gradient(ellipse at 50% 70%, rgba(249,115,22,0.7) 0%, rgba(234,88,12,0.32) 45%, transparent 75%)",
         }}
       />
 
@@ -131,9 +129,7 @@ function CardFireAura({
         style={{
           top: "12%",
           opacity: 0.2 + intensity * 0.3,
-          background: isUltra
-            ? "radial-gradient(ellipse at 50% 90%, rgba(52,211,153,0.45) 0%, rgba(16,185,129,0.18) 52%, transparent 78%)"
-            : "radial-gradient(ellipse at 50% 90%, rgba(251,146,60,0.45) 0%, rgba(234,88,12,0.18) 52%, transparent 78%)",
+          background: "radial-gradient(ellipse at 50% 90%, rgba(251,146,60,0.45) 0%, rgba(234,88,12,0.18) 52%, transparent 78%)",
         }}
       />
 
