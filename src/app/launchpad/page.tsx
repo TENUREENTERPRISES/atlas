@@ -91,15 +91,15 @@ function CardFireAura({
   if (tier === "none" || intensity <= 0) return null;
 
   const isUltra = tier === "ultra";
-  const cOuter = isUltra ? "#10B981" : "#EA580C";
-  const cMid = isUltra ? "#34D399" : "#F97316";
-  const cCore = isUltra ? "#BBF7D0" : "#FDE047";
+  const cOuter = "#C2410C";
+  const cMid = "#F97316";
+  const cCore = "#FDE68A";
 
   const mult = size === "podium" ? 1.2 : 1;
-  const sideOut = Math.round((4 + intensity * 10) * mult);
-  const bottomOut = Math.round((6 + intensity * 14) * mult);
-  const topOut = Math.round((intensity >= 0.5 ? (intensity - 0.35) * 16 : 0) * mult);
-  const emberCount = intensity >= 0.8 ? 4 : intensity >= 0.5 ? 3 : 1;
+  const flameHeight = Math.round((34 + intensity * 66) * mult);
+  const sideOut = Math.round((2 + intensity * 8) * mult);
+  const bottomOut = Math.round((4 + intensity * 12) * mult);
+  const emberCount = intensity >= 0.78 ? 5 : intensity >= 0.48 ? 3 : 1;
 
   return (
     <div
@@ -108,7 +108,7 @@ function CardFireAura({
         left: `-${sideOut}px`,
         right: `-${sideOut}px`,
         bottom: `-${bottomOut}px`,
-        top: `-${topOut}px`,
+        height: `${flameHeight}px`,
         contain: "layout style paint",
       }}
       className="pointer-events-none absolute z-0"
@@ -117,8 +117,8 @@ function CardFireAura({
       <div
         className="absolute -inset-x-2 -bottom-2 rounded-full"
         style={{
-          height: `${Math.round(28 + intensity * 30)}px`,
-          opacity: 0.55 + intensity * 0.4,
+          height: `${Math.round(20 + intensity * 32)}px`,
+          opacity: 0.3 + intensity * 0.48,
           background: isUltra
             ? "radial-gradient(ellipse at 50% 70%, rgba(16,185,129,0.72) 0%, rgba(52,211,153,0.34) 45%, transparent 75%)"
             : "radial-gradient(ellipse at 50% 70%, rgba(249,115,22,0.7) 0%, rgba(234,88,12,0.32) 45%, transparent 75%)",
@@ -127,9 +127,10 @@ function CardFireAura({
 
       {/* Soft Ambient Aura Halo (radial-gradient, no blur filter) */}
       <div
-        className="animate-fire-lick-b absolute inset-x-0 bottom-0 top-1/4 rounded-3xl"
+        className="animate-fire-lick-b absolute inset-x-0 bottom-0 rounded-3xl"
         style={{
-          opacity: 0.35 + intensity * 0.35,
+          top: "12%",
+          opacity: 0.2 + intensity * 0.3,
           background: isUltra
             ? "radial-gradient(ellipse at 50% 90%, rgba(52,211,153,0.45) 0%, rgba(16,185,129,0.18) 52%, transparent 78%)"
             : "radial-gradient(ellipse at 50% 90%, rgba(251,146,60,0.45) 0%, rgba(234,88,12,0.18) 52%, transparent 78%)",
@@ -141,7 +142,7 @@ function CardFireAura({
         viewBox="0 0 220 120"
         preserveAspectRatio="none"
         className="w-full h-full overflow-visible"
-        style={{ opacity: 0.62 + intensity * 0.35 }}
+        style={{ opacity: 0.5 + intensity * 0.38, animationDuration: `${2.2 - intensity * 0.65}s` }}
       >
         <defs>
           <linearGradient id={`${uid}-outer`} x1="0" y1="1" x2="0" y2="0">
@@ -159,7 +160,7 @@ function CardFireAura({
         </defs>
 
         {/* Outer flame tongues */}
-        <g className="animate-fire-lick-a">
+        <g className="animate-fire-lick-a" style={{ animationDuration: `${2.1 - intensity * 0.65}s` }}>
           <path
             d={
               intensity >= 0.78
@@ -173,7 +174,7 @@ function CardFireAura({
         </g>
 
         {/* Inner bright core tongues */}
-        <g className="animate-fire-lick-b">
+        <g className="animate-fire-lick-b" style={{ animationDuration: `${2.5 - intensity * 0.8}s` }}>
           <path
             d={
               intensity >= 0.78
