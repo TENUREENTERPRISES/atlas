@@ -96,8 +96,8 @@ function CardFireAura({
   const cCore = "#FDE68A";
 
   const mult = size === "podium" ? 1.2 : 1;
-  const flameHeight = Math.round((34 + intensity * 66) * mult);
-  const sideOut = Math.round((2 + intensity * 8) * mult);
+  const flameHeight = Math.round((22 + intensity * 46) * mult);
+  const sideOut = Math.round((3 + intensity * 7) * mult);
   const bottomOut = Math.round((4 + intensity * 12) * mult);
   const emberCount = intensity >= 0.78 ? 5 : intensity >= 0.48 ? 3 : 1;
 
@@ -107,8 +107,8 @@ function CardFireAura({
       style={{
         left: `-${sideOut}px`,
         right: `-${sideOut}px`,
+        top: `-${flameHeight}px`,
         bottom: `-${bottomOut}px`,
-        height: `${flameHeight}px`,
         contain: "layout style paint",
       }}
       className="pointer-events-none absolute z-0"
@@ -127,8 +127,8 @@ function CardFireAura({
       <div
         className="animate-fire-lick-b absolute inset-x-0 bottom-0 rounded-3xl"
         style={{
-          top: "12%",
-          opacity: 0.2 + intensity * 0.3,
+          top: "-8px",
+          opacity: 0.22 + intensity * 0.34,
           background: "radial-gradient(ellipse at 50% 90%, rgba(251,146,60,0.45) 0%, rgba(234,88,12,0.18) 52%, transparent 78%)",
         }}
       />
@@ -137,8 +137,8 @@ function CardFireAura({
       <svg
         viewBox="0 0 220 120"
         preserveAspectRatio="none"
-        className="w-full h-full overflow-visible"
-        style={{ opacity: 0.5 + intensity * 0.38, animationDuration: `${2.2 - intensity * 0.65}s` }}
+        className="absolute inset-x-0 top-0 overflow-visible"
+        style={{ height: `${flameHeight}px`, opacity: 0.68 + intensity * 0.3, animationDuration: `${2.2 - intensity * 0.65}s` }}
       >
         <defs>
           <linearGradient id={`${uid}-outer`} x1="0" y1="1" x2="0" y2="0">
