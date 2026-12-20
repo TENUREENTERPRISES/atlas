@@ -362,7 +362,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }`}
                 />
                 <span
-                  className={`w-12 h-10 rounded-2xl transition-colors ${
+                  className={`w-9 h-9 rounded-2xl transition-colors ${
                     isFeedDark ? "bg-white/[0.12]" : "bg-[#EEF2FF]/90"
                   }`}
                 />
@@ -418,22 +418,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 type="button"
                 onClick={() => switchMobileTab(idx)}
-                className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-colors duration-200 ${
+                aria-label={item.mobileLabel}
+                title={item.mobileLabel}
+                className={`relative z-10 w-full h-full flex items-center justify-center rounded-xl transition-colors duration-200 ${
                   isFeedDark
                     ? active
-                      ? "text-white font-semibold"
+                      ? "text-white"
                       : "text-zinc-500"
                     : active
-                    ? "text-[#1D4ED8] font-semibold"
+                    ? "text-[#1D4ED8]"
                     : "text-[#5F6368]"
                 }`}
               >
                 <Icon
                   className={`w-5 h-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                    active ? "-translate-y-0.5 scale-110" : "scale-100"
+                    active ? "scale-110" : "scale-100"
                   }`}
                 />
-                <span>{item.mobileLabel}</span>
               </button>
             );
           }
@@ -442,40 +443,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-all duration-300 ${
-                active ? "text-[#1D4ED8] font-semibold" : "text-[#5F6368]"
+              aria-label={item.mobileLabel}
+              title={item.mobileLabel}
+              className={`relative z-10 w-full h-full flex items-center justify-center rounded-xl transition-all duration-300 ${
+                active ? "text-[#1D4ED8]" : "text-[#5F6368]"
               }`}
             >
               <Icon
                 className={`w-5 h-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                  active ? "-translate-y-0.5 scale-110" : "scale-100"
+                  active ? "scale-110" : "scale-100"
                 }`}
               />
-              <span>{item.mobileLabel}</span>
             </Link>
           );
         })}
 
         <Link
           href={currentUser ? "/profile" : "/auth"}
-          className={`relative z-10 w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-all duration-300 ${
+          aria-label={currentUser ? "Profile" : "Sign In"}
+          title={currentUser ? "Profile" : "Sign In"}
+          className={`relative z-10 w-full h-full flex items-center justify-center rounded-xl transition-all duration-300 ${
             isFeedDark
               ? pathname.startsWith("/profile") || pathname.startsWith("/auth")
-                ? "text-white font-semibold"
+                ? "text-white"
                 : "text-zinc-500"
               : pathname.startsWith("/profile") || pathname.startsWith("/auth")
-              ? "text-[#1D4ED8] font-semibold"
+              ? "text-[#1D4ED8]"
               : "text-[#5F6368]"
           }`}
         >
           <User
             className={`w-5 h-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
               pathname.startsWith("/profile") || pathname.startsWith("/auth")
-                ? "-translate-y-0.5 scale-110"
+                ? "scale-110"
                 : "scale-100"
             }`}
           />
-          <span>{currentUser ? "Profile" : "Sign In"}</span>
         </Link>
       </nav>
       )}
