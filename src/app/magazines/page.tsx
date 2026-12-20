@@ -28,6 +28,7 @@ import {
   Plus,
   Pencil,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   MAGAZINE_SPREADS,
@@ -231,6 +232,8 @@ export default function MagazinesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingDesign, setEditingDesign] = useState<MagazineDesign | null>(null);
+  const [focusedDesign, setFocusedDesign] = useState<MagazineDesign | null>(null);
+  const [focusedSpread, setFocusedSpread] = useState<DisplaySpread | null>(null);
 
   const savedDrafts = useMemo(
     () => magazineDesigns.filter((d) => d.status === "draft"),
@@ -438,20 +441,28 @@ export default function MagazinesPage() {
         </div>
 
         {/* Stacked Full-Width Magazine Spreads */}
-        <div className="mt-5 space-y-6">
+        <div className="mt-5 -mx-1 sm:mx-0 space-y-6">
           {/* Published Custom Canvas Magazines — Full-Width Customizable Spread */}
           {publishedDesigns.map((design) => (
             <section
               key={design.id}
-              className="relative group overflow-hidden rounded-[24px] sm:rounded-[28px] shadow-[0_24px_60px_-16px_rgba(15,23,42,0.45)]"
+              onClick={() => {
+                if (typeof window !== "undefined" && window.innerWidth < 768) {
+                  setFocusedDesign(design);
+                }
+              }}
+              className="relative group overflow-hidden rounded-[26px] sm:rounded-[28px] shadow-[0_24px_60px_-16px_rgba(15,23,42,0.45)] cursor-pointer md:cursor-default active:scale-[0.99] md:active:scale-100 transition-transform"
             >
-              <MagazineCanvasRenderer design={design} interactive />
+              <div className="scale-[1.03] sm:scale-100 origin-center">
+                <MagazineCanvasRenderer design={design} interactive />
+              </div>
 
               {(!design.userId || design.userId === currentUser?.id) && (
                 <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-2 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setEditingDesign(design);
                       setEditorOpen(true);
                     }}
@@ -462,7 +473,10 @@ export default function MagazinesPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => deleteMagazineDesign(design.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteMagazineDesign(design.id);
+                    }}
                     aria-label="Delete magazine"
                     className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/65 hover:bg-rose-600/90 backdrop-blur-md border border-white/20 text-white shadow-lg transition-colors cursor-pointer"
                   >
@@ -470,6 +484,9 @@ export default function MagazinesPage() {
                   </button>
                 </div>
               )}
+              <span className="md:hidden pointer-events-none absolute bottom-2.5 right-3 z-20 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-semibold text-white/95">
+                Tap to read
+              </span>
             </section>
           ))}
 
@@ -481,8 +498,16 @@ export default function MagazinesPage() {
             filteredSpreads.map((spread) => (
               <section
                 key={spread.id}
-                className={`relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-br ${spread.themeGradient} text-white p-4 sm:p-6 lg:p-8 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.45)]`}
+                onClick={() => {
+                  if (typeof window !== "undefined" && window.innerWidth < 768) {
+                    setFocusedSpread(spread);
+                  }
+                }}
+                className={`relative overflow-hidden rounded-[26px] sm:rounded-[28px] bg-gradient-to-br ${spread.themeGradient} text-white p-5 sm:p-6 lg:p-8 min-h-[290px] sm:min-h-0 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.45)] cursor-pointer md:cursor-default active:scale-[0.99] md:active:scale-100 transition-transform`}
               >
+                <span className="md:hidden pointer-events-none absolute top-4 right-4 z-20 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[10px] font-semibold text-white/95">
+                  Tap to read
+                </span>
                 {/* Luminous Planetary Halo Behind Center Mockup */}
                 <div
                   aria-hidden="true"
@@ -893,6 +918,112 @@ export default function MagazinesPage() {
         initialDesign={editingDesign}
         onClose={() => setEditorOpen(false)}
       />
+
+      {/* Mobile Centre-Stage Magazine Reader Modal */}
+      {(focusedDesign || focusedSpread) && (
+        <div
+          className="md:hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-center justify-center p-3"
+          onClick={() => {
+            setFocusedDesign(null);
+            setFocusedSpread(null);
+          }}
+        >
+          <button
+            type="button"
+            aria-label="Close magazine reader"
+            onClick={() => {
+              setFocusedDesign(null);
+              setFocusedSpread(null);
+            }}
+            className="absolute top-4 right-4 z-[90] w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center backdrop-blur-md cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div
+            className="w-full max-w-[96vw] max-h-[86dvh] overflow-y-auto rounded-[28px] shadow-[0_32px_80px_-16px_rgba(0,0,0,0.8)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {focusedDesign && (
+              <div className="bg-[#0B1220] rounded-[28px] overflow-hidden">
+                <MagazineCanvasRenderer design={focusedDesign} interactive />
+                <div className="p-5 space-y-2 text-white">
+                  <div className="text-xs font-semibold uppercase tracking-[0.08em] text-sky-300">
+                    {focusedDesign.category}
+                  </div>
+                  <h3 className="text-xl font-extrabold">{focusedDesign.title}</h3>
+                  <p className="text-sm text-white/80 leading-relaxed">
+                    {focusedDesign.subtitle}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {focusedSpread && (
+              <div
+                className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${focusedSpread.themeGradient} text-white p-6 space-y-5`}
+              >
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold">
+                    {focusedSpread.badgeLabel}
+                  </span>
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold">
+                    {focusedSpread.category}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  {focusedSpread.id !== "canva" && <SpreadLogo spread={focusedSpread} />}
+                  <div className="min-w-0">
+                    <h3 className="text-2xl font-extrabold leading-tight">
+                      {focusedSpread.name}
+                    </h3>
+                    <p className="text-sm text-white/85 mt-1">{focusedSpread.tagline}</p>
+                  </div>
+                </div>
+
+                <p className="text-sm text-white/90 leading-relaxed">
+                  {focusedSpread.description}
+                </p>
+
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-sm font-bold">{focusedSpread.rating.toFixed(1)}</div>
+                    <div className="text-[11px] text-white/70">Rating</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-sm font-bold">{focusedSpread.downloadsLabel}</div>
+                    <div className="text-[11px] text-white/70">Views</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-sm font-bold">+{focusedSpread.growthPct}%</div>
+                    <div className="text-[11px] text-white/70">Growth</div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {focusedSpread.features.map((feat) => (
+                    <span
+                      key={feat}
+                      className="px-3 py-1.5 rounded-full bg-white/12 border border-white/15 text-xs font-semibold"
+                    >
+                      {feat}
+                    </span>
+                  ))}
+                </div>
+
+                <Link
+                  href={`/product/${focusedSpread.slug}`}
+                  className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full bg-white text-[#0F172A] text-sm font-bold shadow-lg"
+                >
+                  <span>Explore {focusedSpread.name}</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
