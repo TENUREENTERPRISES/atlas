@@ -73,9 +73,11 @@ function getFireTier(anticipatedK: number): FireTier {
   return "none";
 }
 
-function getFireIntensity(anticipatedK: number): number {
-  if (anticipatedK < 16) return 0;
-  return Math.max(0.55, Math.min(1, (anticipatedK - 14) / 11));
+function getFireIntensity(likesK: number): number {
+  if (likesK <= 0) return 0;
+  // Low likes (< 5k) have hardly any fire; thousands scale smoothly up to a roaring inferno at 24k+
+  if (likesK < 5) return Math.max(0.05, (likesK / 5) * 0.14);
+  return Math.max(0.14, Math.min(1, 0.14 + ((likesK - 5) / 20) * 0.86));
 }
 
 export default function LaunchpadPage() {
@@ -233,6 +235,13 @@ export default function LaunchpadPage() {
     const isFlashing = Boolean(flashingLikeIds[item.id]);
     const fireTier = getFireTier(item.anticipatedK);
 
+    const totalLikesK =
+      item.anticipatedK +
+      (joinedIds[item.id] ? 0.1 : 0) +
+      (upvotedIds[item.id] ? 0.1 : 0) +
+      (communityBonus[item.id] || 0);
+    const fireIntensity = getFireIntensity(totalLikesK);
+
     return (
       <div
         key={item.id}
@@ -249,14 +258,9 @@ export default function LaunchpadPage() {
           isFlashing ? "animate-launchpad-like-bounce z-20" : ""
         }`}
       >
-        {(fireTier === "ultra" || fireTier === "high") && (
+        {fireIntensity > 0 && (
           <LaunchpadFireAura
-            intensity={getFireIntensity(
-              item.anticipatedK +
-                (joinedIds[item.id] ? 0.1 : 0) +
-                (upvotedIds[item.id] ? 0.1 : 0) +
-                (communityBonus[item.id] || 0)
-            )}
+            intensity={fireIntensity}
             variant="card"
             borderRadius={15}
           />
@@ -268,6 +272,8 @@ export default function LaunchpadPage() {
               ? "bg-gradient-to-b from-[#ECFDF5] via-[#D1FAE5] to-[#A7F3D0] border-[#10B981] ring-2 ring-[#34D399]/65 shadow-[0_14px_36px_-8px_rgba(16,185,129,0.55)]"
               : fireTier === "ultra" || fireTier === "high"
               ? "bg-gradient-to-b from-[#FFFDF7] via-[#FFF8EC] to-[#FFEDD5] border-[#FDBA74] shadow-[0_0_22px_rgba(249,115,22,0.34)] group-hover:border-[#F97316]"
+              : fireTier === "hot"
+              ? "bg-gradient-to-b from-white via-[#FFFDF9] to-[#FFF7ED]/70 border-[#FDE2C4] group-hover:border-[#FB923C]"
               : "bg-white border-[#E6E8EE] group-hover:border-[#A78BFA] shadow-[0_1px_3px_rgba(16,24,40,0.04)]"
           }`}
         >
