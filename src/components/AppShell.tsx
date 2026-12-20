@@ -16,10 +16,12 @@ import {
   LogIn,
   BookOpen,
   Zap,
+  Newspaper,
 } from "lucide-react";
 import { useAtlas } from "./AtlasProvider";
 import { AtlasLogo } from "./AtlasLogo";
 import { VideoFeed } from "./VideoFeed";
+import WeeklyPage from "@/app/weekly/page";
 import TrendingPage from "@/app/trending/page";
 import RankingsPage from "@/app/rankings/page";
 import LaunchpadPage from "@/app/launchpad/page";
@@ -28,6 +30,7 @@ import MagazinesPage from "@/app/magazines/page";
 import RaisePage from "@/app/raise/page";
 
 const ISLAND_NAV = [
+  { href: "/weekly", desktopHref: "/weekly", label: "Weekly", mobileLabel: "Weekly", icon: Newspaper },
   { href: "/theatre", desktopHref: "/theatre", label: "Theatre", mobileLabel: "Theatre", icon: Video },
   { href: "/trending", desktopHref: "/trending", label: "Trending", mobileLabel: "Trending", icon: Zap },
   { href: "/rankings", desktopHref: "/rankings", label: "Rankings", mobileLabel: "Rankings", icon: Trophy },
@@ -132,7 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const isFeed = isMainTabRoute
-    ? mobileTabIdx === 0
+    ? ISLAND_NAV[mobileTabIdx]?.href === "/theatre"
     : pathname === "/theatre" || pathname === "/discover";
   const isFeedDark = isFeed && theatreTheme === "dark";
 
@@ -211,80 +214,91 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ref={deckRef}
             className="flex w-full h-full overflow-x-auto snap-x snap-mandatory no-scrollbar overscroll-x-contain will-change-scroll [transform:translateZ(0)]"
           >
-            {/* Panel 0: Theatre */}
+            {/* Panel 0: Weekly */}
             <div
               ref={(el) => {
                 panelRefs.current[0] = el;
               }}
               data-panel-index={0}
-              className={`w-full shrink-0 snap-start snap-always h-full overflow-hidden [contain:layout_paint] ${
-                isFeedDark ? "bg-[#060608]" : "bg-[#F8F9FA]"
-              }`}
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC] [contain:layout_paint]"
             >
-              <VideoFeed isActive={mobileTabIdx === 0} />
+              <WeeklyPage />
             </div>
 
-            {/* Panel 1: Trending */}
+            {/* Panel 1: Theatre */}
             <div
               ref={(el) => {
                 panelRefs.current[1] = el;
               }}
               data-panel-index={1}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F5F7FC] [contain:layout_paint]"
+              className={`w-full shrink-0 snap-start snap-always h-full overflow-hidden [contain:layout_paint] ${
+                isFeedDark ? "bg-[#060608]" : "bg-[#F8F9FA]"
+              }`}
             >
-              <TrendingPage />
+              <VideoFeed isActive={mobileTabIdx === 1} />
             </div>
 
-            {/* Panel 2: Rankings */}
+            {/* Panel 2: Trending */}
             <div
               ref={(el) => {
                 panelRefs.current[2] = el;
               }}
               data-panel-index={2}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F5F7FC] [contain:layout_paint]"
             >
-              <RankingsPage />
+              <TrendingPage />
             </div>
 
-            {/* Panel 3: Magazines */}
+            {/* Panel 3: Rankings */}
             <div
               ref={(el) => {
                 panelRefs.current[3] = el;
               }}
               data-panel-index={3}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F4F7FC] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
             >
-              <MagazinesPage />
+              <RankingsPage />
             </div>
 
-            {/* Panel 4: Submit */}
+            {/* Panel 4: Magazines */}
             <div
               ref={(el) => {
                 panelRefs.current[4] = el;
               }}
               data-panel-index={4}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F4F7FC] [contain:layout_paint]"
             >
-              <SubmitProductPage />
+              <MagazinesPage />
             </div>
 
-            {/* Panel 5: Launchpad */}
+            {/* Panel 5: Submit */}
             <div
               ref={(el) => {
                 panelRefs.current[5] = el;
               }}
               data-panel-index={5}
-              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC]"
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
             >
-              <LaunchpadPage />
+              <SubmitProductPage />
             </div>
 
-            {/* Panel 6: Raise */}
+            {/* Panel 6: Launchpad */}
             <div
               ref={(el) => {
                 panelRefs.current[6] = el;
               }}
               data-panel-index={6}
+              className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F7F8FC]"
+            >
+              <LaunchpadPage />
+            </div>
+
+            {/* Panel 7: Raise */}
+            <div
+              ref={(el) => {
+                panelRefs.current[7] = el;
+              }}
+              data-panel-index={7}
               className="w-full shrink-0 snap-start snap-always h-full overflow-y-auto overscroll-y-contain pb-8 bg-[#F8F9FA] [contain:layout_paint]"
             >
               <RaisePage />
@@ -317,7 +331,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {pathname !== "/" && (
         <nav
           aria-label="Mobile Bottom Navigation"
-          className={`md:hidden fixed bottom-0 inset-x-0 z-50 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] opacity-100 border-t grid grid-cols-8 place-items-center transition-colors touch-none ${
+          className={`md:hidden fixed bottom-0 inset-x-0 z-50 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] opacity-100 border-t grid grid-cols-9 place-items-center transition-colors touch-none ${
             isFeedDark
               ? "bg-[#060608] border-white/[0.1]"
               : "bg-white border-[#E8EAED] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
@@ -328,13 +342,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           const activeSlot = isMainTabRoute
             ? mobileTabIdx
             : pathname.startsWith("/profile") || pathname.startsWith("/auth")
-            ? 7
+            ? 8
             : -1;
-          if (activeSlot === -1 || activeSlot === 4) return null;
+          if (activeSlot === -1 || activeSlot === 5) return null;
           return (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-0 h-14 grid grid-cols-8"
+              className="pointer-events-none absolute top-0 inset-x-0 h-14 grid grid-cols-9"
             >
               <div
                 className="h-full flex flex-col items-center justify-between py-1 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform"
@@ -564,7 +578,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="h-4 w-px bg-[#DADCE0] mx-0.5" />
 
-            {ISLAND_NAV.slice(0, 4).map((item) => {
+            {ISLAND_NAV.slice(0, 5).map((item) => {
               const Icon = item.icon;
               const targetHref = item.desktopHref;
               const active = pathname.startsWith(targetHref);
@@ -572,7 +586,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={targetHref}
                   href={targetHref}
-                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+                  className={`relative flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
                     active
                       ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#0EA5E9] text-white font-semibold shadow-[0_4px_14px_rgba(29,78,216,0.38)]"
                       : "text-[#5F6368] hover:text-[#202124] hover:bg-black/[0.05]"
@@ -599,9 +613,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Plus className="w-4 h-4 stroke-[2.5]" />
           </Link>
 
-          {/* Right Wing: Magazines + Raise + Profile */}
+          {/* Right Wing: Launchpad + Raise + Profile */}
           <div className="flex items-center justify-start gap-1">
-            {ISLAND_NAV.slice(5, 7).map((item) => {
+            {ISLAND_NAV.slice(6, 8).map((item) => {
               const Icon = item.icon;
               const targetHref = item.desktopHref;
               const active = pathname.startsWith(targetHref);
@@ -609,7 +623,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={targetHref}
                   href={targetHref}
-                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+                  className={`relative flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
                     active
                       ? "bg-gradient-to-r from-[#9333EA] via-[#1D4ED8] to-[#0EA5E9] text-white font-semibold shadow-[0_4px_14px_rgba(29,78,216,0.38)]"
                       : "text-[#5F6368] hover:text-[#202124] hover:bg-black/[0.05]"
