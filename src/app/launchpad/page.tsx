@@ -96,7 +96,7 @@ function CardFireAura({
   const cCore = "#FDE68A";
 
   const mult = size === "podium" ? 1.2 : 1;
-  const flameHeight = Math.round((22 + intensity * 46) * mult);
+  const flameHeight = Math.round((18 + intensity * 38) * mult);
   const sideOut = Math.round((3 + intensity * 7) * mult);
   const bottomOut = Math.round((4 + intensity * 12) * mult);
   const emberCount = intensity >= 0.78 ? 5 : intensity >= 0.48 ? 3 : 1;
@@ -387,7 +387,7 @@ export default function LaunchpadPage() {
             setSelectedLaunch(item);
           }
         }}
-        className={`group relative transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform ${
+        className={`group relative isolate transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] cursor-pointer text-left will-change-transform ${
           isFlashing ? "animate-launchpad-like-bounce z-20" : ""
         }`}
       >
