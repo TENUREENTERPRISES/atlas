@@ -99,6 +99,20 @@ function CardFireAura({
   const flameHeight = Math.round((18 + intensity * 34) * mult);
   const sideOut = Math.round((3 + intensity * 7) * mult);
   const bottomOut = Math.round((4 + intensity * 12) * mult);
+  const lickCount = Math.round(8 + intensity * 18);
+  const flameLicks = Array.from({ length: lickCount }, (_, i) => {
+    const x = ((i + 0.5) * 220) / lickCount;
+    const variation = (Math.sin(i * 12.37) + 1) / 2;
+    const height = 24 + variation * 70 + intensity * 24;
+    const width = 5 + ((i * 7) % 5);
+    const left = x - width / 2;
+    const right = x + width / 2;
+    const tip = 120 - height;
+    return {
+      outer: `M${left},120 C${left - 2},${120 - height * 0.22} ${x - width * 0.18},${tip + height * 0.18} ${x},${tip} C${x + width * 0.1},${tip + height * 0.32} ${right + 2},${120 - height * 0.24} ${right},120 Z`,
+      inner: `M${x - width * 0.18},120 C${x - width * 0.24},${120 - height * 0.2} ${x - width * 0.04},${tip + height * 0.24} ${x},${tip + height * 0.16} C${x + width * 0.12},${tip + height * 0.44} ${x + width * 0.22},${120 - height * 0.2} ${x + width * 0.18},120 Z`,
+    };
+  });
 
   return (
     <div
@@ -133,53 +147,34 @@ function CardFireAura({
         }}
       />
 
-      {/* Crisp GPU-Composited Multi-Tongue SVG Flames (no CSS filter:blur) */}
+      {/* Irregular individual flame tongues, layered for a hot edge and pale cores */}
       <svg
         viewBox="0 0 220 120"
         preserveAspectRatio="none"
         className="absolute inset-x-0 top-0 overflow-visible"
-        style={{ height: `${flameHeight}px`, opacity: 0.8 + intensity * 0.2, filter: `drop-shadow(0 0 ${4 + intensity * 7}px rgba(255,112,0,0.72))`, animationDuration: `${2.2 - intensity * 0.65}s` }}
+        style={{ height: `${flameHeight}px`, opacity: 0.94, filter: `drop-shadow(0 0 ${3 + intensity * 5}px rgba(255,112,0,0.72))` }}
       >
         <defs>
           <linearGradient id={`${uid}-outer`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor={cOuter} stopOpacity="0.92" />
-            <stop offset="38%" stopColor={cMid} stopOpacity="0.96" />
-            <stop offset="76%" stopColor="#FFC928" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#FFF7C2" stopOpacity="0.08" />
+            <stop offset="0%" stopColor="#C52808" stopOpacity="0.92" />
+            <stop offset="42%" stopColor="#FF4D00" stopOpacity="0.98" />
+            <stop offset="78%" stopColor="#FFB30F" stopOpacity="0.98" />
+            <stop offset="100%" stopColor="#FFF7B8" stopOpacity="0.88" />
           </linearGradient>
           <linearGradient id={`${uid}-inner`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor={cMid} stopOpacity="0.92" />
-            <stop offset="52%" stopColor={cCore} stopOpacity="0.72" />
-            <stop offset="88%" stopColor="#FFFFFF" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="0%" stopColor="#FF7A00" stopOpacity="0.88" />
+            <stop offset="58%" stopColor="#FFE45C" stopOpacity="0.96" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.9" />
           </linearGradient>
         </defs>
-
-        {/* Outer flame tongues */}
-        <g className="animate-fire-lick-a" style={{ animationDuration: `${2.1 - intensity * 0.65}s` }}>
-          <path
-            d={
-              intensity >= 0.78
-                ? "M4,115 C-8,76 2,42 14,6 C20,42 26,68 38,90 C50,58 60,44 74,84 C88,46 104,28 112,78 C124,28 140,48 154,84 C166,44 178,62 188,90 C198,64 204,38 208,6 C220,42 228,78 216,115 Q110,128 4,115 Z"
-                : intensity >= 0.48
-                ? "M8,114 C0,86 6,60 16,32 C22,60 28,78 38,94 C52,70 62,64 74,94 C90,68 104,58 112,92 C126,58 140,70 152,94 C166,66 176,76 186,94 C196,78 202,56 206,32 C216,62 222,88 212,114 Q110,124 8,114 Z"
-                : "M16,114 C10,102 16,90 26,80 C34,92 46,98 58,106 C74,92 88,88 104,106 C118,88 132,92 146,106 C160,90 174,94 186,106 C196,96 200,88 204,80 C210,92 212,104 204,114 Q110,121 16,114 Z"
-            }
-            fill={`url(#${uid}-outer)`}
-          />
-        </g>
-
-        {/* Inner bright core tongues */}
-        <g className="animate-fire-lick-b" style={{ animationDuration: `${2.5 - intensity * 0.8}s` }}>
-          <path
-            d={
-              intensity >= 0.78
-                ? "M12,115 C4,86 12,62 22,36 C30,68 40,88 54,100 C70,74 84,66 98,96 C112,62 128,68 144,96 C158,70 172,78 184,100 C196,82 200,60 204,36 C212,64 216,90 208,115 Q110,124 12,115 Z"
-                : "M18,114 C14,96 20,84 26,70 C32,86 44,96 58,104 C74,88 88,84 102,104 C116,84 130,88 144,104 C158,86 170,90 182,104 C192,94 196,82 198,70 C204,86 206,98 202,114 Q110,120 18,114 Z"
-            }
-            fill={`url(#${uid}-inner)`}
-          />
-        </g>
+        {flameLicks.map((lick, i) => (
+          <g key={i} className={i % 2 === 0 ? "animate-fire-lick-a" : "animate-fire-lick-b"}
+            style={{ animationDelay: `${(i % 7) * -0.17}s`, animationDuration: `${1.2 + (i % 5) * 0.16 - intensity * 0.28}s` }}>
+            <path d={lick.outer} fill={`url(#${uid}-outer)`} />
+            <path d={lick.inner} fill={`url(#${uid}-inner)`} />
+          </g>
+        ))}
+        <path d="M0 116 Q24 108 46 115 T92 114 T138 115 T184 112 T220 116 L220 120 L0 120Z" fill="#FF5A08" opacity="0.85" />
       </svg>
 
 
