@@ -23,6 +23,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { LaunchpadAppIcon } from "@/components/LaunchpadIcons";
+import { LaunchpadFireAura } from "@/components/LaunchpadFireAura";
 import {
   LAUNCHING_RISING,
   LAUNCHING_THIS_WEEK,
@@ -63,123 +64,18 @@ function FilterPillIcon({ filter }: { filter: LaunchFilter }) {
   }
 }
 
-type FireTier = "ultra" | "high" | "low" | "none";
+type FireTier = "ultra" | "high" | "hot" | "none";
 
 function getFireTier(anticipatedK: number): FireTier {
   if (anticipatedK >= 18) return "ultra";
-  if (anticipatedK >= 10) return "high";
-  if (anticipatedK >= 6) return "low";
+  if (anticipatedK >= 16) return "high";
+  if (anticipatedK >= 11) return "hot";
   return "none";
 }
 
 function getFireIntensity(anticipatedK: number): number {
-  if (anticipatedK < 6) return 0;
-  return Math.max(0.22, Math.min(1, (anticipatedK - 5) / 20));
-}
-
-function CardFireAura({
-  tier,
-  anticipatedK,
-  size = "card",
-}: {
-  tier: FireTier;
-  anticipatedK: number;
-  size?: "card" | "podium";
-}) {
-  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const intensity = getFireIntensity(anticipatedK);
-  if (tier === "none" || intensity <= 0) return null;
-
-  const isUltra = tier === "ultra";
-  const cOuter = "#EA3F08";
-  const cMid = "#FF6A00";
-  const cCore = "#FFF3A6";
-
-  const mult = size === "podium" ? 1.2 : 1;
-  const flameHeight = Math.round((18 + intensity * 34) * mult);
-  const sideOut = Math.round((3 + intensity * 7) * mult);
-  const bottomOut = Math.round((4 + intensity * 12) * mult);
-  const lickCount = Math.round(8 + intensity * 18);
-  const flameLicks = Array.from({ length: lickCount }, (_, i) => {
-    const x = ((i + 0.5) * 220) / lickCount;
-    const variation = (Math.sin(i * 12.37) + 1) / 2;
-    const height = 24 + variation * 70 + intensity * 24;
-    const width = 5 + ((i * 7) % 5);
-    const left = x - width / 2;
-    const right = x + width / 2;
-    const tip = 120 - height;
-    return {
-      outer: `M${left},120 C${left - 2},${120 - height * 0.22} ${x - width * 0.18},${tip + height * 0.18} ${x},${tip} C${x + width * 0.1},${tip + height * 0.32} ${right + 2},${120 - height * 0.24} ${right},120 Z`,
-      inner: `M${x - width * 0.18},120 C${x - width * 0.24},${120 - height * 0.2} ${x - width * 0.04},${tip + height * 0.24} ${x},${tip + height * 0.16} C${x + width * 0.12},${tip + height * 0.44} ${x + width * 0.22},${120 - height * 0.2} ${x + width * 0.18},120 Z`,
-    };
-  });
-
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        left: `-${sideOut}px`,
-        right: `-${sideOut}px`,
-        top: `-${flameHeight}px`,
-        bottom: `-${bottomOut}px`,
-        contain: "layout style paint",
-      }}
-      className="pointer-events-none absolute z-0"
-    >
-      {/* Static Feathered Radial Under-Glow (no CSS blur filter, zero repaint) */}
-      <div
-        className="absolute -inset-x-2 -bottom-2 rounded-full"
-        style={{
-          height: `${Math.round(20 + intensity * 32)}px`,
-          opacity: 0.3 + intensity * 0.48,
-          background: "radial-gradient(ellipse at 50% 70%, rgba(249,115,22,0.7) 0%, rgba(234,88,12,0.32) 45%, transparent 75%)",
-        }}
-      />
-
-      {/* Soft Ambient Aura Halo (radial-gradient, no blur filter) */}
-      <div
-        className="animate-fire-lick-b absolute inset-x-0 bottom-0 rounded-3xl"
-        style={{
-          top: `${flameHeight}px`,
-          height: `${Math.round(24 + intensity * 18)}px`,
-          opacity: 0.22 + intensity * 0.3,
-          background: "radial-gradient(ellipse at 50% 50%, rgba(251,146,60,0.3) 0%, rgba(234,88,12,0.1) 48%, transparent 78%)",
-        }}
-      />
-
-      {/* Irregular individual flame tongues, layered for a hot edge and pale cores */}
-      <svg
-        viewBox="0 0 220 120"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 top-0 overflow-visible"
-        style={{ height: `${flameHeight}px`, opacity: 0.94, filter: `drop-shadow(0 0 ${3 + intensity * 5}px rgba(255,112,0,0.72))` }}
-      >
-        <defs>
-          <linearGradient id={`${uid}-outer`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor="#C52808" stopOpacity="0.92" />
-            <stop offset="42%" stopColor="#FF4D00" stopOpacity="0.98" />
-            <stop offset="78%" stopColor="#FFB30F" stopOpacity="0.98" />
-            <stop offset="100%" stopColor="#FFF7B8" stopOpacity="0.88" />
-          </linearGradient>
-          <linearGradient id={`${uid}-inner`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor="#FF7A00" stopOpacity="0.88" />
-            <stop offset="58%" stopColor="#FFE45C" stopOpacity="0.96" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          </linearGradient>
-        </defs>
-        {flameLicks.map((lick, i) => (
-          <g key={i} className={i % 2 === 0 ? "animate-fire-lick-a" : "animate-fire-lick-b"}
-            style={{ animationDelay: `${(i % 7) * -0.17}s`, animationDuration: `${1.2 + (i % 5) * 0.16 - intensity * 0.28}s` }}>
-            <path d={lick.outer} fill={`url(#${uid}-outer)`} />
-            <path d={lick.inner} fill={`url(#${uid}-inner)`} />
-          </g>
-        ))}
-        <path d="M0 116 Q24 108 46 115 T92 114 T138 115 T184 112 T220 116 L220 120 L0 120Z" fill="#FF5A08" opacity="0.85" />
-      </svg>
-
-
-    </div>
-  );
+  if (anticipatedK < 16) return 0;
+  return Math.max(0.55, Math.min(1, (anticipatedK - 14) / 11));
 }
 
 export default function LaunchpadPage() {
@@ -353,27 +249,25 @@ export default function LaunchpadPage() {
           isFlashing ? "animate-launchpad-like-bounce z-20" : ""
         }`}
       >
-        <CardFireAura
-          tier={fireTier}
-          anticipatedK={
-            item.anticipatedK +
-            (joinedIds[item.id] ? 0.1 : 0) +
-            (upvotedIds[item.id] ? 0.1 : 0) +
-            (communityBonus[item.id] || 0)
-          }
-          size="card"
-        />
+        {(fireTier === "ultra" || fireTier === "high") && (
+          <LaunchpadFireAura
+            intensity={getFireIntensity(
+              item.anticipatedK +
+                (joinedIds[item.id] ? 0.1 : 0) +
+                (upvotedIds[item.id] ? 0.1 : 0) +
+                (communityBonus[item.id] || 0)
+            )}
+            variant="card"
+            borderRadius={15}
+          />
+        )}
 
         <div
           className={`relative z-10 h-full rounded-[12px] sm:rounded-[15px] border p-2 sm:p-3 flex flex-col justify-between gap-2 sm:gap-2.5 transition-all duration-300 ${
             isFlashing
               ? "bg-gradient-to-b from-[#ECFDF5] via-[#D1FAE5] to-[#A7F3D0] border-[#10B981] ring-2 ring-[#34D399]/65 shadow-[0_14px_36px_-8px_rgba(16,185,129,0.55)]"
-              : fireTier === "ultra"
-              ? "bg-gradient-to-b from-white via-[#F6FEF9] to-[#ECFDF5] border-[#6EE7B7] group-hover:border-[#10B981]"
-              : fireTier === "high"
-              ? "bg-gradient-to-b from-white via-[#FFFDF9] to-[#FFF7ED] border-[#FDBA74] group-hover:border-[#F97316]"
-              : fireTier === "low"
-              ? "bg-white border-[#FDE2C4]/75 group-hover:border-[#FB923C]"
+              : fireTier === "ultra" || fireTier === "high"
+              ? "bg-gradient-to-b from-[#FFFDF7] via-[#FFF8EC] to-[#FFEDD5] border-[#FDBA74] shadow-[0_0_22px_rgba(249,115,22,0.34)] group-hover:border-[#F97316]"
               : "bg-white border-[#E6E8EE] group-hover:border-[#A78BFA] shadow-[0_1px_3px_rgba(16,24,40,0.04)]"
           }`}
         >
@@ -411,24 +305,21 @@ export default function LaunchpadPage() {
 
               {fireTier === "ultra" && (
                 <span
-                  title="Ultra Anticipated (Green Fire)"
-                  className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#6EE7B7] text-xs sm:text-xs font-bold text-[#047857] shadow-[0_0_12px_rgba(16,185,129,0.38)] leading-none"
+                  title="Ultra Anticipated"
+                  className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FB923C] text-xs sm:text-xs font-bold text-[#C2410C] shadow-[0_0_12px_rgba(249,115,22,0.38)] leading-none"
                 >
-                  <Flame className="w-2.5 h-2.5 text-[#10B981] fill-[#10B981] animate-launchpad-flame" />
-                  <span className="hidden sm:inline">ULTRA</span>
+                  <Flame className="w-2.5 h-2.5 text-[#EA580C] fill-[#F97316] animate-launchpad-flame" />
+                  <span className="hidden sm:inline">HOT</span>
                 </span>
               )}
-              {fireTier === "high" && (
+              {(fireTier === "high" || fireTier === "hot") && (
                 <span
                   title="Highly Anticipated"
-                  className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74]/80 text-xs sm:text-xs font-bold text-[#EA580C] shadow-[0_0_10px_rgba(249,115,22,0.3)] leading-none"
+                  className="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74]/80 text-xs sm:text-xs font-bold text-[#EA580C] shadow-[0_0_10px_rgba(249,115,22,0.28)] leading-none"
                 >
                   <Flame className="w-2.5 h-2.5 text-[#F97316] fill-[#F97316] animate-launchpad-flame" />
                   <span className="hidden sm:inline">HOT</span>
                 </span>
-              )}
-              {fireTier === "low" && (
-                <Flame className="w-3 h-3 text-[#FB923C]/85 fill-[#FB923C]/50" />
               )}
             </div>
           </div>
@@ -529,7 +420,7 @@ export default function LaunchpadPage() {
         {/* Top 3 Most Anticipated Banner */}
         <section
           aria-label="Top 3 Most Anticipated"
-          className="relative overflow-hidden rounded-[18px] sm:rounded-[22px] bg-[#0B1230] p-3.5 sm:p-5 md:p-6 lg:px-8 lg:py-6 shadow-[0_14px_40px_-12px_rgba(30,27,75,0.45)]"
+          className="relative overflow-hidden rounded-[18px] sm:rounded-[22px] bg-[#0B1230] px-3.5 py-5 sm:px-5 sm:pt-8 sm:pb-6 md:px-6 md:pt-9 md:pb-7 lg:px-8 lg:pt-9 lg:pb-7 shadow-[0_14px_40px_-12px_rgba(30,27,75,0.45)]"
         >
           {/* Animated Deep Indigo-Violet-Cyan Aurora */}
           <div
@@ -605,7 +496,6 @@ export default function LaunchpadPage() {
                 const isJoined = Boolean(joinedIds[item.id]);
                 const isUpvoted = Boolean(upvotedIds[item.id]);
                 const isFlashing = Boolean(flashingLikeIds[item.id]);
-                const podiumFireTier = getFireTier(item.anticipatedK);
 
                 return (
                   <div
@@ -630,15 +520,16 @@ export default function LaunchpadPage() {
                         : "animate-launchpad-float"
                     } group relative hover:-translate-y-2.5 hover:scale-[1.03] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer will-change-transform`}
                   >
-                    <CardFireAura
-                      tier={podiumFireTier}
-                      anticipatedK={
+                    <LaunchpadFireAura
+                      intensity={getFireIntensity(
                         item.anticipatedK +
-                        (joinedIds[item.id] ? 0.1 : 0) +
-                        (upvotedIds[item.id] ? 0.1 : 0) +
-                        (communityBonus[item.id] || 0)
-                      }
-                      size="podium"
+                          (joinedIds[item.id] ? 0.1 : 0) +
+                          (upvotedIds[item.id] ? 0.1 : 0) +
+                          (communityBonus[item.id] || 0)
+                      )}
+                      variant="podium"
+                      podiumRank={rank}
+                      borderRadius={16}
                     />
 
                     <div
@@ -659,26 +550,12 @@ export default function LaunchpadPage() {
                         {rank === 1 ? <Crown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" /> : rank}
                       </span>
 
-                      {/* Tiered Fire Badge */}
+                      {/* Subtle Flame Indicator */}
                       <span
-                        title={
-                          podiumFireTier === "ultra"
-                            ? "Ultra Anticipated (Green Fire)"
-                            : "Highly Anticipated"
-                        }
-                        className={`absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded-full text-xs sm:text-xs font-bold ${
-                          podiumFireTier === "ultra"
-                            ? "bg-[#ECFDF5] border border-[#6EE7B7] text-[#047857] shadow-[0_0_14px_rgba(16,185,129,0.45)]"
-                            : "bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74] text-[#EA580C] shadow-[0_0_14px_rgba(249,115,22,0.38)]"
-                        }`}
+                        title="Most Anticipated"
+                        className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] border border-[#FDBA74] shadow-[0_0_12px_rgba(249,115,22,0.35)]"
                       >
-                        <Flame
-                          className={`w-2.5 h-2.5 sm:w-3 sm:h-3 animate-launchpad-flame ${
-                            podiumFireTier === "ultra"
-                              ? "text-[#10B981] fill-[#10B981]"
-                              : "text-[#F97316] fill-[#F97316]"
-                          }`}
-                        />
+                        <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3 animate-launchpad-flame text-[#F97316] fill-[#F97316]" />
                       </span>
 
                       <div className="mt-2 sm:mt-1 mb-1.5 sm:mb-2.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-3">
